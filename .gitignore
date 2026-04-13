@@ -4,6 +4,7 @@ node_modules
 *.zip
 *.rar
 *.7z
+.next/
 coverage
 npm-debug.log*
 yarn-debug.log*
