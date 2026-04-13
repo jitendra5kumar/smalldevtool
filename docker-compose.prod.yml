@@ -1,0 +1,73 @@
+version: "3.9"
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile
+    image: aitool_api:latest
+    restart: unless-stopped
+    env_file:
+      - ./.env.api
+    expose:
+      - "8080"
+    networks:
+      - webnet
+    depends_on:
+      - mongo
+      - redis
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile
+    image: aitool_web:latest
+    restart: unless-stopped
+    env_file:
+      - ./.env.web
+    expose:
+      - "3000"
+    networks:
+      - webnet
+    depends_on:
+      - api
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+
+  nginx:
+    image: nginx:stable
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx:/etc/nginx/conf.d:ro
+      - nginx_certs:/etc/letsencrypt
+      - nginx_vhost:/etc/nginx/vhost.d
+      - nginx_html:/usr/share/nginx/html
+    depends_on:
+      - web
+      - api
+    networks:
+      - webnet
+
+volumes:
+  mongo_data:
+  redis_data:
+  nginx_certs:
+  nginx_vhost:
+  nginx_html:
+
+networks:
+  webnet:
+    driver: bridge
