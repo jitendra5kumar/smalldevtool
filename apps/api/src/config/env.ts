@@ -6,7 +6,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 8080),
   requestBodyLimitMb: Number(process.env.REQUEST_BODY_LIMIT_MB || 32),
-  mongoUri: process.env.MONGO_URI || "mongodb://localhost:27017/toolsdb",
+  // Prefer MONGO_URL (Atlas style). Fall back to MONGO_URI for compatibility.
+  mongoUri: process.env.MONGO_URL || process.env.MONGO_URI || "mongodb://localhost:27017/toolsdb",
   redisUrl: process.env.REDIS_URL || "redis://localhost:6379",
   openaiApiKey: process.env.OPENAI_API_KEY || "",
   openaiModel: process.env.OPENAI_MODEL || "gpt-4o-mini",

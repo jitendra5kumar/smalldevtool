@@ -1,26 +1,18 @@
 version: "3.9"
 services:
-  mongo:
-    profiles: ["localdb"]
-    image: mongo:7
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
-      - "27017:27017"
+      - "${PORT:-8080}:8080"
     environment:
-      MONGO_INITDB_DATABASE: toolsdb
-    volumes:
-      - mongo_data:/data/db
-
-  redis:
-    profiles: ["localdb"]
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    command: redis-server --save 60 1 --loglevel warning
-    volumes:
-      - redis_data:/data
-
-volumes:
-  mongo_data:
-  redis_data:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:${PORT:-8080}/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
