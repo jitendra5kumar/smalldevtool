@@ -8,6 +8,7 @@ COPY apps/web ./apps/web
 
 RUN npm ci
 RUN npm run build -w @tools/web
+RUN npm prune --production
 
 FROM node:20-alpine AS runner
 WORKDIR /app
