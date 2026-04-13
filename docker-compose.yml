@@ -1,6 +1,7 @@
 version: "3.9"
 services:
   mongo:
+    profiles: ["localdb"]
     image: mongo:7
     restart: unless-stopped
     ports:
@@ -11,6 +12,7 @@ services:
       - mongo_data:/data/db
 
   redis:
+    profiles: ["localdb"]
     image: redis:7-alpine
     restart: unless-stopped
     ports:
