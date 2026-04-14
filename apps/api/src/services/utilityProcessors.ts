@@ -22,8 +22,8 @@ const sofficePath = "/usr/bin/soffice";
 const execAsync = promisify(exec);
 
 
-function runLibreOffice(command, args) {
-  return new Promise((resolve, reject) => {
+function runLibreOffice(command: string, args: string[]) {
+  return new Promise<void>((resolve, reject) => {
     const process = spawn(command, args);
 
     process.on("error", reject);
