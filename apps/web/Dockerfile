@@ -20,6 +20,9 @@ COPY --from=builder /app/apps/web/.next ./apps/web/.next
 RUN mkdir -p /app/apps/web/public
 COPY --from=builder /app/apps/web/package.json ./apps/web/package.json
 
+# Make workspace packages resolvable at runtime under node_modules
+RUN mkdir -p /app/node_modules/@tools && cp -R /app/packages/* /app/node_modules/@tools/
+
 EXPOSE 3000
 WORKDIR /app/apps/web
 CMD ["npm", "run", "start"]

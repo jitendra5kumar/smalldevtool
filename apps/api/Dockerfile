@@ -18,5 +18,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/api/dist ./dist
 
+# Make workspace packages resolvable at runtime under node_modules
+RUN mkdir -p /app/node_modules/@tools && cp -R /app/packages/* /app/node_modules/@tools/
+
 EXPOSE 8080
 CMD ["node", "dist/index.js"]
