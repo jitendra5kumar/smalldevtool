@@ -36,79 +36,7 @@ app.use(
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-app.get("/api/ip", (req, res) => {
-  // Try multiple headers to get real client IP
-  let ip =
-    (req.headers["cf-connecting-ip"] as string) || // CloudFlare
-    (req.headers["x-real-ip"] as string) || // Nginx
-    (req.headers["x-forwarded-for"] as string) || // Proxy
-    req.socket.remoteAddress ||
-    null;
 
-  // agar multiple IP ho to first lo
-  if (ip && typeof ip === "string" && ip.includes(",")) {
-    ip = ip.split(",")[0].trim();
-  }
-
-  // IPv6 to IPv4 conversion (::1 to 127.0.0.1)
-  if (ip === "::1") {
-    ip = "127.0.0.1";
-  }
-
-  // Remove IPv6 prefix if present
-  if (typeof ip === "string" && ip.startsWith("::ffff:")) {
-    ip = ip.substring(7);
-  }
-
-  res.json({
-    success: true,
-    ip: ip || "unknown"
-  });
-});
-
-app.get("/api/user-location", async (req, res) => {
-  try {
-    // Get user's real IP using improved logic
-    let ip: any =
-      (req.headers["cf-connecting-ip"] as string) || // CloudFlare
-      (req.headers["x-real-ip"] as string) || // Nginx
-      (req.headers["x-forwarded-for"] as string) || // Proxy
-      req.socket.remoteAddress ||
-      null;
-
-    // agar multiple IP ho to first lo
-    if (ip && typeof ip === "string" && ip.includes(",")) {
-      ip = ip.split(",")[0].trim();
-    }
-
-    // IPv6 to IPv4 conversion (::1 to 127.0.0.1)
-    if (ip === "::1") {
-      ip = "127.0.0.1";
-    }
-
-    // Remove IPv6 prefix if present
-    if (typeof ip === "string" && ip.startsWith("::ffff:")) {
-      ip = ip.substring(7);
-    }
-
-    if (!ip) {
-      return res.json({ status: "fail", message: "Unable to determine IP" });
-    }
-
-    // Now lookup this IP using ip-api.com
-    const endpoint = `http://ip-api.com/json/${encodeURIComponent(String(ip))}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
-
-    const response = await fetch(endpoint);
-    if (!response.ok) {
-      return res.json({ status: "fail", message: "Unable to fetch location data" });
-    }
-
-    const data = await response.json();
-    res.json(data);
-  } catch (error) {
-    res.json({ status: "fail", message: "Error fetching location" });
-  }
-});
 app.use("/api/tools", toolsRouter);
 app.use("/api/blogs", blogsRouter);
 app.use(errorHandler);

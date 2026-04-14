@@ -14,12 +14,27 @@ import { marked } from "marked";
 import sharp from "sharp";
 import fs from "fs";
 import path from "path";
-import { exec } from "child_process";
+import { exec,spawn } from "child_process";
 import { promisify } from "util";
-import { createRequire } from "module";
-const sofficePath = "C:\\Program Files\\LibreOffice\\program\\soffice.exe";
+import axios from "axios"
+
+const sofficePath = "/usr/bin/soffice";
 const execAsync = promisify(exec);
-const cjsRequire = createRequire(import.meta.url);
+
+
+function runLibreOffice(command, args) {
+  return new Promise((resolve, reject) => {
+    const process = spawn(command, args);
+
+    process.on("error", reject);
+
+    process.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error("LibreOffice conversion failed"));
+    });
+  });
+}
+
 function safeDecodeURIComponent(input: string) {
   try {
     return decodeURIComponent(input);
@@ -990,7 +1005,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     ].join("\n");
   },
 
-  ipAddressFinder: async ({ ip = "" }) => {
+ ipAddressFinder: async ({ ip = "" }) => {
     try {
       const targetIp = String(ip || "").trim();
       
@@ -1294,7 +1309,6 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     return lines.join("\n");
   },
 
-
 pdfToWordConverter: async ({ pdfData = "" }) => {
 
   const parsed = parseDataUrl(String(pdfData || ""));
@@ -1314,15 +1328,20 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
     const inputPath = path.join(tempDir, `input-${Date.now()}.pdf`);
     fs.writeFileSync(inputPath, parsed.buffer);
 
-    const sofficePath = `"C:\\Program Files\\LibreOffice\\program\\soffice.exe"`;
+    const args = [
+      "--headless",
+      "-env:UserInstallation=file:///tmp/libreoffice-profile",
+      "--nologo",
+      "--nofirststartwizard",
+      "--convert-to",
+      "docx",
+      "--infilter=writer_pdf_import",
+      inputPath,
+      "--outdir",
+      tempDir
+    ];
 
-    const command =
-      `${sofficePath} --headless --nologo --nofirststartwizard ` +
-      `--convert-to "docx:MS Word 2007 XML" ` +
-      `--infilter="writer_pdf_import" ` +
-      `"${inputPath}" --outdir "${tempDir}"`;
-
-    await execAsync(command);
+    await runLibreOffice("/usr/bin/soffice", args);
 
     const outputFile = path.join(
       tempDir,
@@ -1347,11 +1366,13 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
 
     console.error(error);
 
-    const message = error instanceof Error ? error.message : "Conversion failed";
+    const message =
+      error instanceof Error ? error.message : "Conversion failed";
 
     return `Unable to convert PDF to Word: ${message}`;
   }
 },
+ 
  wordToPdfConverter: async ({ wordData = "" }) => {
 
   const parsed = parseDataUrl(String(wordData || ""));
@@ -1371,13 +1392,19 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
     const inputPath = path.join(tempDir, `input-${Date.now()}.docx`);
     fs.writeFileSync(inputPath, parsed.buffer);
 
-    const sofficePath = `"C:\\Program Files\\LibreOffice\\program\\soffice.exe"`;
+    const args = [
+      "--headless",
+      "-env:UserInstallation=file:///tmp/libreoffice-profile",
+      "--nologo",
+      "--nofirststartwizard",
+      "--convert-to",
+      "pdf",
+      inputPath,
+      "--outdir",
+      tempDir
+    ];
 
-    const command =
-      `${sofficePath} --headless --nologo --nofirststartwizard ` +
-      `--convert-to pdf "${inputPath}" --outdir "${tempDir}"`;
-
-    await execAsync(command);
+    await runLibreOffice("/usr/bin/soffice",args);
 
     const outputFile = path.join(
       tempDir,
@@ -1399,7 +1426,8 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
 
     console.error(error);
 
-    const message = error instanceof Error ? error.message : "Conversion failed";
+    const message =
+      error instanceof Error ? error.message : "Conversion failed";
 
     return `Unable to convert Word to PDF: ${message}`;
   }
@@ -1506,7 +1534,7 @@ pdfToJpgConverter: async ({ pdfData = "" }) => {
 
     fs.writeFileSync(inputPath, parsed.buffer);
 
-    const gsPath = `"C:\\Program Files\\gs\\gs10.07.0\\bin\\gswin64c.exe"`;
+    const gsPath = `"/usr/bin/gs"`;
 
     const command =
       `${gsPath} -sDEVICE=pdfwrite ` +
@@ -1602,54 +1630,51 @@ mergePdf: async ({ pdfDataOne = "", pdfDataTwo = "", pdfDataThree = "" }) => {
   }
 },
 
-onlinePdfEditor: async ({ htmlContent = "" }) => {
-  const safeHtml = String(htmlContent || "").trim();
-  if (!safeHtml) {
-    return "Please provide editable HTML content.";
-  }
+ onlinePdfEditor: async ({
+  pdfData = "",
+  textLayers = []
+ }) => {
+const parsed = parseDataUrl(pdfData)
 
-  let docxPath = "";
-  let pdfPath = "";
+if(!parsed) return "Invalid PDF"
 
-  try {
-    const htmlDocx = cjsRequire("html-docx-js");
-    const tempDir = path.join(process.cwd(), "temp");
+try{
 
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
+const pdfDoc = await PDFDocument.load(parsed.buffer)
 
-    const stamp = Date.now();
-    docxPath = path.join(tempDir, `edit-${stamp}.docx`);
-    pdfPath = path.join(tempDir, `edit-${stamp}.pdf`);
+const font = await pdfDoc.embedFont(StandardFonts.Helvetica)
 
-    const docxBlob = htmlDocx.asBlob(safeHtml);
-    const docxArrayBuffer = await docxBlob.arrayBuffer();
-    fs.writeFileSync(docxPath, Buffer.from(docxArrayBuffer));
+const pages = pdfDoc.getPages()
 
-    const sofficePath = `"C:\\Program Files\\LibreOffice\\program\\soffice.exe"`;
-    await execAsync(
-      `${sofficePath} --headless --nologo --nofirststartwizard --convert-to pdf "${docxPath}" --outdir "${tempDir}"`
-    );
+for(const layer of textLayers){
 
-    if (!fs.existsSync(pdfPath)) {
-      throw new Error("Converted PDF file was not generated.");
-    }
+const pageIndex = layer.page - 1
 
-    const pdfBuffer = fs.readFileSync(pdfPath);
-    return toDataUrl("application/pdf", pdfBuffer);
-  } catch (e) {
-    console.error(e);
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return `PDF edit failed: ${message}`;
-  } finally {
-    if (docxPath && fs.existsSync(docxPath)) {
-      fs.unlinkSync(docxPath);
-    }
-    if (pdfPath && fs.existsSync(pdfPath)) {
-      fs.unlinkSync(pdfPath);
-    }
-  }
+if(!pages[pageIndex]) continue
+
+pages[pageIndex].drawText(layer.content,{
+x:layer.x,
+y:layer.y,
+size:layer.size,
+font,
+color:rgb(0,0,0)
+})
+
+}
+
+const pdfBytes = await pdfDoc.save()
+
+return toDataUrl(
+"application/pdf",
+Buffer.from(pdfBytes)
+)
+
+}
+catch(e){
+
+return "PDF edit failed"
+
+}
 },
 
  excelToPdfConverter: async ({ excelData = "" }) => {
@@ -1671,7 +1696,7 @@ onlinePdfEditor: async ({ htmlContent = "" }) => {
     const inputPath = path.join(tempDir, `input-${Date.now()}.xlsx`);
     fs.writeFileSync(inputPath, parsed.buffer);
 
-    const sofficePath = `"C:\\Program Files\\LibreOffice\\program\\soffice.exe"`;
+    const sofficePath = `"/usr/bin/soffice"`;
 
     const command =
       `${sofficePath} --headless --nologo --nofirststartwizard ` +
@@ -1724,7 +1749,7 @@ onlinePdfEditor: async ({ htmlContent = "" }) => {
     const inputPath = path.join(tempDir, `input-${Date.now()}.pptx`);
     fs.writeFileSync(inputPath, parsed.buffer);
 
-    const sofficePath = `"C:\\Program Files\\LibreOffice\\program\\soffice.exe"`;
+    const sofficePath = `"/usr/bin/soffice"`;
 
     const command =
       `${sofficePath} --headless --nologo --nofirststartwizard ` +
