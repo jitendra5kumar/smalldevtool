@@ -19,7 +19,13 @@ COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/api/dist ./dist
 
 # Make workspace packages resolvable at runtime under node_modules
-RUN mkdir -p /app/node_modules/@tools && cp -R /app/packages/* /app/node_modules/@tools/
+# Remove any conflicting @tools entry then create symlinks for each package
+RUN rm -rf /app/node_modules/@tools \
+	&& mkdir -p /app/node_modules/@tools \
+	&& for pkg in /app/packages/*; do \
+		name=$(basename "$pkg"); \
+		ln -s "$pkg" "/app/node_modules/@tools/$name" || cp -R "$pkg" "/app/node_modules/@tools/$name"; \
+	done
 
 EXPOSE 8080
 CMD ["node", "dist/index.js"]
