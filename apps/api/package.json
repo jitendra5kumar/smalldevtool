@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tools/shared": "1.0.0",
+    "axios": "^1.15.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "docx": "^9.6.1",
