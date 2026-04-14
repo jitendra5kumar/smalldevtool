@@ -4,7 +4,7 @@ dotenv.config();
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT || 8080),
+  port: Number(process.env.PORT || 8082),
   requestBodyLimitMb: Number(process.env.REQUEST_BODY_LIMIT_MB || 32),
   // Prefer MONGO_URL (Atlas style). Fall back to MONGO_URI for compatibility.
   mongoUri: process.env.MONGO_URL || process.env.MONGO_URI || "mongodb://localhost:27017/toolsdb",

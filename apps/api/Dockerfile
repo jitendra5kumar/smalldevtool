@@ -27,5 +27,5 @@ RUN rm -rf /app/node_modules/@tools \
 		ln -s "$pkg" "/app/node_modules/@tools/$name" || cp -R "$pkg" "/app/node_modules/@tools/$name"; \
 	done
 
-EXPOSE 8080
+EXPOSE 8082
 CMD ["node", "dist/index.js"]

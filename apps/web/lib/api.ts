@@ -1,6 +1,6 @@
 import { ToolResponse } from "./types";
 
-// Default to the local API server in development (port 8080),
+// Default to the local API server in development (port 8082),
 // otherwise use NEXT_PUBLIC_API_URL if provided.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://smalldevtool.com";
 
