@@ -31,7 +31,7 @@ export default function Header() {
             </span>
             <span>
               SmallDevTool
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">AI TOOLS</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">AI TOOLSs</span>
             </span>
           </Link>
 
