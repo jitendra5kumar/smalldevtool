@@ -69,8 +69,8 @@ async function ipFinder(req: any) {
     req.headers["cf-connecting-ip"] ||
     req.headers["x-forwarded-for"] ||
     req.headers["x-real-ip"] ||
-    req.socket?.remoteAddress ||
     req.ip ||
+    req.socket?.remoteAddress ||
     null;
 
   // multiple IP fix
@@ -83,7 +83,7 @@ async function ipFinder(req: any) {
     ip = ip.split("::ffff:")[1];
   }
 
-  // ❗ PRIVATE / RESERVED IP CHECK (MAIN FIX)
+  // ❗ private IP detect
   const isPrivate =
     !ip ||
     ip === "127.0.0.1" ||
@@ -92,18 +92,14 @@ async function ipFinder(req: any) {
     ip.startsWith("10.") ||
     ip.startsWith("172.");
 
-  // 👉 agar private IP hai to public IP fetch karo
+  // ❌ IMPORTANT CHANGE
   if (isPrivate) {
-    try {
-      const res = await fetch("https://api.ipify.org?format=json");
-      const json: any = await res.json();
-      ip = json.ip;
-    } catch (e) {
-      return {
-        success: false,
-        message: "Unable to detect public IP",
-      };
-    }
+    return {
+      success: false,
+      message:
+        "User public IP not detected. Make sure proxy / frontend is configured correctly.",
+      ip,
+    };
   }
 
   const endpoint = `http://ip-api.com/json/${encodeURIComponent(
@@ -111,25 +107,18 @@ async function ipFinder(req: any) {
   )}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
 
   const response = await fetch(endpoint);
-
-  if (!response.ok) {
-    return {
-      success: false,
-      message: "Unable to fetch IP details right now.",
-    };
-  }
-
   const data: any = await response.json();
 
   if (data.status !== "success") {
     return {
       success: false,
-      message: `IP lookup failed: ${data.message || "Unknown error"}`,
+      message: `IP lookup failed: ${data.message}`,
     };
   }
 
   return {
     success: true,
+    ip: data.query,
     result: [
       `IP: ${data.query}`,
       `Country: ${data.country}`,
@@ -140,7 +129,7 @@ async function ipFinder(req: any) {
       `ISP: ${data.isp}`,
       `Organization: ${data.org}`,
       `AS: ${data.as}`,
-    
+        `Coordinates: ${data.lat}, ${data.lon}`,
     ].join("\n"),
   };
 }
