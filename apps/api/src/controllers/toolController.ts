@@ -80,24 +80,21 @@ async function ipFinder(req: any) {
 
   // IPv6 fix
   if (ip && typeof ip === "string" && ip.includes("::ffff:")) {
-    ip = ip.split("::ffff:")[1];
+    ip = ip.replace("::ffff:", "");
   }
 
-  // ❗ private IP detect
-  const isPrivate =
+  // ❗ private / localhost check
+  if (
     !ip ||
     ip === "127.0.0.1" ||
     ip === "::1" ||
     ip.startsWith("192.168.") ||
     ip.startsWith("10.") ||
-    ip.startsWith("172.");
-
-  // ❌ IMPORTANT CHANGE
-  if (isPrivate) {
+    ip.startsWith("172.")
+  ) {
     return {
       success: false,
-      message:
-        "User public IP not detected. Make sure proxy / frontend is configured correctly.",
+      message: "Real user IP not detected (localhost ya proxy issue)",
       ip,
     };
   }
@@ -116,6 +113,7 @@ async function ipFinder(req: any) {
     };
   }
 
+  // ✅ SAME FORMAT (tumhara wala)
   return {
     success: true,
     ip: data.query,
@@ -129,7 +127,7 @@ async function ipFinder(req: any) {
       `ISP: ${data.isp}`,
       `Organization: ${data.org}`,
       `AS: ${data.as}`,
-        `Coordinates: ${data.lat}, ${data.lon}`,
+      `Coordinates: ${data.lat}, ${data.lon}`,
     ].join("\n"),
   };
 }
