@@ -140,7 +140,7 @@ async function ipFinder(req: any) {
       `ISP: ${data.isp}`,
       `Organization: ${data.org}`,
       `AS: ${data.as}`,
-      `Coordinates: ${data.lat}, ${data.lon}`,
+    
     ].join("\n"),
   };
 }
