@@ -12,7 +12,21 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 const app = express();
 const bodyLimit = `${Math.max(1, env.requestBodyLimitMb)}mb`;
 
+// Only set trust proxy once - use 1 for single proxy, true for multiple
 app.set("trust proxy", 1);
+
+// Custom key generator for rate limiting with proper IP extraction
+const getClientIp = (req: any) => {
+  // Check for proxy headers in order of trust
+  const ip =
+    req.headers["cf-connecting-ip"] ||
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.headers["x-real-ip"] ||
+    req.ip ||
+    "unknown";
+  return String(ip);
+};
+
 app.use(helmet());
 app.use(
   cors({
@@ -30,7 +44,12 @@ app.use(
     windowMs: 15 * 60 * 1000,
     max: 400,
     standardHeaders: true,
-    legacyHeaders: false
+    legacyHeaders: false,
+    keyGenerator: (req: any) => getClientIp(req),
+    skip: (req: any) => {
+      // Skip rate limiting for health check
+      return req.path === "/health";
+    }
   })
 );
 

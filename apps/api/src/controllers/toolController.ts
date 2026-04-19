@@ -63,6 +63,89 @@ async function runTool(slug: string, input: Record<string, unknown>) {
   return processor(input as any);
 }
 
+
+async function ipFinder(req: any) {
+  let ip: any =
+    req.headers["cf-connecting-ip"] ||
+    req.headers["x-forwarded-for"] ||
+    req.headers["x-real-ip"] ||
+    req.socket?.remoteAddress ||
+    req.ip ||
+    null;
+
+  // multiple IP fix
+  if (ip && typeof ip === "string" && ip.includes(",")) {
+    ip = ip.split(",")[0].trim();
+  }
+
+  // IPv6 fix
+  if (ip && typeof ip === "string" && ip.includes("::ffff:")) {
+    ip = ip.split("::ffff:")[1];
+  }
+
+  // ❗ PRIVATE / RESERVED IP CHECK (MAIN FIX)
+  const isPrivate =
+    !ip ||
+    ip === "127.0.0.1" ||
+    ip === "::1" ||
+    ip.startsWith("192.168.") ||
+    ip.startsWith("10.") ||
+    ip.startsWith("172.");
+
+  // 👉 agar private IP hai to public IP fetch karo
+  if (isPrivate) {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const json: any = await res.json();
+      ip = json.ip;
+    } catch (e) {
+      return {
+        success: false,
+        message: "Unable to detect public IP",
+      };
+    }
+  }
+
+  const endpoint = `http://ip-api.com/json/${encodeURIComponent(
+    ip
+  )}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
+
+  const response = await fetch(endpoint);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      message: "Unable to fetch IP details right now.",
+    };
+  }
+
+  const data: any = await response.json();
+
+  if (data.status !== "success") {
+    return {
+      success: false,
+      message: `IP lookup failed: ${data.message || "Unknown error"}`,
+    };
+  }
+
+  return {
+    success: true,
+    result: [
+      `IP: ${data.query}`,
+      `Country: ${data.country}`,
+      `Region: ${data.regionName}`,
+      `City: ${data.city}`,
+      `ZIP: ${data.zip}`,
+      `Timezone: ${data.timezone}`,
+      `ISP: ${data.isp}`,
+      `Organization: ${data.org}`,
+      `AS: ${data.as}`,
+      `Coordinates: ${data.lat}, ${data.lon}`,
+    ].join("\n"),
+  };
+}
+
+
 export async function genericToolHandler(req: Request, res: Response) {
   const { slug } = req.params;
   const source = String(req.headers["x-traffic-source"] || "direct");
@@ -83,9 +166,17 @@ export async function genericToolHandler(req: Request, res: Response) {
   }
   await trackToolUsage(slug, source, hashText(req.ip || "unknown"));
 
+if (slug === "ip-address-finder") {
+  const data = await ipFinder(req);
+
+  return res.json({
+    tool: "ip-address-finder",
+    ...data,
+    cached: false,
+  });
+}
   return res.json({ tool: slug, result, cached: false });
 }
-
 export async function generateTitleHandler(req: Request, res: Response) {
   req.params.slug = "youtube-title-generator";
   return genericToolHandler(req, res);
