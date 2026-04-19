@@ -83,20 +83,24 @@ async function ipFinder(req: any) {
     ip = ip.replace("::ffff:", "");
   }
 
-  // ❗ private / localhost check
-  if (
+  // ❗ localhost check
+  const isLocal =
     !ip ||
     ip === "127.0.0.1" ||
-    ip === "::1" ||
-    ip.startsWith("192.168.") ||
-    ip.startsWith("10.") ||
-    ip.startsWith("172.")
-  ) {
-    return {
-      success: false,
-      message: "Real user IP not detected (localhost ya proxy issue)",
-      ip,
-    };
+    ip === "::1";
+
+  // ✅ ONLY localhost pe fallback use karo
+  if (isLocal) {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const json: any = await res.json();
+      ip = json.ip; // ⚠️ ye server IP hoga (dev ke liye ok)
+    } catch (e) {
+      return {
+        success: false,
+        message: "Unable to detect IP",
+      };
+    }
   }
 
   const endpoint = `http://ip-api.com/json/${encodeURIComponent(
@@ -113,7 +117,6 @@ async function ipFinder(req: any) {
     };
   }
 
-  // ✅ SAME FORMAT (tumhara wala)
   return {
     success: true,
     ip: data.query,
