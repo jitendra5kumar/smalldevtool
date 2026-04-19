@@ -14,6 +14,7 @@ const bodyLimit = `${Math.max(1, env.requestBodyLimitMb)}mb`;
 
 // Only set trust proxy once - use 1 for single proxy, true for multiple
 app.set("trust proxy", true);
+app.set("trust proxy", 1);
 
 // Custom key generator for rate limiting with proper IP extraction
 const getClientIp = (req: any) => {

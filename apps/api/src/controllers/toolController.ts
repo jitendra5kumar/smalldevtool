@@ -64,62 +64,37 @@ async function runTool(slug: string, input: Record<string, unknown>) {
 }
 
 async function ipFinder(req: any) {
-  let ip: any =
-    req.headers["cf-connecting-ip"] ||
-    req.headers["x-forwarded-for"] ||
-    req.headers["x-real-ip"] ||
-    req.ip ||
+  // Priority order: CDN headers first (ye real user IP carry karte hain)
+  let ip: string | null =
+    req.headers["cf-connecting-ip"] ||          // Cloudflare
+    req.headers["x-client-ip"] ||               // Apache
+    req.headers["x-forwarded-for"]?.split(",")[0].trim() ||  // Proxy/Load Balancer (FIRST IP = real user)
+    req.headers["x-real-ip"] ||                 // Nginx
+    req.headers["x-cluster-client-ip"] ||       // Cluster
+    req.headers["forwarded"]?.match(/for=([^;,]+)/)?.[1]?.replace(/[\[\]]/g, "") ||
     req.socket?.remoteAddress ||
+    req.ip ||
     null;
 
-  // multiple IP fix
-  if (ip && typeof ip === "string" && ip.includes(",")) {
-    ip = ip.split(",")[0].trim();
-  }
-
-  // IPv6 fix
-  if (ip && typeof ip === "string" && ip.includes("::ffff:")) {
+  // IPv6 mapped IPv4 clean karo
+  if (ip && ip.includes("::ffff:")) {
     ip = ip.replace("::ffff:", "");
   }
 
-  // ✅ correct private IP check
-  function isPrivateIP(ip: string) {
-    return (
-      !ip ||
-      ip === "127.0.0.1" ||
-      ip === "::1" ||
-      ip.startsWith("192.168.") ||
-      ip.startsWith("10.") ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)
-    );
-  }
-
-  // ❗ localhost pe fallback (DEV ke liye)
-  if (isPrivateIP(ip)) {
-    try {
-      const res = await fetch("https://api.ipify.org?format=json");
-      const json: any = await res.json();
-      ip = json.ip;
-    } catch {
-      return {
-        success: false,
-        message: "Unable to detect IP",
-      };
-    }
-  }
-
-  const endpoint = `http://ip-api.com/json/${encodeURIComponent(
-    ip
-  )}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
-
-  const response = await fetch(endpoint);
-  const data: any = await response.json();
-
-  if (data.status !== "success") {
+  if (!ip || ip === "127.0.0.1" || ip === "::1" || isPrivateIP(ip)) {
     return {
       success: false,
-      message: `IP lookup failed: ${data.message}`,
+      message: "Real user IP detect nahi hua. Check karein ki reverse proxy headers forward kar raha hai.",
+      ip,
     };
+  }
+
+  const endpoint = `http://ip-api.com/json/${ip}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
+  const res = await fetch(endpoint);
+  const data: any = await res.json();
+
+  if (data.status === "fail") {
+    return { success: false, message: data.message, ip };
   }
 
   return {
@@ -138,6 +113,19 @@ async function ipFinder(req: any) {
       `Coordinates: ${data.lat}, ${data.lon}`,
     ].join("\n"),
   };
+}
+
+// Private IP checker
+function isPrivateIP(ip: string): boolean {
+  return (
+    ip.startsWith("192.168.") ||
+    ip.startsWith("10.") ||
+    ip.startsWith("172.") && (() => {
+      const second = parseInt(ip.split(".")[1]);
+      return second >= 16 && second <= 31;
+    })() ||
+    ip === "localhost"
+  );
 }
 
 export async function genericToolHandler(req: Request, res: Response) {
