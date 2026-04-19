@@ -63,7 +63,6 @@ async function runTool(slug: string, input: Record<string, unknown>) {
   return processor(input as any);
 }
 
-
 async function ipFinder(req: any) {
   let ip: any =
     req.headers["cf-connecting-ip"] ||
@@ -83,19 +82,25 @@ async function ipFinder(req: any) {
     ip = ip.replace("::ffff:", "");
   }
 
-  // ❗ localhost check
-  const isLocal =
-    !ip ||
-    ip === "127.0.0.1" ||
-    ip === "::1";
+  // ✅ correct private IP check
+  function isPrivateIP(ip: string) {
+    return (
+      !ip ||
+      ip === "127.0.0.1" ||
+      ip === "::1" ||
+      ip.startsWith("192.168.") ||
+      ip.startsWith("10.") ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)
+    );
+  }
 
-  // ✅ ONLY localhost pe fallback use karo
-  if (isLocal) {
+  // ❗ localhost pe fallback (DEV ke liye)
+  if (isPrivateIP(ip)) {
     try {
       const res = await fetch("https://api.ipify.org?format=json");
       const json: any = await res.json();
-      ip = json.ip; // ⚠️ ye server IP hoga (dev ke liye ok)
-    } catch (e) {
+      ip = json.ip;
+    } catch {
       return {
         success: false,
         message: "Unable to detect IP",
@@ -134,7 +139,6 @@ async function ipFinder(req: any) {
     ].join("\n"),
   };
 }
-
 
 export async function genericToolHandler(req: Request, res: Response) {
   const { slug } = req.params;
