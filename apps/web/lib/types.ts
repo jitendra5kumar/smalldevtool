@@ -5,6 +5,7 @@ export type ToolInputField = {
   required: boolean;
   options?: string[];
   accept?: string;
+  multiple?: boolean;
 };
 
 export type ToolConfig = {

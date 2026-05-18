@@ -1482,28 +1482,48 @@ pdfToJpgConverter: async ({ pdfData = "" }) => {
 },
 
   jpgToPdfConverter: async ({ imageData = "" }) => {
-    const parsed = parseDataUrl(String(imageData || ""));
-    if (!parsed || !parsed.mimeType.startsWith("image/")) {
+    const rawImageData = String(imageData || "");
+    let imageDataUrls = [rawImageData];
+
+    if (rawImageData.trim().startsWith("[")) {
+      try {
+        const parsedList = JSON.parse(rawImageData);
+        if (Array.isArray(parsedList)) {
+          imageDataUrls = parsedList.map((item) => String(item || ""));
+        }
+      } catch {
+        imageDataUrls = [];
+      }
+    }
+
+    const parsedImages = imageDataUrls
+      .map((dataUrl) => parseDataUrl(dataUrl))
+      .filter((parsed): parsed is NonNullable<ReturnType<typeof parseDataUrl>> => !!parsed && parsed.mimeType.startsWith("image/"));
+
+    if (!parsedImages.length) {
       return "Please upload a valid image file.";
     }
 
     try {
       const pdfDoc = await PDFDocument.create();
-      let imageBytes: Buffer<ArrayBufferLike> = parsed.buffer;
-      let embedType: "jpg" | "png" = parsed.mimeType.includes("png") ? "png" : "jpg";
 
-      if (parsed.mimeType.includes("webp")) {
-        imageBytes = await sharp(parsed.buffer).jpeg({ quality: 92 }).toBuffer();
-        embedType = "jpg";
+      for (const parsed of parsedImages) {
+        let imageBytes: Buffer<ArrayBufferLike> = parsed.buffer;
+        let embedType: "jpg" | "png" = parsed.mimeType.includes("png") ? "png" : "jpg";
+
+        if (parsed.mimeType.includes("webp")) {
+          imageBytes = await sharp(parsed.buffer).jpeg({ quality: 92 }).toBuffer();
+          embedType = "jpg";
+        }
+
+        const image = embedType === "png"
+          ? await pdfDoc.embedPng(imageBytes)
+          : await pdfDoc.embedJpg(imageBytes);
+
+        const { width, height } = image.scale(1);
+        const page = pdfDoc.addPage([width, height]);
+        page.drawImage(image, { x: 0, y: 0, width, height });
       }
-
-      const image = embedType === "png"
-        ? await pdfDoc.embedPng(imageBytes)
-        : await pdfDoc.embedJpg(imageBytes);
-
-      const { width, height } = image.scale(1);
-      const page = pdfDoc.addPage([width, height]);
-      page.drawImage(image, { x: 0, y: 0, width, height });
 
       const pdf = Buffer.from(await pdfDoc.save());
       return toDataUrl("application/pdf", pdf);

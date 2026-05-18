@@ -8,18 +8,20 @@ type Props = {
   label: string;
   accept?: string;
   required?: boolean;
+  multiple?: boolean;
   valueName?: string;
-  onFileSelect: (file: File | null) => Promise<void> | void;
+  onFileSelect: (file: File | File[] | null) => Promise<void> | void;
 };
 
-export default function FileUploader({ label, accept, required, valueName, onFileSelect }: Props) {
+export default function FileUploader({ label, accept, required, multiple, valueName, onFileSelect }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
+  const selectedFile = selectedFiles[0] || null;
   const previewFile = selectedFile && selectedFile.type.startsWith("image/");
   const previewVideo = selectedFile && selectedFile.type.startsWith("video/");
 
@@ -39,15 +41,16 @@ export default function FileUploader({ label, accept, required, valueName, onFil
     return () => URL.revokeObjectURL(objectUrl);
   }, [selectedFile, previewFile, previewVideo]);
 
-  async function processSelection(file: File | null) {
-    if (!file) {
-      setSelectedFile(null);
+  async function processSelection(selection: File | File[] | null) {
+    const files = Array.isArray(selection) ? selection : selection ? [selection] : [];
+    if (!files.length) {
+      setSelectedFiles([]);
       setProgress(0);
       await onFileSelect(null);
       return;
     }
 
-    setSelectedFile(file);
+    setSelectedFiles(files);
     setUploading(true);
     setProgress(8);
 
@@ -56,7 +59,7 @@ export default function FileUploader({ label, accept, required, valueName, onFil
     }, 90);
 
     try {
-      await onFileSelect(file);
+      await onFileSelect(multiple ? files : files[0]);
       setProgress(100);
     } finally {
       window.clearInterval(timer);
@@ -67,15 +70,15 @@ export default function FileUploader({ label, accept, required, valueName, onFil
   }
 
   function onInputChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] || null;
-    void processSelection(file);
+    const files = Array.from(event.target.files || []);
+    void processSelection(multiple ? files : files[0] || null);
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragging(false);
-    const file = event.dataTransfer.files?.[0] || null;
-    void processSelection(file);
+    const files = Array.from(event.dataTransfer.files || []);
+    void processSelection(multiple ? files : files[0] || null);
   }
 
   async function removeSelectedFile() {
@@ -93,7 +96,7 @@ export default function FileUploader({ label, accept, required, valueName, onFil
         {valueName ? <p className="text-xs text-slate-500">Selected: {valueName}</p> : null}
       </div>
 
-      <input ref={inputRef} type="file" accept={accept || "*/*"} className="hidden" onChange={onInputChange} />
+      <input ref={inputRef} type="file" accept={accept || "*/*"} multiple={multiple} className="hidden" onChange={onInputChange} />
 
       <div
         role="button"
@@ -139,8 +142,12 @@ export default function FileUploader({ label, accept, required, valueName, onFil
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">{selectedFile.name}</p>
-              <p className="text-xs text-slate-500">{(selectedFile.size / (1024 * 1024)).toFixed(2)} MB</p>
+              <p className="truncate text-sm font-semibold text-slate-800">
+                {multiple && selectedFiles.length > 1 ? `${selectedFiles.length} files selected` : selectedFile.name}
+              </p>
+              <p className="text-xs text-slate-500">
+                {(selectedFiles.reduce((total, file) => total + file.size, 0) / (1024 * 1024)).toFixed(2)} MB
+              </p>
             </div>
             <button
               type="button"

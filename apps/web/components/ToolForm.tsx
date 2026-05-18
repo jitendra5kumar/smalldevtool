@@ -410,31 +410,34 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     });
   }
 
-  async function handleFileSelection(field: FileField, file: File | null) {
+  async function handleFileSelection(field: FileField, selection: File | File[] | null) {
     const fieldName = field.name;
-    if (!file) {
+    const files = Array.isArray(selection) ? selection : selection ? [selection] : [];
+    if (!files.length) {
       setFormState((prev) => ({ ...prev, [fieldName]: "" }));
       setFileNames((prev) => ({ ...prev, [fieldName]: "" }));
       return;
     }
 
-    if (!fileMatchesAccept(file, field.accept)) {
+    if (files.some((file) => !fileMatchesAccept(file, field.accept))) {
       setError("Selected file type is not supported for this tool.");
       return;
     }
 
-    if (file.size > 20 * 1024 * 1024) {
+    if (files.some((file) => file.size > 20 * 1024 * 1024)) {
       setError("Please upload a file smaller than 20MB.");
       return;
     }
 
     try {
       setError("");
-      const dataUrl = await fileToDataUrl(file);
-      setFormState((prev) => ({ ...prev, [fieldName]: dataUrl }));
-      setFileNames((prev) => ({ ...prev, [fieldName]: file.name }));
+      const dataUrls = await Promise.all(files.map((file) => fileToDataUrl(file)));
+      const fieldValue = field.multiple ? JSON.stringify(dataUrls) : dataUrls[0];
+      setFormState((prev) => ({ ...prev, [fieldName]: fieldValue }));
+      setFileNames((prev) => ({ ...prev, [fieldName]: files.map((file) => file.name).join(", ") }));
 
       if (isImageCropper && fieldName === "imageData") {
+        const dataUrl = dataUrls[0];
         setCropRect(null);
         setDragStart(null);
         setFormState((prev) => ({
@@ -448,6 +451,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
       }
 
       if (isImageColorPicker && fieldName === "imageData") {
+        const dataUrl = dataUrls[0];
         setPickedPoint(null);
         setPickedColor(null);
         setFormState((prev) => ({
@@ -678,6 +682,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                   label={field.label}
                   accept={field.accept}
                   required={field.required}
+                  multiple={field.multiple}
                   valueName={fileNames[field.name]}
                   onFileSelect={async (file) => {
                     await handleFileSelection(field, file);
