@@ -19,6 +19,8 @@
   --input-border-focus: rgba(15, 118, 110, 0.62);
   --input-shadow: 0 1px 0 rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.44);
   --input-shadow-focus: 0 0 0 4px rgba(15, 118, 110, 0.18), 0 10px 24px rgba(15, 23, 42, 0.12);
+  --font-body: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -32,7 +34,7 @@ body {
     radial-gradient(circle at 10% 0%, rgba(15, 118, 110, 0.08), transparent 34%),
     radial-gradient(circle at 92% 0%, rgba(29, 78, 216, 0.08), transparent 36%),
     linear-gradient(180deg, #f8f8f5 0%, var(--bg) 52%, #f0f2ee 100%);
-  font-family: var(--font-body), "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-body);
   min-height: 100vh;
   line-height: 1.5;
   letter-spacing: -0.01em;
@@ -42,7 +44,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display), "Times New Roman", serif;
+  font-family: var(--font-display);
   letter-spacing: -0.03em;
 }
 
