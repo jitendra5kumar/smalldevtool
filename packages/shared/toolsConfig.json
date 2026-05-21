@@ -367,13 +367,77 @@
   {
     "name": "Image Compressor",
     "slug": "image-compressor",
-    "description": "Compress base64 image payload to optimized JPEG output.",
+    "description": "Compress JPG, PNG, and WebP images online while keeping them clear and usable.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true },
+      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true, "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp" },
       { "name": "quality", "label": "Quality (30-95)", "type": "number", "required": false }
     ],
-    "processorKey": "imageCompressor"
+    "processorKey": "imageCompressor",
+    "seo": {
+      "metaTitle": "Image Compressor - Compress JPG, PNG & WebP Online Free",
+      "metaDescription": "Compress images online for free. Reduce JPG, PNG, JPEG, and WebP file size while keeping images clear for websites, products, blogs, and social media.",
+      "primaryKeyword": "Image Compressor",
+      "secondaryKeywords": ["compress images", "image compressor online", "compress jpg", "compress png", "compress webp", "reduce image size", "free image compressor"],
+      "h1": "Image Compressor",
+      "intro": "Compress images online and reduce file size while keeping your pictures clear and usable. This Image Compressor helps optimize JPG, JPEG, PNG, and WebP files for websites, product pages, blogs, social media, email, presentations, and everyday sharing. Upload your image, choose a quality level, and download a smaller image directly from your browser.",
+      "howTo": {
+        "title": "How to Compress Images Online",
+        "steps": [
+          { "title": "Upload Your Image", "description": "Choose a JPG, JPEG, PNG, or WebP image from your device." },
+          { "title": "Choose Image Quality", "description": "Set the compression quality to balance smaller file size with clear image detail." },
+          { "title": "Download the Compressed Image", "description": "Save the optimized image and use it on your website, store, blog, portfolio, or social profile." }
+        ]
+      },
+      "features": {
+        "title": "Why Use This Image Compressor?",
+        "items": [
+          { "title": "Compress Images Without Losing Quality", "description": "Low-quality compressors can make images blurry. This tool reduces file size while protecting important image details, so product images, website banners, logos, profile pictures, portfolio photos, blog thumbnails, and business graphics stay clear and useful." },
+          { "title": "Improve Website Speed with Smaller Images", "description": "Large images are one of the biggest reasons websites load slowly. Smaller image files can help pages open faster on desktop and mobile devices, improve user experience, reduce bandwidth usage, and support better website performance." },
+          { "title": "Works on Mobile and Desktop", "description": "Use the Image Compressor on Windows, Mac, Android, iPhone, Linux, tablets, and Chromebooks. No software installation is needed because everything works directly in your browser." },
+          { "title": "Supports Popular Image Formats", "description": "Compress common formats including JPG, JPEG, PNG, and WebP images for web pages, stores, portfolios, documents, and social media." },
+          { "title": "Flexible Quality Control", "description": "Choose a quality value that fits your goal. Use higher quality for photos and product images, or stronger compression when you need the smallest possible file size." },
+          { "title": "Safe and Secure Image Compression", "description": "Privacy matters when uploading personal or business images online. Reliable image tools should handle files securely and delete temporary uploaded images automatically after a while." }
+        ]
+      },
+      "useCases": {
+        "title": "Best Uses for an Image Compressor",
+        "items": [
+          { "title": "Product Photos", "description": "Make e-commerce product images smaller so store pages load faster while keeping items easy to inspect." },
+          { "title": "Website Graphics and Banners", "description": "Optimize banners, page graphics, and marketing images for faster loading on desktop and mobile." },
+          { "title": "Blog Images and Thumbnails", "description": "Reduce blog image and thumbnail file sizes before publishing to improve page speed and reading experience." },
+          { "title": "Social Media Pictures", "description": "Compress profile pictures, post images, and promotional graphics before uploading or sharing." },
+          { "title": "Email and Presentation Images", "description": "Create smaller images that are easier to attach, upload, insert into slides, and send to clients or classmates." },
+          { "title": "Portfolio and Business Files", "description": "Prepare portfolio photos, logos, business graphics, and client visuals without sending unnecessarily large files." }
+        ]
+      },
+      "comparison": {
+        "title": "JPG vs PNG vs WebP",
+        "paragraphs": [
+          "JPG or JPEG is best for photos and general images. It usually creates small files and is widely supported across websites, apps, and devices.",
+          "PNG is best for transparent graphics, logos, icons, and images that need crisp edges. PNG files are usually larger than JPG files, especially for detailed photos.",
+          "WebP is best for modern web images. It can produce very small files while keeping good visual quality, making it useful for faster websites and mobile loading.",
+          "For photos, JPG is often a practical choice. For transparent logos or graphics, PNG is usually better. For modern website performance, WebP often gives the smallest file size."
+        ]
+      },
+      "faqs": [
+        { "question": "Is this Image Compressor free?", "answer": "Yes, you can compress images online for free." },
+        { "question": "Which image formats are supported?", "answer": "This tool supports JPG, JPEG, PNG, and WebP images." },
+        { "question": "Will image quality decrease?", "answer": "The compressor is designed to reduce file size while keeping the image clear and usable." },
+        { "question": "Can I compress images for websites?", "answer": "Yes, compressed images are better for websites because they load faster." },
+        { "question": "Does this tool work on mobile?", "answer": "Yes, you can compress images on Android, iPhone, tablets, and desktops." },
+        { "question": "Why should I compress images?", "answer": "Compressed images use less storage, upload faster, and improve website speed." },
+        { "question": "Is online image compression safe?", "answer": "Use reliable image tools that keep your uploaded files safe. They should also delete temporary files on their own." }
+      ],
+      "closing": {
+        "title": "Compress Images Online for Faster Sharing and Websites",
+        "paragraphs": [
+          "This Image Compressor helps students, designers, bloggers, developers, freelancers, e-commerce stores, photographers, and social media users reduce image file size quickly.",
+          "Compress product photos, website graphics, blog images, thumbnails, social media pictures, email images, presentation images, and portfolio files from any modern device."
+        ]
+      },
+      "schemaFeatures": ["Free image compression", "Supports JPG, JPEG, PNG, and WebP", "Quality control", "Smaller image file sizes", "Useful for websites and mobile loading", "Works on desktop and mobile", "No software installation", "Helpful for products, blogs, thumbnails, portfolios, and social media"]
+    }
   },
   {
     "name": "Image Resizer",
@@ -805,12 +869,75 @@
   {
     "name": "Word to PDF Converter",
     "slug": "word-to-pdf-converter",
-    "description": "Convert DOC/DOCX content into downloadable PDF format.",
+    "description": "Convert DOC and DOCX files into clean, high-quality PDF documents online for free.",
     "category": "utility",
     "inputFields": [
       { "name": "wordData", "label": "Upload Word File", "type": "file", "required": true, "accept": ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
     ],
-    "processorKey": "wordToPdfConverter"
+    "processorKey": "wordToPdfConverter",
+    "seo": {
+      "metaTitle": "Word to PDF Converter - Free DOC & DOCX to PDF Tool",
+      "metaDescription": "Convert Word to PDF online for free. Change DOC and DOCX files into high-quality PDF documents without losing formatting, images, fonts, or layout.",
+      "primaryKeyword": "Word to PDF Converter",
+      "secondaryKeywords": ["word to pdf", "convert word to pdf", "doc to pdf", "docx to pdf", "free word to pdf converter", "convert docx to pdf online", "word document to pdf"],
+      "h1": "Word to PDF Converter",
+      "intro": "Convert your Word document into a clean PDF file in seconds. Our Word to PDF Converter lets you change DOC and DOCX files into PDF format with minimal effort while preserving your layout, text, images, tables, and page order. You do not need to install software or have technical skills. Upload your Word file, convert it, and download your PDF.",
+      "howTo": {
+        "title": "How to Convert Word to PDF",
+        "steps": [
+          { "title": "Upload Your Word File", "description": "Choose a DOC or DOCX file from your device." },
+          { "title": "Convert to PDF", "description": "Wait while the file is converted into a PDF document." },
+          { "title": "Download Your PDF", "description": "Save your new PDF file and open it to check the layout before sharing." }
+        ]
+      },
+      "features": {
+        "title": "Why Use This Word to PDF Converter?",
+        "items": [
+          { "title": "Convert DOC and DOCX Files", "description": "Upload both older DOC files and modern DOCX documents without changing the file first." },
+          { "title": "Keep Original Formatting", "description": "The converter is designed to preserve fonts, images, tables, spacing, margins, bullet points, numbered lists, and page breaks." },
+          { "title": "High-Quality PDF Output", "description": "Create a PDF that opens clearly on mobile, laptop, tablet, and desktop devices." },
+          { "title": "Easy Sharing and Printing", "description": "Turn editable Word files into fixed-layout PDF documents that are easier to email, print, submit, and archive." },
+          { "title": "Works in Your Browser", "description": "Use the tool on Windows, Mac, Android, iPhone, Linux, and Chromebook without downloading an app." },
+          { "title": "Safe File Conversion", "description": "A trusted converter should use secure file handling and avoid storing user files longer than needed, especially for contracts, invoices, business papers, and ID-related forms." }
+        ]
+      },
+      "useCases": {
+        "title": "When Should You Convert Word to PDF?",
+        "items": [
+          { "title": "Resumes and CVs", "description": "Send a polished resume that keeps the same layout when recruiters open it." },
+          { "title": "Reports and Assignments", "description": "Share school work, business reports, and research documents without layout changes." },
+          { "title": "Invoices and Proposals", "description": "Prepare professional documents for email, client approval, and record keeping." },
+          { "title": "Contracts and Official Documents", "description": "Lock the layout of important files before sending, printing, or submitting them." },
+          { "title": "Letters, Forms, and Business Files", "description": "Convert common Word documents into PDFs that are easier to read on mobile and desktop." }
+        ]
+      },
+      "comparison": {
+        "title": "Word vs PDF",
+        "paragraphs": [
+          "A Word file is best when you need to edit text, images, tables, and layout. A PDF is better when you need to share, print, submit, or archive a final document.",
+          "Word files can look different depending on the app, device, fonts, and settings used to open them. PDF files keep the layout fixed, which makes them more reliable for final documents.",
+          "PDF is usually the better choice for resumes, reports, invoices, contracts, assignments, business letters, forms, proposals, and official documents."
+        ]
+      },
+      "faqs": [
+        { "question": "Is this Word to PDF Converter free?", "answer": "Yes, you can convert Word files to PDF online for free." },
+        { "question": "Can I convert DOCX to PDF?", "answer": "Yes, you can convert DOCX files to PDF." },
+        { "question": "Can I convert DOC to PDF?", "answer": "Yes, this tool supports DOC files too." },
+        { "question": "Will my formatting stay the same?", "answer": "Yes, the converter is made to keep your text, images, tables, spacing, and layout as close to the original Word file as possible." },
+        { "question": "Do I need Microsoft Word installed?", "answer": "No, you do not need Microsoft Word installed. You only need your Word file and a browser." },
+        { "question": "Can I use it on mobile?", "answer": "Yes, you can use it on Android, iPhone, tablet, laptop, or desktop." },
+        { "question": "Why should I convert Word to PDF?", "answer": "PDF files are easier to share, print, and open without layout changes." },
+        { "question": "Is online Word to PDF conversion safe?", "answer": "Use trusted tools only. Avoid unknown converter sites, because fake file converter websites have been used to spread malware." }
+      ],
+      "closing": {
+        "title": "Convert Word to PDF Online for Free",
+        "paragraphs": [
+          "This Word to PDF Converter is useful for students, office workers, freelancers, teachers, business owners, lawyers, HR teams, and anyone who works with documents.",
+          "Upload a DOC or DOCX file, convert it in your browser, and download a clean PDF that is ready to share, print, email, or submit."
+        ]
+      },
+      "schemaFeatures": ["Free Word to PDF conversion", "DOC and DOCX support", "Preserves formatting", "Keeps images and tables", "No software installation", "Works on mobile and desktop", "Browser-based conversion", "Useful for resumes, reports, invoices, contracts, assignments, and official documents"]
+    }
   },
   {
     "name": "PDF to JPG Converter",
