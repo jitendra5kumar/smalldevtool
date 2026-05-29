@@ -85,12 +85,149 @@
   {
     "name": "Random Name Generator",
     "slug": "random-name-generator",
-    "description": "Generate random first and last name combinations.",
+    "description": "Generate unique names instantly for characters, usernames, baby names, fantasy worlds, and more.",
     "category": "generator",
     "inputFields": [
       { "name": "count", "label": "Count", "type": "number", "required": false }
     ],
-    "processorKey": "randomName"
+    "processorKey": "randomName",
+    "seo": {
+      "metaTitle": "Random Name Generator — Free Online Name Generator for Any Purpose (2026)",
+      "metaDescription": "Generate random names instantly for baby names, fictional characters, gaming usernames, fantasy worlds, and more. Free, fast, and no signup required.",
+      "primaryKeyword": "Random Name Generator",
+      "secondaryKeywords": [
+        "name generator",
+        "baby name generator",
+        "fantasy name generator",
+        "username generator",
+        "character name generator"
+      ],
+      "h1": "Random Name Generator",
+      "intro": "Stuck trying to think of the perfect name? Our free Random Name Generator takes the frustration out of naming. Enter your preferences, then click Generate. You'll receive a list of unique, creative names in seconds.",
+      "howTo": {
+        "title": "How to Use the Random Name Generator — 3 Simple Steps",
+        "steps": [
+          {
+            "title": "Choose your category",
+            "description": "Select what you need: real names, fantasy names, usernames, baby names, and more."
+          },
+          {
+            "title": "Set your preferences",
+            "description": "Pick gender, origin, length, or style based on what fits your purpose."
+          },
+          {
+            "title": "Click Generate",
+            "description": "Instantly get a list of unique names. Copy the ones you love with one click."
+          }
+        ]
+      },
+      "features": {
+        "title": "What Can You Generate?",
+        "items": [
+          {
+            "title": "Real Human Names",
+            "description": "First names, last names, and full names from global cultures and origins."
+          },
+          {
+            "title": "Baby Names",
+            "description": "Male, female, or gender-neutral names with meaningful options for expecting parents."
+          },
+          {
+            "title": "Fantasy & Fiction Names",
+            "description": "Elven, dwarven, orcish, magical, and mythical names for storytelling and world-building."
+          },
+          {
+            "title": "Gaming Usernames",
+            "description": "Cool, unique handles for online games, streaming, and social media profiles."
+          },
+          {
+            "title": "Character Names",
+            "description": "Perfect for writers, screenwriters, and game masters creating memorable characters."
+          },
+          {
+            "title": "Fake Names",
+            "description": "Realistic placeholder names for testing, prototypes, and development work."
+          }
+        ]
+      },
+      "useCases": {
+        "title": "Who Uses a Random Name Generator?",
+        "items": [
+          {
+            "title": "Writers & Authors",
+            "description": "Find the right name fast so you can keep writing without getting stuck on one detail."
+          },
+          {
+            "title": "Game Masters & Tabletop Players",
+            "description": "Generate NPC names before a session and keep your campaign moving."
+          },
+          {
+            "title": "Gamers & Content Creators",
+            "description": "Create memorable usernames and handles for games, streams, and social profiles."
+          },
+          {
+            "title": "Parents-to-Be",
+            "description": "Filter names by gender, origin, and style to discover baby names that fit your family."
+          },
+          {
+            "title": "Developers & QA Testers",
+            "description": "Populate test databases with realistic names and generate lots of sample data quickly."
+          }
+        ]
+      },
+      "comparison": {
+        "title": "Why Use a Random Name Generator Instead of Searching Manually?",
+        "paragraphs": [
+          "Searching manually takes time and often leads to decision fatigue. A generator gives you dozens of options instantly.",
+          "This tool unlocks creativity by showing unexpected name combinations you might never have thought of.",
+          "You get variety from many cultures, styles, and formats without endless list browsing.",
+          "Generate focused name batches that fit your needs instead of sifting through overwhelming options."
+        ]
+      },
+      "faqs": [
+        {
+          "question": "Are the generated names completely random?",
+          "answer": "Yes. Each time you click Generate, our tool creates new names using a random algorithm. No two sessions produce the same results."
+        },
+        {
+          "question": "Can I use these names for my book, game, or business?",
+          "answer": "Yes. You can use any names created by our tool for personal or commercial purposes, including fiction writing, game characters, brand names, usernames, and more."
+        },
+        {
+          "question": "Can I generate names from specific countries or cultures?",
+          "answer": "Yes, you can filter names by origin or ethnicity to find culturally fitting options for your project."
+        },
+        {
+          "question": "How many names can I generate at once?",
+          "answer": "You can generate many names per click and refresh as many times as you like. There are no limits on how many names you can generate."
+        },
+        {
+          "question": "Can I generate full names — first and last?",
+          "answer": "Yes. Choose whether you want first names only, last names only, or complete full names."
+        },
+        {
+          "question": "Does it work for fantasy and fictional names, too?",
+          "answer": "Yes. The fantasy name generator includes imaginative styles for elves, dwarves, orcs, and other fictional characters."
+        },
+        {
+          "question": "Is this tool completely free?",
+          "answer": "Yes. No account, no subscription, no usage limits. Generate as many names as you need, for free, forever."
+        },
+        {
+          "question": "Does it work on mobile?",
+          "answer": "Yes. The tool works perfectly on iPhone, Android, and any mobile browser — no app download required."
+        }
+      ],
+      "closing": {
+        "title": "Find the Perfect Name in Seconds",
+        "paragraphs": [
+          "Finding the perfect name doesn't have to be a struggle.",
+          "Need a baby name, a character name for your novel, or a cool gaming username? Our Random Name Generator has you covered.",
+          "Stop staring at a blank page and let the generator handle the hard work so you can focus on the important parts of your project.",
+          "Click Generate and find your perfect name in seconds."
+        ]
+      }
+    }
   },
   {
     "name": "Fake Address Generator",
@@ -778,12 +915,145 @@
   {
     "name": "Website Uptime Checker",
     "slug": "website-uptime-checker",
-    "description": "Check if a website is up and measure response status and latency.",
+    "description": "Instantly check if any website is up or down, with live HTTP status, response time, and reachability details.",
     "category": "utility",
     "inputFields": [
       { "name": "url", "label": "Website URL", "type": "text", "required": true }
     ],
-    "processorKey": "websiteUptimeChecker"
+    "processorKey": "websiteUptimeChecker",
+    "seo": {
+      "metaTitle": "Website Uptime Checker — Free Online Tool to Check Website Status (2026)",
+      "metaDescription": "Is a website down for everyone or just you? Use our free Website Uptime Checker to check any site's live status instantly, HTTP response code, and server response time. No signup needed.",
+      "primaryKeyword": "Website Uptime Checker",
+      "secondaryKeywords": [
+        "website status checker",
+        "site uptime checker",
+        "check website online",
+        "website availability test",
+        "HTTP status code checker"
+      ],
+      "h1": "Website Uptime Checker",
+      "intro": "Nothing is more frustrating than trying to open a website that refuses to load. Our free Website Uptime Checker shows you if a site is online or offline. It also gives you response time and HTTP status details.",
+      "howTo": {
+        "title": "How to Use the Website Uptime Checker — 3 Simple Steps",
+        "steps": [
+          {
+            "title": "Enter the URL",
+            "description": "Type or paste the full website address (e.g., https://example.com) into the input field."
+          },
+          {
+            "title": "Click Check",
+            "description": "Our tool sends a live HTTP request directly to that server in real time."
+          },
+          {
+            "title": "Read the Result",
+            "description": "Instantly see the live status, HTTP status code, response time, and whether the site is reachable."
+          }
+        ]
+      },
+      "features": {
+        "title": "What Does Our Website Uptime Checker Test?",
+        "items": [
+          {
+            "title": "Live Status",
+            "description": "Is the website up (online) or down (offline) right now?"
+          },
+          {
+            "title": "HTTP Status Code",
+            "description": "The exact response code returned by the server (200, 301, 403, 404, 500, etc.)."
+          },
+          {
+            "title": "Response Time",
+            "description": "How fast the server responded, measured in milliseconds."
+          },
+          {
+            "title": "Server Reachability",
+            "description": "Whether the server itself is accessible and accepting connections."
+          },
+          {
+            "title": "DNS Resolution",
+            "description": "Whether the domain name resolves correctly to a server IP address."
+          }
+        ]
+      },
+      "useCases": {
+        "title": "Who Should Use This Tool?",
+        "items": [
+          {
+            "title": "Website Owners & Bloggers",
+            "description": "Quickly confirm your site is live and accessible, especially after updates or deployments."
+          },
+          {
+            "title": "Web Developers & DevOps Engineers",
+            "description": "Diagnose hosting, server, or deployment issues instantly without manual cURL commands."
+          },
+          {
+            "title": "Freelancers & Agencies",
+            "description": "Check client websites on demand and verify a site launch before reporting back."
+          },
+          {
+            "title": "E-commerce Store Owners",
+            "description": "Make sure your online store is accessible so customers can complete orders without interruption."
+          },
+          {
+            "title": "Regular Users",
+            "description": "Verify whether a website is down for everyone or just on your connection."
+          }
+        ]
+      },
+      "comparison": {
+        "title": "Website Uptime Checker vs. Continuous Monitoring — What's the Difference?",
+        "paragraphs": [
+          "This tool is perfect for instant, one-time checks when you need a quick answer right now.",
+          "Continuous monitoring services perform automated checks 24/7, send downtime alerts, and store historical uptime reports.",
+          "Our checker is always free with no setup required, while dedicated monitoring services often require a paid plan.",
+          "Use this tool for on-demand status checks, and add a dedicated monitoring service if you need round-the-clock alerts and reporting."
+        ]
+      },
+      "faqs": [
+        {
+          "question": "What is website uptime?",
+          "answer": "Uptime refers to the percentage of time a website is online and accessible to users. A site with 99.9% uptime is down for less than 9 hours per year."
+        },
+        {
+          "question": "Why is my website showing as down?",
+          "answer": "Common causes include server crashes, hosting outages, expired domain names, misconfigured DNS, SSL certificate issues, or traffic overloads. The HTTP status code returned by our tool helps identify the exact issue."
+        },
+        {
+          "question": "Is the website down for everyone or me?",
+          "answer": "Our checker sends a request from our servers. If our tool shows the site is up but you can't access it, the issue is on your end. If it shows the site is down, it is genuinely offline for everyone."
+        },
+        {
+          "question": "What does a 200 status code mean?",
+          "answer": "HTTP 200 means the server succeeded and the website is fully accessible. It's the best result you can get."
+        },
+        {
+          "question": "What does a 500 status code mean?",
+          "answer": "A 500 Internal Server Error means the server is reachable but has hit a serious problem. This often comes from a broken script, database failure, or misconfigured application."
+        },
+        {
+          "question": "Can I check any website—not my own?",
+          "answer": "Yes, you can check the uptime status of any publicly accessible URL on the internet."
+        },
+        {
+          "question": "How accurate is this tool?",
+          "answer": "Our checker sends a live HTTP request straight to the target server with no caching. The result reflects the current status of that website at the exact moment you check it."
+        },
+        {
+          "question": "Is this tool completely free?",
+          "answer": "Yes. No account, no subscription, no usage limits. Completely free to use as often as you need."
+        }
+      ],
+      "closing": {
+        "title": "Why Use the Website Uptime Checker?",
+        "paragraphs": [
+          "Website downtime is inevitable, but you can avoid being caught off guard by it.",
+          "Our free Website Uptime Checker provides quick, accurate results whenever you need them.",
+          "If your site isn't loading, a client's website is down, or you want to check if a page is live, this tool gives quick results with no setup or account required.",
+          "Save this tool and use it anytime. You will always know whether a website is truly down."
+        ]
+      }
+    }
   },
   {
     "name": "HTTP Header Checker",
