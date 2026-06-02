@@ -237,7 +237,59 @@
     "inputFields": [
       { "name": "country", "label": "Country", "type": "text", "required": false }
     ],
-    "processorKey": "fakeAddress"
+    "processorKey": "fakeAddress",
+    "seo": {
+      "metaTitle": "Fake Address Generator — Free Random Address Generator Online (2026)",
+      "metaDescription": "Generate realistic fake addresses for the USA, UK, Canada, Australia, and 100+ countries instantly. Free, no signup. Perfect for testing, development, and privacy protection.",
+      "primaryKeyword": "Fake Address Generator",
+      "secondaryKeywords": ["fake address generator", "random address generator", "generate fake address", "dummy address generator"],
+      "h1": "Fake Address Generator — Generate Random Addresses Instantly for Any Country",
+      "intro": "Enter your preferred country, click Generate, and instantly get a complete fake address — including street, city, state, ZIP or postal code, and phone number. All fictional and formatted correctly for the selected country.",
+      "howTo": {
+        "title": "How to Generate a Fake Address — 3 Simple Steps",
+        "steps": [
+          { "title": "Select a country", "description": "Choose from the USA, UK, Canada, Australia, and 100+ other countries." },
+          { "title": "Click Generate", "description": "The tool instantly creates a complete, realistic fake address for that region." },
+          { "title": "Copy and use", "description": "Copy the full address or individual fields with one click." }
+        ]
+      },
+      "features": {
+        "title": "Key Features",
+        "items": [
+          { "title": "100+ Countries Supported", "description": "Generate addresses formatted correctly for regions worldwide." },
+          { "title": "Complete Address Details", "description": "Street, city, state/province, postal code, phone number, and optional full name." },
+          { "title": "Correct Local Formatting", "description": "Postal codes, state abbreviations, and phone formats match the selected country." },
+          { "title": "One-Click Copy", "description": "Copy the entire address block or individual fields quickly." },
+          { "title": "Unlimited Generation", "description": "Generate fresh addresses as often as you need with no limits." }
+        ]
+      },
+      "useCases": {
+        "title": "What Is a Fake Address Generator Used For?",
+        "items": [
+          { "title": "Software Testing & QA", "description": "Validate form inputs and simulate user registrations without using real personal data." },
+          { "title": "Database Seeding & Prototyping", "description": "Populate demos and staging environments with realistic data." },
+          { "title": "UI & UX Design", "description": "Use realistic addresses in mockups and prototypes for accurate evaluations." },
+          { "title": "Privacy Protection", "description": "Avoid sharing real personal addresses on untrusted forms." }
+        ]
+      },
+      "faqs": [
+        { "question": "Are the generated addresses real?", "answer": "No. They are fictional combinations of place names and formatting that do not correspond to real properties." },
+        { "question": "Can I receive mail at these addresses?", "answer": "No. These addresses are for digital use only and will not deliver physical mail." },
+        { "question": "Will they pass form validation?", "answer": "Yes — they are formatted to match local conventions and typically pass format-based validation checks." },
+        { "question": "Can I generate addresses with names attached?", "answer": "Yes — enable the Include Name option to pair a random full name with each generated address." }
+      ],
+      "tips": [
+        "Match the country to your use case to ensure correct formatting.",
+        "Generate in bulk for realistic database seeding.",
+        "Combine with the Random Name Generator to create full dummy profiles.",
+        "Never use fake addresses for legal, financial, or delivery purposes."
+      ],
+      "closing": {
+        "title": "Generate Realistic, Private, and Free Fake Addresses",
+        "paragraphs": ["Use the Fake Address Generator for testing, prototyping, and privacy protection — free, no signup, and 100+ countries supported."]
+      },
+      "schemaFeatures": ["100+ countries", "Complete address fields", "Local formatting", "One-click copy", "Unlimited generation", "Free and private"]
+    }
   },
   {
     "name": "Hashtag Generator",
@@ -502,6 +554,72 @@
     "processorKey": "regexTester"
   },
   {
+    "name": "Markdown to HTML Converter",
+    "slug": "markdown-to-html-converter",
+    "description": "Convert Markdown to clean, semantic HTML instantly in your browser.",
+    "category": "developer",
+    "inputFields": [
+      { "name": "markdown", "label": "Markdown Input", "type": "textarea", "required": true },
+      { "name": "gfm", "label": "Enable GFM (tables, task lists)", "type": "select", "required": false, "options": ["yes","no"] },
+      { "name": "download", "label": "Download as .html", "type": "select", "required": false, "options": ["yes","no"] }
+    ],
+    "processorKey": "markdownToHtml",
+    "seo": {
+      "metaTitle": "Markdown to HTML Converter — Free Online Tool, Clean Output (2026)",
+      "metaDescription": "Convert Markdown to clean, semantic HTML instantly. Supports GFM tables, code blocks, headings, lists, and task lists. Free, no signup, works in your browser.",
+      "primaryKeyword": "Markdown to HTML Converter",
+      "secondaryKeywords": ["markdown to html", "markdown converter", "gfm to html", "markdown html converter"],
+      "h1": "Markdown to HTML Converter — Convert Markdown Instantly, Clean Code Every Time",
+      "intro": "Paste your Markdown on the left and get clean, semantic HTML on the right instantly. Everything runs in your browser — no backend, no upload, no account.",
+      "howTo": {
+        "title": "How to Convert Markdown to HTML — 3 Simple Steps",
+        "steps": [
+          { "title": "Paste your Markdown", "description": "Type or paste your Markdown content into the input panel." },
+          { "title": "See the live preview", "description": "HTML output and rendered preview appear instantly as you type." },
+          { "title": "Copy or download the HTML", "description": "Copy the generated HTML code with one click or download it as an .html file." }
+        ]
+      },
+      "features": {
+        "title": "Key Features",
+        "items": [
+          { "title": "Real-Time Live Preview", "description": "See rendered HTML update as you type without clicking Convert." },
+          { "title": "Clean, Semantic HTML", "description": "Produces minimal, properly structured HTML with no inline styles or extra wrappers." },
+          { "title": "GFM Support", "description": "Supports GitHub Flavored Markdown features like tables, task lists, and fenced code blocks." },
+          { "title": "Syntax Highlighting", "description": "Fenced code blocks render with syntax highlighting in the preview pane." },
+          { "title": "Download & Copy", "description": "Copy the HTML to clipboard or download a complete .html file." },
+          { "title": "Runs Locally in Browser", "description": "No data is sent to a server; everything processes on your device for privacy." }
+        ]
+      },
+      "useCases": {
+        "title": "Who Uses a Markdown to HTML Converter?",
+        "items": [
+          { "title": "Developers & Engineers", "description": "Convert README or docs Markdown into HTML for websites and apps." },
+          { "title": "Technical Writers", "description": "Validate HTML output for documentation and static site generators." },
+          { "title": "Bloggers & Content Creators", "description": "Generate HTML to paste into CMS editors that require HTML input." },
+          { "title": "Students & Researchers", "description": "Convert Markdown notes into HTML files for submission or sharing." }
+        ]
+      },
+      "comparison": {
+        "title": "Markdown vs HTML — What's the Difference?",
+        "paragraphs": [
+          "Markdown is fast and human-readable; HTML is the browser-native format.",
+          "Write in Markdown, publish in HTML — this tool converts quickly and accurately."
+        ]
+      },
+      "faqs": [
+        { "question": "Does this support GFM?", "answer": "Yes — tables, task lists, fenced code blocks, and autolinks are supported." },
+        { "question": "Is the output minimal and semantic?", "answer": "Yes — the converter outputs clean HTML with proper heading hierarchy and semantic tags." },
+        { "question": "Does conversion happen locally?", "answer": "Yes. All processing runs in your browser; nothing is uploaded to a server." },
+        { "question": "Can I download the result as a file?", "answer": "Yes — download the converted content as a complete .html file." }
+      ],
+      "closing": {
+        "title": "Convert Markdown to Clean HTML Instantly",
+        "paragraphs": ["Use this converter to produce clean, paste-ready HTML for websites, email templates, docs, and more — all in your browser and for free."]
+      },
+      "schemaFeatures": ["Real-time preview", "GFM support", "Clean semantic HTML", "Downloadable .html", "Browser-only processing"]
+    }
+  },
+  {
     "name": "Image Compressor",
     "slug": "image-compressor",
     "description": "Compress JPG, PNG, and WebP images online while keeping them clear and usable.",
@@ -586,7 +704,86 @@
       { "name": "width", "label": "Width", "type": "number", "required": true },
       { "name": "height", "label": "Height", "type": "number", "required": true }
     ],
-    "processorKey": "imageResizer"
+    "processorKey": "imageResizer",
+    "seo": {
+      "metaTitle": "Image Resizer — Free Online Tool to Resize Images in Seconds (2026)",
+      "metaDescription": "Resize images online for free — no signup, no watermark, no quality loss. Change image dimensions in pixels, percentage, or preset sizes instantly. Works on JPG, PNG, WebP, and more.",
+      "primaryKeyword": "Image Resizer",
+      "secondaryKeywords": ["resize image", "image resizer online", "resize jpg", "resize png", "resize webp", "image dimensions", "free image resizer"],
+      "h1": "Image Resizer — Resize Any Image Online, Free & Without Quality Loss",
+      "intro": "Our free online Image Resizer lets you change the dimensions of any image in seconds — directly from your browser. Set exact pixel dimensions, resize by percentage, or choose from preset sizes for popular platforms like Instagram, Facebook, Twitter, and YouTube.",
+      "howTo": {
+        "title": "How to Resize an Image — 3 Simple Steps",
+        "steps": [
+          { "title": "Upload your image", "description": "Drag and drop or click to select your JPG, PNG, WebP, or other image file." },
+          { "title": "Set your dimensions", "description": "Enter a custom width and height in pixels, choose a percentage, or pick a preset size." },
+          { "title": "Download the resized image", "description": "Your resized image is ready instantly. Download it with one click." }
+        ]
+      },
+      "features": {
+        "title": "Key Features",
+        "items": [
+          { "title": "Free with No Limits", "description": "Resize as many images as you want with no signup and no watermark." },
+          { "title": "No Quality Loss", "description": "High-quality resampling algorithms preserve sharpness and clarity when resizing." },
+          { "title": "Maintain Aspect Ratio", "description": "Lock the width-to-height ratio so your image never stretches or distorts." },
+          { "title": "Preset Sizes", "description": "Choose ready-made dimensions for social media, web, print, and more." },
+          { "title": "Wide Format Support", "description": "Supports JPG, JPEG, PNG, WebP, GIF, BMP, and TIFF." }
+        ]
+      },
+      "commonSizes": {
+        "title": "Common Image Sizes — Quick Reference",
+        "items": [
+          { "label": "Instagram Post (Square)", "size": "1080 × 1080 px" },
+          { "label": "Instagram Story", "size": "1080 × 1920 px" },
+          { "label": "Facebook Cover Photo", "size": "851 × 315 px" },
+          { "label": "Twitter / X Header", "size": "1500 × 500 px" },
+          { "label": "YouTube Thumbnail", "size": "1280 × 720 px" },
+          { "label": "LinkedIn Banner", "size": "1584 × 396 px" },
+          { "label": "Website Full Width", "size": "1920 × 1080 px" },
+          { "label": "Email Header", "size": "600 × 200 px" },
+          { "label": "Standard Print (A4)", "size": "2480 × 3508 px" },
+          { "label": "Profile Picture (General)", "size": "400 × 400 px" }
+        ]
+      },
+      "useCases": {
+        "title": "Who Needs an Image Resizer?",
+        "items": [
+          { "title": "Bloggers & Content Creators", "description": "Resize images to match content width before uploading to save bandwidth and speed up pages." },
+          { "title": "Social Media Managers", "description": "Quickly pick preset sizes for each platform to avoid cropping or stretching." },
+          { "title": "Web Developers & Designers", "description": "Get pixel-perfect images for UI components, banners, and layouts." },
+          { "title": "E-commerce Store Owners", "description": "Keep product images consistent and fast-loading to improve conversions." },
+          { "title": "Photographers", "description": "Prepare web-ready or client-ready images without heavy desktop software." }
+        ]
+      },
+      "comparison": {
+        "title": "Resize vs Compress — What's the Difference?",
+        "paragraphs": [
+          "Resize changes image dimensions (width × height).",
+          "Compress reduces file size without changing dimensions.",
+          "For best results, resize first to the correct dimensions, then compress if file size is still too large." 
+        ]
+      },
+      "faqs": [
+        { "question": "Does resizing an image reduce its quality?", "answer": "Scaling down generally has no visible impact when done correctly. Scaling up may soften or pixelate the image." },
+        { "question": "What formats are supported?", "answer": "JPG, JPEG, PNG, WebP, GIF, BMP, and TIFF." },
+        { "question": "Can I keep the aspect ratio?", "answer": "Yes. Enable the aspect ratio lock so height adjusts automatically when changing width." },
+        { "question": "Is there a maximum file size?", "answer": "There are no file size restrictions." },
+        { "question": "Can I resize multiple images at once?", "answer": "This tool resizes one image at a time for maximum quality control." },
+        { "question": "Will the resized image have a watermark?", "answer": "No. Downloads are clean with no watermarks or branding." },
+        { "question": "Is it mobile-friendly?", "answer": "Yes. The resizer works on iPhone, Android, and desktop browsers." }
+      ],
+      "tips": [
+        "Always resize before uploading to your website.",
+        "Match dimensions to display size — avoid uploading oversized photos.",
+        "Use WebP when possible for best file size and quality.",
+        "Keep original files backed up before resizing."
+      ],
+      "closing": {
+        "title": "Resize Images Fast — No Signup Required",
+        "paragraphs": ["Resize your images quickly and download them without watermarks or limits. Use the Image Resizer for social, web, email, and print needs."]
+      },
+      "schemaFeatures": ["Free image resizing", "Supports JPG, PNG, WebP, GIF, BMP, TIFF", "Maintain aspect ratio", "Preset sizes for social platforms", "No watermark", "Mobile-friendly"]
+    }
   },
   {
     "name": "Image Cropper",
