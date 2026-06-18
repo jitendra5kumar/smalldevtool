@@ -1,4 +1,19 @@
 import { Check } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Pricing | SmallDevTool",
+  description: "Choose a SmallDevTool plan for free online tools, faster workflows, and team features.",
+  alternates: {
+    canonical: "/pricing"
+  },
+  openGraph: {
+    title: "Pricing | SmallDevTool",
+    description: "Simple SmallDevTool plans for individuals, power users, and teams.",
+    type: "website",
+    url: "https://smalldevtool.com/pricing"
+  }
+};
 
 const plans = [
   {

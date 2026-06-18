@@ -299,7 +299,244 @@
     "inputFields": [
       { "name": "keyword", "label": "Keyword", "type": "text", "required": true }
     ],
-    "processorKey": "hashtags"
+    "processorKey": "hashtags",
+    "seo": {
+      "metaTitle": "Hashtag Generator — Free Tool to Generate Hashtags for Instagram, TikTok & More (2026)",
+      "metaDescription": "Generate the best hashtags for Instagram, TikTok, YouTube, Twitter, and LinkedIn instantly. Free hashtag generator — no signup, no limits, relevant results every time.",
+      "primaryKeyword": "Hashtag Generator",
+      "secondaryKeywords": ["hashtag generator", "generate hashtags", "hashtag research tool", "instagram hashtags", "tiktok hashtags", "youtube hashtags", "twitter hashtags", "linkedin hashtags"],
+      "h1": "Hashtag Generator — Find the Best Hashtags for Any Post, Any Platform",
+      "intro": "Using the wrong hashtags is worse than using none at all. Generic, overused hashtags bury your content under millions of other posts. The right hashtags — specific, relevant, and matched to your platform — put your content in front of people who actually want to see it. Our free Hashtag Generator takes a keyword, topic, or niche and instantly produces a curated set of hashtags optimized for the platform you're posting on. No guessing. No copying from competitors. No recycling the same stale tags on every post. Enter your topic, select your platform, and get ready-to-use hashtags in seconds — completely free, no account required.",
+      "howTo": {
+        "title": "How to Generate Hashtags — 3 Simple Steps",
+        "steps": [
+          {
+            "title": "Enter your topic or keyword",
+            "description": "Type a word, phrase, or describe your post content"
+          },
+          {
+            "title": "Select your platform",
+            "description": "Choose Instagram, TikTok, YouTube, Twitter/X, LinkedIn, or Facebook"
+          },
+          {
+            "title": "Copy your hashtags",
+            "description": "Get an instant list of relevant hashtags, copy them all with one click, and paste directly into your post"
+          }
+        ]
+      },
+      "features": {
+        "title": "Key Features of Our Hashtag Generator",
+        "items": [
+          {
+            "title": "Platform-Specific Results",
+            "description": "Hashtag strategy is different on every platform. Our tool generates sets optimized for the platform you select — not a one-size-fits-all list dumped across every channel."
+          },
+          {
+            "title": "Relevant, Niche-Focused Tags",
+            "description": "We prioritize relevance over popularity. Highly specific hashtags that match your content outperform generic high-volume tags because they reach an audience that's actually interested in what you're posting."
+          },
+          {
+            "title": "Mix of Hashtag Types",
+            "description": "Every generated set balances niche, community, and trending hashtags — giving you the best combination of sustained visibility and short-term reach in every post."
+          },
+          {
+            "title": "One-Click Copy",
+            "description": "Copy your entire hashtag set to clipboard with a single click and paste directly into your caption. No manual selection, no reformatting needed."
+          },
+          {
+            "title": "Unlimited Generation",
+            "description": "Generate hashtags as many times as you need — for different posts, different topics, different platforms. No daily limits, no usage caps."
+          },
+          {
+            "title": "No Signup Required",
+            "description": "Open the tool and start generating immediately. No account, no email, no personal information required — ever."
+          },
+          {
+            "title": "Completely Free",
+            "description": "No premium tier. No hidden paywall at the final step. Generate and copy your hashtags for free, every time."
+          },
+          {
+            "title": "Works on Any Device",
+            "description": "Desktop, tablet, iPhone, Android — use the tool from any browser without installing an app."
+          }
+        ]
+      },
+      "platformGuide": {
+        "title": "Platforms Supported",
+        "intro": "Our generator produces platform-specific hashtag sets — because hashtag strategy is different on every platform:",
+        "items": [
+          {
+            "platform": "Instagram",
+            "recommendedCount": "3–5",
+            "strategy": "Niche-specific, mix of mid and low competition"
+          },
+          {
+            "platform": "TikTok",
+            "recommendedCount": "3–6",
+            "strategy": "Trending + niche tags for For You Page reach"
+          },
+          {
+            "platform": "YouTube",
+            "recommendedCount": "3–5",
+            "strategy": "Topic-based, search-intent driven"
+          },
+          {
+            "platform": "Twitter / X",
+            "recommendedCount": "1–2",
+            "strategy": "Trending and conversational"
+          },
+          {
+            "platform": "LinkedIn",
+            "recommendedCount": "3–5",
+            "strategy": "Professional, industry-specific"
+          },
+          {
+            "platform": "Facebook",
+            "recommendedCount": "1–3",
+            "strategy": "Broad community and topic tags"
+          }
+        ]
+      },
+      "useCases": {
+        "title": "Who Needs a Hashtag Generator?",
+        "items": [
+          {
+            "title": "Content Creators & Influencers",
+            "description": "Manually researching hashtags for every post takes time you don't have. Our generator delivers a fresh, relevant set in seconds — so you can post consistently without repeating the same tags or spending 20 minutes researching before every upload."
+          },
+          {
+            "title": "Social Media Managers",
+            "description": "Managing multiple brand accounts across multiple platforms means you need the right hashtags for every post, every day. Our tool handles this in seconds, and the platform-specific output means you're never applying the wrong strategy to the wrong channel."
+          },
+          {
+            "title": "Small Business Owners",
+            "description": "You're running your business and managing your social media at the same time. A hashtag generator removes one more thing from your plate — and makes sure your posts actually reach new potential customers instead of disappearing into the algorithm."
+          },
+          {
+            "title": "Bloggers & Writers",
+            "description": "Promoting your content on social media requires more than just posting a link. The right hashtags put your articles in front of readers who are actively looking for content in your niche — without you needing to become a hashtag expert."
+          },
+          {
+            "title": "Marketers & Agencies",
+            "description": "Campaign hashtag research, client account management, and consistent posting schedules all demand fast, reliable hashtag generation. Our tool integrates into any content workflow with zero friction."
+          },
+          {
+            "title": "Photographers & Visual Artists",
+            "description": "Your work deserves to be seen. Platform-specific visual hashtags — photography niches, art communities, creative tags — connect your images with audiences who follow and engage with exactly your style of work."
+          }
+        ]
+      },
+      "hashtagTypes": {
+        "title": "Types of Hashtags You Should Be Using",
+        "intro": "Not all hashtags work the same way. A strong hashtag strategy mixes different types for maximum reach:",
+        "items": [
+          {
+            "title": "Niche Hashtags",
+            "description": "Smaller, highly specific tags with a focused audience. These have less competition, meaning your content stays visible longer and reaches people genuinely interested in your exact topic. Example: #urbanwatercolour instead of #art."
+          },
+          {
+            "title": "Community Hashtags",
+            "description": "Tags that connect you to a specific community or interest group. These create ongoing visibility within an engaged audience. Example: #bookstagram, #fitfam, #techtwitter."
+          },
+          {
+            "title": "Trending Hashtags",
+            "description": "Currently popular tags getting high search and browse volume. These offer a short burst of reach if your content is posted while the trend is active. Best used selectively and only when genuinely relevant."
+          },
+          {
+            "title": "Branded Hashtags",
+            "description": "Custom tags created for your brand, campaign, or business. Examples: #JustDoIt, #ShareACoke. Used to build brand identity, encourage user-generated content, and track campaign performance."
+          },
+          {
+            "title": "Location Hashtags",
+            "description": "Geographically specific tags for local businesses, events, and creators targeting a regional audience. Example: #LondonFoodie, #NYCPhotography."
+          },
+          {
+            "title": "Event & Campaign Hashtags",
+            "description": "Time-specific tags tied to an event, product launch, or marketing campaign. Highly effective during the event window for concentrated reach and participation."
+          }
+        ]
+      },
+      "bestPractices": {
+        "title": "Hashtag Best Practices for 2026",
+        "intro": "The rules around hashtags have shifted significantly. Here's what actually works right now:",
+        "items": [
+          {
+            "title": "Use Fewer, Better Hashtags",
+            "description": "The days of stacking 30 hashtags on every Instagram post are over. Platforms now reward relevance over volume. Use 3–5 highly targeted hashtags rather than 20–30 generic ones. Quality beats quantity every time."
+          },
+          {
+            "title": "Rotate Your Hashtag Sets",
+            "description": "Platforms like Instagram may reduce reach if you use identical hashtags too often. Create 3–5 different hashtag groups for your niche and rotate them across posts. Our generator makes this easy — generate a fresh set for each post in seconds."
+          },
+          {
+            "title": "Match Hashtags to Your Content",
+            "description": "Only use hashtags that are directly relevant to what you're posting. Off-topic hashtags might seem like they expand reach, but they attract the wrong audience — people who don't engage, which signals poor content quality to the algorithm."
+          },
+          {
+            "title": "Avoid Banned or Flagged Hashtags",
+            "description": "Some hashtags have been banned or flagged by platforms for policy violations. Using them — even unknowingly — can suppress your content's reach. Our tool filters out known problematic tags from its output."
+          },
+          {
+            "title": "Test and Track Performance",
+            "description": "Hashtag effectiveness changes constantly as trends shift. Pay attention to which posts perform best and note which hashtag sets you used. Over time, you'll identify which combinations consistently drive the most reach and engagement for your specific audience."
+          },
+          {
+            "title": "Use Platform-Native Logic",
+            "description": "What works on TikTok doesn't work on LinkedIn. Trending pop culture tags that drive TikTok reach look unprofessional on a LinkedIn industry post. Always generate hashtags with the specific platform in mind — exactly what our tool does automatically."
+          }
+        ]
+      },
+      "comparison": {
+        "title": "Why Hashtags Still Matter in 2026",
+        "paragraphs": [
+          "Instagram moved away from follow-based hashtag discovery, but hashtags still help the algorithm categorize your content and surface it to relevant users. The key shift: fewer, more targeted hashtags now outperform large stacks of popular ones.",
+          "TikTok uses hashtags as one of the primary signals for its For You Page algorithm. The right combination of trending and niche hashtags dramatically increases the chances of your video being pushed to new audiences.",
+          "YouTube treats hashtags as metadata that helps categorize your video in search results. Using 3–5 accurate hashtags improves discoverability in both YouTube search and Google search.",
+          "LinkedIn hashtags actively drive content into topic feeds that professionals follow. Industry-specific hashtags on LinkedIn can push your posts to thousands of relevant professionals who don't follow you yet.",
+          "Twitter/X built its entire culture around hashtags. Trending hashtags still drive massive reach for timely, conversational content.",
+          "Posts with optimized hashtags get 2x more reach than posts without them. The difference isn't whether to use hashtags — it's whether you're using the right ones."
+        ]
+      },
+      "faqs": [
+        {
+          "question": "How many hashtags should I use per post?",
+          "answer": "It depends on the platform. Instagram: 3–5 targeted hashtags. TikTok: 3–6 mixing trending and niche. YouTube: 3–5 topic-based. Twitter/X: 1–2. LinkedIn: 3–5 professional tags. Facebook: 1–3. Our tool applies the right count and mix for whichever platform you select."
+        },
+        {
+          "question": "Do hashtags still work in 2026?",
+          "answer": "Yes, but strategy has evolved. Mass hashtag stacking no longer works. The focus has shifted to fewer, more relevant hashtags that help algorithms categorize your content accurately. Used correctly, hashtags still significantly improve post reach and discoverability across all major platforms."
+        },
+        {
+          "question": "Can I use the same hashtags on every post?",
+          "answer": "It's not recommended. Repeating identical hashtag sets can signal repetitive or low-quality posting to platform algorithms and reduce your reach over time. Use our generator to create fresh hashtag sets for each post or rotate between several different sets."
+        },
+        {
+          "question": "What's the difference between popular and niche hashtags?",
+          "answer": "Popular hashtags (millions of posts) offer high competition — your content gets buried almost immediately. Niche hashtags (thousands to hundreds of thousands of posts) have lower competition, meaning your content stays visible longer and reaches a more relevant, engaged audience. A good strategy mixes both."
+        },
+        {
+          "question": "Are the hashtags generated for my specific content?",
+          "answer": "Yes. Enter your topic, keyword, or niche and the tool generates hashtags relevant to that specific subject — not generic tags that could apply to anything. The more specific your input, the more targeted your output."
+        },
+        {
+          "question": "Can I use these hashtags on multiple platforms?",
+          "answer": "You can, but it's not ideal. Each platform has a different hashtag culture and algorithm. We recommend generating a separate hashtag set for each platform using the platform selector — it takes seconds and produces significantly better results."
+        },
+        {
+          "question": "Is this tool completely free?",
+          "answer": "Yes — fully free, with no account required, no usage limits, and no paywall at the final step. Generate and copy your hashtags at no cost, every time."
+        }
+      ],
+      "closing": {
+        "title": "The Difference Between Good Reach and Great Reach",
+        "paragraphs": [
+          "The difference between a post that reaches hundreds of people and one that reaches thousands often comes down to hashtag strategy — not the content itself.",
+          "Our free Hashtag Generator removes the guesswork from every post. Enter your topic, select your platform, and get a relevant, balanced, ready-to-use hashtag set in seconds. No more recycling the same stale tags. No more wasting time on manual research. No more missing your audience because of the wrong hashtags.",
+          "Generate your hashtags now — free, instant, and no signup required."
+        ]
+      },
+      "schemaFeatures": ["Platform-specific hashtags", "Niche-focused tags", "Mix of hashtag types", "One-click copy", "Unlimited generation", "Free - no signup", "Works on all devices", "Real-time results"]
+    }
   },
   {
     "name": "Color Palette Generator",

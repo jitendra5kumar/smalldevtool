@@ -7,6 +7,9 @@ import { getBlogPosts } from "@/lib/blog";
 export const metadata: Metadata = {
   title: "Blog | SmallDevTool - Free Online Tools & Guides",
   description: "Read expert guides, tutorials, and tips about PDF tools, image optimization, design, and productivity. Learn best practices for online tools and web optimization.",
+  alternates: {
+    canonical: "/blog"
+  },
   keywords: ["blog", "guides", "tutorials", "web tools", "productivity tips", "design guides"],
   openGraph: {
     title: "SmallDevTool Blog - Guides & Tutorials",

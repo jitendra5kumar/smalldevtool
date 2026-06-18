@@ -5,6 +5,9 @@ import { getCategories, tools } from "@/lib/tools";
 export const metadata: Metadata = {
   title: "Find Tools by Category | SmallDevTool",
   description: "Find the right tool by selecting a category and searching by keywords. Quickly locate the tool you need from our comprehensive collection.",
+  alternates: {
+    canonical: "/categories/find"
+  },
   keywords: ["find tools", "tool finder", "search tools", "tool categories", "tool discovery"],
   openGraph: {
     title: "Find Tools by Category | SmallDevTool",

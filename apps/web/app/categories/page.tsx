@@ -5,6 +5,9 @@ import ToolCategoryGrid from "@/components/ToolCategoryGrid";
 export const metadata: Metadata = {
   title: "Tool Categories | SmallDevTool - Browse by Type",
   description: "Browse all tool categories including PDF tools, image editors, AI tools, converters, text utilities, and developer tools. Find exactly what you need.",
+  alternates: {
+    canonical: "/categories"
+  },
   keywords: ["tool categories", "pdf tools", "image tools", "AI tools", "converter tools", "text tools"],
   openGraph: {
     title: "Tool Categories | SmallDevTool",

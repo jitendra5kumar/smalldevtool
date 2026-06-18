@@ -25,6 +25,9 @@ export function generateMetadata({ params }: Props): Metadata {
   return {
     title: `${category.title} Tools | SmallDevTool`,
     description: `Browse and use free ${category.title.toLowerCase()} tools online. ${category.description} No sign-up required.`,
+    alternates: {
+      canonical: `/category/${params.slug}`
+    },
     keywords: [
       category.title.toLowerCase(),
       "free tools",
