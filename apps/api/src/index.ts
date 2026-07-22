@@ -1,11 +1,30 @@
 import app from "./app.js";
 import { AddressInfo } from "node:net";
+import dns from "node:dns";
 import { connectMongo } from "./config/db.js";
 import { env } from "./config/env.js";
 import { connectRedis } from "./config/redis.js";
 import { scheduleTempCleanup } from "./utils/fileCleanup.js";
 
+function configureDnsFallback() {
+  const configured = dns.getServers();
+  const loopbackServers = new Set(["127.0.0.1", "::1"]);
+  const onlyLoopback =
+    configured.length > 0 && configured.every((server) => loopbackServers.has(server));
+
+  if (!onlyLoopback) return;
+
+  const fallbackServers = ["1.1.1.1", "8.8.8.8"];
+  dns.setServers(fallbackServers);
+  console.warn(
+    `Node DNS was set to loopback only (${configured.join(", ")}). Using fallback DNS: ${fallbackServers.join(
+      ", "
+    )}`
+  );
+}
+
 async function bootstrap() {
+  configureDnsFallback();
   await Promise.all([connectMongo(), connectRedis()]);
 
   const server = app.listen(env.port, () => {
