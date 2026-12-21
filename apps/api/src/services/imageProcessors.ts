@@ -1,8 +1,27 @@
 import sharp from "sharp";
-import { execSync } from "child_process";
+import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
+import { promisify } from "util";
 import { ensureTempDir, cleanupFiles } from "../utils/fileCleanup.js";
+
+const execFileAsync = promisify(execFile);
+
+function resolveBgRemoveScript(): string {
+  const candidates = [
+    path.join(process.cwd(), "bgremove.py"),
+    path.join(process.cwd(), "apps", "api", "bgremove.py")
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return candidates[0];
+}
+
+function resolvePythonBin(): string {
+  if (fs.existsSync("/opt/venv/bin/python")) return "/opt/venv/bin/python";
+  return process.platform === "win32" ? "python" : "python3";
+}
 
 type ParsedImageInput = {
   buffer: Buffer;
@@ -206,31 +225,40 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     ].join("\n");
   },
 
-imageBackgroundRemover: async ({ imageData = "" }) => {
-  const parsed = parseDataUrl(String(imageData));
-  if (!parsed) return "Invalid image";
+  imageBackgroundRemover: async ({ imageData = "" }) => {
+    const parsed = parseDataUrl(String(imageData));
+    if (!parsed) throw new Error("Please upload a valid image.");
 
-  const tempDir = ensureTempDir();
-  const stamp = Date.now();
-  const input = path.join(tempDir, `input-${stamp}.png`);
-  const output = path.join(tempDir, `output-${stamp}.png`);
+    const tempDir = ensureTempDir();
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const input = path.join(tempDir, `input-${stamp}.png`);
+    const output = path.join(tempDir, `output-${stamp}.png`);
 
-  try {
-    fs.writeFileSync(input, parsed.buffer);
+    try {
+      await fs.promises.writeFile(input, parsed.buffer);
 
-    const bgScript = path.join(process.cwd(), "apps", "api", "bgremove.py");
-    execSync(`python "${bgScript}" "${input}" "${output}"`);
+      const bgScript = resolveBgRemoveScript();
+      const pythonBin = resolvePythonBin();
+      await execFileAsync(pythonBin, [bgScript, input, output], {
+        timeout: 120_000,
+        maxBuffer: 16 * 1024 * 1024
+      });
 
-    if (!fs.existsSync(output)) throw new Error("Background removal failed to produce output");
-    const result = fs.readFileSync(output);
-    return `data:image/png;base64,${result.toString("base64")}`;
-  } catch (err) {
-    console.error(err);
-    return "Background removal failed";
-  } finally {
-    await cleanupFiles([input, output]);
-  }
-},
+      if (!fs.existsSync(output)) {
+        throw new Error("Background removal failed to produce output.");
+      }
+
+      const rawOutput = await fs.promises.readFile(output);
+      // Keep the Base64 JSON response safely under Vercel's 4.5 MB cap while preserving alpha.
+      const optimized = rawOutput.length > 2_800_000 ? await toOptimizedPng(rawOutput, 2_600_000) : rawOutput;
+      return `data:image/png;base64,${optimized.toString("base64")}`;
+    } catch (err) {
+      console.error("Background removal error:", err);
+      throw new Error("Unable to remove image background right now. Please try another image.");
+    } finally {
+      await cleanupFiles([input, output]);
+    }
+  },
 
   jpgToPngConverter: async ({ imageData = "" }) => {
     const parsed = parseDataUrl(String(imageData));

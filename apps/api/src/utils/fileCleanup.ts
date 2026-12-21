@@ -1,8 +1,13 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 export function ensureTempDir(dir?: string) {
-  const tempDir = dir || path.join(process.cwd(), "temp");
+  const defaultDir =
+    process.env.NODE_ENV === "production"
+      ? path.join(os.tmpdir(), "smalldevtool-temp")
+      : path.join(process.cwd(), "temp");
+  const tempDir = dir || defaultDir;
   if (!fs.existsSync(tempDir)) {
     fs.mkdirSync(tempDir, { recursive: true });
   }

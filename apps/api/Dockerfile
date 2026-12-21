@@ -18,18 +18,30 @@ RUN npm prune --production
 FROM node:20-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+ENV PATH="/opt/venv/bin:$PATH"
+ENV U2NET_HOME="/app/.u2net"
 
-# Install runtime packages required for document processing (soffice, gs, pdf tools and fonts)
+# Install runtime packages required for document & AI image processing
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends libreoffice libreoffice-core libreoffice-writer ghostscript poppler-utils fonts-dejavu-core ca-certificates \
+	&& apt-get install -y --no-install-recommends \
+		libreoffice libreoffice-core libreoffice-writer \
+		ghostscript poppler-utils fonts-dejavu-core ca-certificates \
+		python3 python3-venv libglib2.0-0 libgomp1 \
 	&& rm -rf /var/lib/apt/lists/*
+
+# Install rembg (CPU ONNX runtime) and pre-cache the u2net model at build time
+RUN python3 -m venv /opt/venv \
+	&& /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+	&& /opt/venv/bin/pip install --no-cache-dir "rembg[cpu]" pillow \
+	&& mkdir -p /app/.u2net \
+	&& /opt/venv/bin/python -c "from rembg import new_session; new_session('u2net')"
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/api/dist ./dist
+COPY apps/api/bgremove.py ./bgremove.py
 
 # Make workspace packages resolvable at runtime under node_modules
-# Remove any conflicting @tools entry then create symlinks for each package
 RUN rm -rf /app/node_modules/@tools \
 	&& mkdir -p /app/node_modules/@tools \
 	&& for pkg in /app/packages/*; do \
