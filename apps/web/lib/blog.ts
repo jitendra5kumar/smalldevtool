@@ -2364,7 +2364,7 @@ A great title doesn't need to shout. It needs to say the right thing, to the rig
     readTime: "11 min read",
     category: "Social Media",
     featured: true,
-    image: "https://images.unsplash.com/photo-1611605698335-8441fbf22b5e?w=800&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=1200&h=630&fit=crop",
     keywords: [
       "hashtag generator",
       "free hashtag generator",

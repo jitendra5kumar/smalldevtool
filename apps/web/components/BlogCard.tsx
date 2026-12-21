@@ -2,26 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { isOptimizableImage } from "@/lib/images";
 import { BlogPost } from "@/lib/blog";
 import { ArrowRight, Clock, Tag } from "lucide-react";
 
 export default function BlogCard({ post }: { post: BlogPost }) {
+  const [imgSrc, setImgSrc] = useState(post.image || "/opengraph-image");
+
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md transition hover:border-primary hover:shadow-xl">
       {/* Featured Image */}
       <div className="relative h-52 overflow-hidden bg-slate-200">
-        {post.image && (
-          <Image
-            src={post.image}
-            alt={`${post.title} - cover image`}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-            unoptimized={!isOptimizableImage(post.image)}
-            className="object-cover transition group-hover:scale-110"
-          
-          />
-        )}
+        <Image
+          src={imgSrc}
+          alt={`${post.title} - cover image`}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+          unoptimized={!isOptimizableImage(imgSrc)}
+          onError={() => {
+            if (imgSrc !== "/opengraph-image") setImgSrc("/opengraph-image");
+          }}
+          className="object-cover transition group-hover:scale-110"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/20 to-transparent" />
       </div>
 

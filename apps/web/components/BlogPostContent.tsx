@@ -8,6 +8,7 @@ import { useState } from "react";
 
 export default function BlogPostContent({ post, contentHtml }: { post: BlogPost; contentHtml: string }) {
   const [copied, setCopied] = useState(false);
+  const [imgSrc, setImgSrc] = useState(post.image || "/opengraph-image");
 
   const copyLink = () => {
     const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"}/blog/${post.slug}`;
@@ -77,19 +78,20 @@ export default function BlogPostContent({ post, contentHtml }: { post: BlogPost;
       </header>
 
       {/* Featured Image */}
-      {post.image && (
       <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl bg-slate-200 shadow-lg">
-          <Image
-            src={post.image}
-            alt={`${post.title} - featured image`}
-            fill
-            priority
-            sizes="(min-width: 1024px) 880px, 100vw"
-            unoptimized={!isOptimizableImage(post.image)}
-            className="object-cover"
-          />
+        <Image
+          src={imgSrc}
+          alt={`${post.title} - featured image`}
+          fill
+          priority
+          sizes="(min-width: 1024px) 880px, 100vw"
+          unoptimized={!isOptimizableImage(imgSrc)}
+          onError={() => {
+            if (imgSrc !== "/opengraph-image") setImgSrc("/opengraph-image");
+          }}
+          className="object-cover"
+        />
       </div>
-      )}
 
       {/* Content */}
       <div className="prose prose-lg max-w-none dark:prose-invert">
