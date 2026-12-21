@@ -17,13 +17,6 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // One canonical host: send www to the apex domain.
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.smalldevtool.com" }],
-        destination: "https://smalldevtool.com/:path*",
-        permanent: true
-      },
       // Routes that do not have an index page.
       { source: "/tools", destination: "/categories", permanent: true },
       { source: "/category", destination: "/categories", permanent: true },
