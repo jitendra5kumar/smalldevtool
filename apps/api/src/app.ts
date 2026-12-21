@@ -28,14 +28,40 @@ const getClientIp = (req: any) => {
   return String(ip);
 };
 
-app.use(helmet());
+const allowedOrigins = new Set(
+  [
+    ...env.frontendOrigin.split(",").map((origin) => origin.trim()).filter(Boolean),
+    "https://smalldevtool.com",
+    "https://www.smalldevtool.com",
+    "https://smalldevtool.vercel.app",
+    "http://localhost:3000"
+  ]
+);
+
+const corsOptions: Parameters<typeof cors>[0] = {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    if (
+      !origin ||
+      allowedOrigins.has(origin) ||
+      /^https:\/\/smalldevtool(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)
+    ) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error(`Origin ${origin} not allowed by CORS`));
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+  credentials: true
+};
+
 app.use(
-  cors({
-    origin: env.frontendOrigin,
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" }
   })
 );
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json({ limit: bodyLimit }));
 app.use(express.urlencoded({ extended: true, limit: bodyLimit }));
 app.use(mongoSanitize());
