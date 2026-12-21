@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, RotateCcw, Share2 } from "lucide-react";
 import CopyButton from "./CopyButton";
 
@@ -27,6 +27,7 @@ function parseHexPalette(text: string): string[] | null {
 
 export default function ResultPanel({ title = "Your file is ready!", value, onStartOver }: Props) {
   const [shareStatus, setShareStatus] = useState("");
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState("");
   const isDataUrl = /^data:[^;]+;base64,/.test(value);
   const dataUrlMime = value.match(/^data:([^;]+);base64,/)?.[1]?.toLowerCase() || "";
   const isImageDataUrl = /^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(value);
@@ -37,6 +38,21 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
     /(speech\?|translate_tts|\.mp3(\?|$)|\.wav(\?|$)|\.ogg(\?|$))/i.test(value);
   const isAudioResult = isAudioDataUrl || isAudioUrl;
   const hexPalette = parseHexPalette(value);
+
+  useEffect(() => {
+    if (!isPdfDataUrl) {
+      setPdfPreviewUrl("");
+      return;
+    }
+    const blob = dataUrlToBlob(value);
+    if (!blob) {
+      setPdfPreviewUrl(value);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    setPdfPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [isPdfDataUrl, value]);
 
   function dataUrlToBlob(dataUrl: string) {
     const match = dataUrl.match(/^data:([^;]+);base64,(.*)$/s);
@@ -139,7 +155,7 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
         {isImageDataUrl ? (
           <img src={value} alt="Generated result" className="mx-auto h-auto max-h-[420px] w-full rounded-lg border border-slate-200 bg-white object-contain" />
         ) : isPdfDataUrl ? (
-          <iframe src={value} title="PDF preview" className="h-[520px] w-full rounded-lg border border-slate-200 bg-white" />
+          <iframe src={pdfPreviewUrl || value} title="PDF preview" className="h-[520px] w-full rounded-lg border border-slate-200 bg-white" />
         ) : isAudioResult ? (
           <audio key={value} controls className="w-full">
             <source src={value} />

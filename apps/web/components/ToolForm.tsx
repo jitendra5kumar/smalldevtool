@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, MouseEvent } from "react";
 import { generateToolResult } from "@/lib/api";
+import { canRunClientSide } from "@/lib/clientFileTools";
 import { ToolConfig } from "@/lib/types";
 import { WandSparkles } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
@@ -424,8 +425,10 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
       return;
     }
 
-    if (files.some((file) => file.size > 20 * 1024 * 1024)) {
-      setError("Please upload a file smaller than 20MB.");
+    const maxFileSizeMb =
+      canRunClientSide(tool.slug) || tool.slug === "image-background-remover" ? 50 : 20;
+    if (files.some((file) => file.size > maxFileSizeMb * 1024 * 1024)) {
+      setError(`Please upload a file smaller than ${maxFileSizeMb}MB.`);
       return;
     }
 
