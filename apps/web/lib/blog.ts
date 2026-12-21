@@ -1,4 +1,4 @@
-﻿export interface BlogPost {
+export interface BlogPost {
   slug: string;
   title: string;
   description: string;
@@ -2766,46 +2766,61 @@ The click starts with the title. Make it count.`
 
 import { API_URL } from "./api";
 
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
-   try {
-      const res = await fetch(`${API_URL}/api/blogs/${slug}`, { cache: "no-store" });
-      if (res.ok) return (await res.json()) as BlogPost;
-   } catch (e) {
-      // ignore and fallback
-   }
+// Blog data is cached for 5 minutes (ISR) instead of `no-store`, so blog pages and the
+// sitemap can be served statically/from the CDN while new admin posts still appear quickly.
+const BLOG_REVALIDATE_SECONDS = 300;
 
-   return blogPosts.find((post) => post.slug === slug);
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+  try {
+    const res = await fetch(`${API_URL}/api/blogs/${slug}`, { next: { revalidate: BLOG_REVALIDATE_SECONDS } });
+    if (res.ok) return (await res.json()) as BlogPost;
+  } catch (e) {
+    // ignore and fallback to built-in posts
+  }
+
+  return blogPosts.find((post) => post.slug === slug);
 }
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
-   try {
-      const res = await fetch(`${API_URL}/api/blogs?published=true`, { cache: "no-store" });
-      if (res.ok) {
-         const json = await res.json();
-         if (Array.isArray(json.items)) return json.items as BlogPost[];
-         if (Array.isArray(json)) return json as BlogPost[];
-      }
-   } catch (e) {
-      // ignore and fallback to built-in posts
-   }
+  let remote: BlogPost[] = [];
 
-   return blogPosts;
+  try {
+    const res = await fetch(`${API_URL}/api/blogs?published=true`, { next: { revalidate: BLOG_REVALIDATE_SECONDS } });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.items)) remote = json.items as BlogPost[];
+      else if (Array.isArray(json)) remote = json as BlogPost[];
+    }
+  } catch (e) {
+    // ignore and fallback to built-in posts
+  }
+
+  // Merge API posts with the built-in posts (API wins on duplicate slugs). Previously an empty
+  // API response hid every built-in post from the blog, sitemap and internal links.
+  const bySlug = new Map<string, BlogPost>();
+  for (const post of blogPosts) bySlug.set(post.slug, post);
+  for (const post of remote) bySlug.set(post.slug, post);
+
+  return Array.from(bySlug.values()).sort((a, b) => {
+    const diff = new Date(b.date).getTime() - new Date(a.date).getTime();
+    return Number.isNaN(diff) ? 0 : diff;
+  });
 }
 
 export async function getFeaturedBlogPosts(): Promise<BlogPost[]> {
-   const posts = await getBlogPosts();
-   return posts.filter((post) => post.featured).slice(0, 3);
+  const posts = await getBlogPosts();
+  return posts.filter((post) => post.featured).slice(0, 3);
 }
 
 export async function getBlogPostsByCategory(category: string): Promise<BlogPost[]> {
-   const posts = await getBlogPosts();
-   return posts.filter((post) => post.category === category);
+  const posts = await getBlogPosts();
+  return posts.filter((post) => post.category === category);
 }
 
 export async function getRelatedBlogPosts(slug: string, limit: number = 3): Promise<BlogPost[]> {
-   const posts = await getBlogPosts();
-   const post = posts.find((p) => p.slug === slug);
-   if (!post) return [];
+  const posts = await getBlogPosts();
+  const post = posts.find((p) => p.slug === slug);
+  if (!post) return [];
 
-   return posts.filter((p) => p.slug !== slug && p.category === post.category).slice(0, limit);
+  return posts.filter((p) => p.slug !== slug && p.category === post.category).slice(0, limit);
 }

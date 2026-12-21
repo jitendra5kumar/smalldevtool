@@ -1,44 +1,56 @@
 {
-  "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> canvg": {
-    "id": "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> canvg",
+  "../../node_modules/jspdf/dist/jspdf.es.min.js -> canvg": {
+    "id": 70242,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_canvg_lib_index_es_js.js"
+      "static/chunks/425a1fef.69a85dd594062388.js",
+      "static/chunks/55.b811acac8771ab72.js"
     ]
   },
-  "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> dompurify": {
-    "id": "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> dompurify",
+  "../../node_modules/jspdf/dist/jspdf.es.min.js -> dompurify": {
+    "id": 85797,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_dompurify_dist_purify_es_mjs.js"
+      "static/chunks/797.174a994e5a029893.js"
     ]
   },
-  "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> html2canvas": {
-    "id": "..\\..\\node_modules\\jspdf\\dist\\jspdf.es.min.js -> html2canvas",
+  "../../node_modules/jspdf/dist/jspdf.es.min.js -> html2canvas": {
+    "id": 55922,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_html2canvas_dist_html2canvas_js.js"
+      "static/chunks/da458701.6ce6dbbe5bd82d1c.js"
     ]
   },
-  "components\\PdfInteractiveEditor.tsx -> docx-preview": {
-    "id": "components\\PdfInteractiveEditor.tsx -> docx-preview",
+  "components/AdminBlogManager.tsx -> react-quill": {
+    "id": 41039,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_docx-preview_dist_docx-preview_mjs.js"
+      "static/chunks/b9fe42af.047d05d7b023e99f.js",
+      "static/chunks/56.7bff9ece19df6f44.js",
+      "static/chunks/39.be3a2a1170bc80b5.js"
     ]
   },
-  "components\\PdfInteractiveEditor.tsx -> html2canvas": {
-    "id": "components\\PdfInteractiveEditor.tsx -> html2canvas",
+  "components/PdfInteractiveEditor.tsx -> docx-preview": {
+    "id": 43896,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_html2canvas_dist_html2canvas_js.js"
+      "static/chunks/56.7bff9ece19df6f44.js",
+      "static/chunks/896.7a405778538db279.js"
     ]
   },
-  "components\\PdfInteractiveEditor.tsx -> jspdf": {
-    "id": "components\\PdfInteractiveEditor.tsx -> jspdf",
+  "components/PdfInteractiveEditor.tsx -> html2canvas": {
+    "id": 55922,
     "files": [
-      "static/chunks/_app-pages-browser_node_modules_jspdf_dist_jspdf_es_min_js.js"
+      "static/chunks/da458701.6ce6dbbe5bd82d1c.js"
     ]
   },
-  "components\\ToolForm.tsx -> ./PdfInteractiveEditor": {
-    "id": "components\\ToolForm.tsx -> ./PdfInteractiveEditor",
+  "components/PdfInteractiveEditor.tsx -> jspdf": {
+    "id": 24364,
     "files": [
-      "static/chunks/_app-pages-browser_components_PdfInteractiveEditor_tsx.js"
+      "static/chunks/7c198e02.17e90711a0726d34.js",
+      "static/chunks/89ddd23d.8014750c82f41c89.js",
+      "static/chunks/328.99afc57d34ad0e91.js"
+    ]
+  },
+  "components/ToolForm.tsx -> ./PdfInteractiveEditor": {
+    "id": 81009,
+    "files": [
+      "static/chunks/9.ddd227b1a5c39e8b.js"
     ]
   }
 }

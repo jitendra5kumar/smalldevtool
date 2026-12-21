@@ -2186,16 +2186,6 @@
     "processorKey": "powerPointToPdfConverter"
   },
   {
-    "name": "Markdown to HTML Converter",
-    "slug": "markdown-to-html-converter",
-    "description": "Convert Markdown text into clean HTML output.",
-    "category": "developer",
-    "inputFields": [
-      { "name": "markdown", "label": "Markdown", "type": "textarea", "required": true }
-    ],
-    "processorKey": "markdownToHtmlConverter"
-  },
-  {
     "name": "XML Sitemap Generator",
     "slug": "xml-sitemap-generator",
     "description": "Generate XML sitemap from domain and optional URL list.",

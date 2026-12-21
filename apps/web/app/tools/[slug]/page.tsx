@@ -1,8 +1,20 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
 import ToolGrid from "@/components/ToolGrid";
 import ToolLayout from "@/components/ToolLayout";
+import { getBlogPosts } from "@/lib/blog";
+import {
+  breadcrumbSchema,
+  buildPageMetadata,
+  faqSchema,
+  getToolMetaDescription,
+  getToolMetaTitle,
+  getToolSeoContent,
+  toolSchema
+} from "@/lib/seo";
 import { getCategoryBySlug, getPrimaryCategoryForTool, getRelatedTools, getToolBySlug, tools } from "@/lib/tools";
 
 const ToolForm = dynamic(() => import("@/components/ToolForm"), {
@@ -36,103 +48,29 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: Props): Metadata {
   const tool = getToolBySlug(params.slug);
-  if (!tool) return {};
+  if (!tool) return { title: "Tool Not Found", robots: { index: false, follow: false } };
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com";
-  const primaryCategoryKey = getPrimaryCategoryForTool(tool);
-  const primaryCategoryDetails = getCategoryBySlug(primaryCategoryKey);
-  const metaTitle = tool.seo?.metaTitle || `${tool.name} - Free Online Tool | SmallDevTool`;
-  const metaDescription =
-    tool.seo?.metaDescription ||
-    `${tool.description} Free online ${tool.name} tool. No sign-up required, instant results, secure processing.`;
-  const keywords = [
-    tool.seo?.primaryKeyword || tool.name,
-    ...(tool.seo?.secondaryKeywords || []),
-    "free tool",
-    "online tool",
-    primaryCategoryDetails?.title || "tool",
-    "converter",
-    "editor"
-  ].map((keyword) => keyword.toLowerCase());
-
-  return {
-    title: metaTitle,
-    description: metaDescription,
-    keywords,
-    alternates: { canonical: `/tools/${tool.slug}` },
-    openGraph: {
-      title: metaTitle,
-      description: metaDescription,
-      type: "website",
-      url: `${baseUrl}/tools/${tool.slug}`,
-      images: [
-        {
-          url: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&h=630&fit=crop",
-          width: 1200,
-          height: 630,
-          alt: tool.name
-        }
-      ]
-    },
-    twitter: {
-      card: "summary",
-      title: metaTitle,
-      description: metaDescription,
-      images: ["https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&h=630&fit=crop"]
-    }
-  };
+  return buildPageMetadata({
+    title: getToolMetaTitle(tool),
+    description: getToolMetaDescription(tool),
+    path: `/tools/${tool.slug}`,
+    imageAlt: `${tool.name} - free online tool`
+  });
 }
 
 export const revalidate = 3600;
 
-export default function ToolPage({ params }: Props) {
+export default async function ToolPage({ params }: Props) {
   const tool = getToolBySlug(params.slug);
   if (!tool) notFound();
   const relatedTools = getRelatedTools(tool.slug);
   const primaryCategory = getPrimaryCategoryForTool(tool);
   const categoryDetails = getCategoryBySlug(primaryCategory);
+  const categoryTitle = categoryDetails?.title || "Tools";
   const pageTitle = tool.seo?.h1 || tool.name;
   const pageDescription = tool.seo?.intro || tool.description;
-  const faqs = tool.seo?.faqs || [
-    {
-      question: `How does this ${tool.name.toLowerCase()} work?`,
-      answer: "Fill in the required inputs and click Run Tool. The tool processes your request instantly and returns a usable output."
-    },
-    {
-      question: "Is this tool free to use?",
-      answer: "Yes, this utility is available at no cost and optimized for fast repeated usage."
-    },
-    {
-      question: "Can I reuse the result in my workflow?",
-      answer: "Yes. Use the preview, download, share, and start-over actions in the result section."
-    }
-  ];
-
-  const appSchema = {
-    "@context": "https://schema.org",
-    "@type": tool.seo ? "WebApplication" : "SoftwareApplication",
-    name: tool.name,
-    description: tool.seo?.metaDescription || tool.description,
-    applicationCategory: tool.seo ? "UtilityApplication" : "UtilitiesApplication",
-    operatingSystem: tool.seo ? "All" : undefined,
-    browserRequirements: tool.seo ? "Requires JavaScript. Works in all modern browsers." : undefined,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    featureList: tool.seo?.schemaFeatures
-  };
-  const faqSchema = tool.seo?.faqs
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: tool.seo.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer
-          }
-        }))
-      }
-    : null;
+  const content = getToolSeoContent(tool);
+  const relatedPosts = (await getBlogPosts()).filter((post) => post.category === categoryTitle).slice(0, 3);
 
   return (
     <ToolLayout
@@ -145,39 +83,55 @@ export default function ToolPage({ params }: Props) {
         { label: tool.name }
       ]}
     >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
-      {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
+      <JsonLd data={toolSchema(tool, getToolMetaDescription(tool))} />
+      <JsonLd data={faqSchema(content.faqs)} />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: categoryTitle, path: `/category/${primaryCategory}` },
+          { name: tool.name, path: `/tools/${tool.slug}` }
+        ])}
+      />
       <ToolForm tool={tool} />
 
-      {tool.seo?.howTo && (
+      {content.about && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{tool.seo.howTo.title}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {tool.seo.howTo.steps.map((step, index) => (
-              <article key={step.title} className="rounded-lg border border-slate-200 p-4">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="mt-3 font-semibold text-slate-800">{step.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{step.description}</p>
-                {!!step.bullets?.length && (
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                    {step.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-              </article>
+          <h2 className="text-xl font-semibold text-slate-900">{content.about.title}</h2>
+          <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
+            {content.about.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
         </section>
       )}
 
-      {tool.seo?.features && (
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+        <h2 className="text-xl font-semibold text-slate-900">{content.howTo.title}</h2>
+        <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          {content.howTo.steps.map((step, index) => (
+            <li key={step.title} className="rounded-lg border border-slate-200 p-4">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+                {index + 1}
+              </span>
+              <h3 className="mt-3 font-semibold text-slate-800">{step.title}</h3>
+              <p className="mt-2 text-sm text-slate-600">{step.description}</p>
+              {!!step.bullets?.length && (
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                  {step.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {content.features && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{tool.seo.features.title}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{content.features.title}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {tool.seo.features.items.map((feature) => (
+            {content.features.items.map((feature) => (
               <article key={feature.title} className="rounded-lg border border-slate-200 p-4">
                 <h3 className="font-semibold text-slate-800">{feature.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{feature.description}</p>
@@ -187,11 +141,11 @@ export default function ToolPage({ params }: Props) {
         </section>
       )}
 
-      {tool.seo?.useCases && (
+      {content.useCases && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{tool.seo.useCases.title}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{content.useCases.title}</h2>
           <div className="mt-4 space-y-4">
-            {tool.seo.useCases.items.map((useCase) => (
+            {content.useCases.items.map((useCase) => (
               <article key={useCase.title} className="rounded-lg border border-slate-200 p-4">
                 <h3 className="font-semibold text-slate-800">{useCase.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{useCase.description}</p>
@@ -208,11 +162,11 @@ export default function ToolPage({ params }: Props) {
         </section>
       )}
 
-      {tool.seo?.comparison && (
+      {content.comparison && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{tool.seo.comparison.title}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{content.comparison.title}</h2>
           <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-            {tool.seo.comparison.paragraphs.map((paragraph) => (
+            {content.comparison.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
@@ -222,7 +176,7 @@ export default function ToolPage({ params }: Props) {
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
         <h2 className="text-xl font-semibold text-slate-900">Frequently Asked Questions</h2>
         <div className="mt-4 space-y-4">
-          {faqs.map((faq) => (
+          {content.faqs.map((faq) => (
             <article key={faq.question} className="rounded-lg border border-slate-200 p-4">
               <h3 className="font-semibold text-slate-800">{faq.question}</h3>
               <p className="mt-2 text-sm text-slate-600">{faq.answer}</p>
@@ -231,11 +185,11 @@ export default function ToolPage({ params }: Props) {
         </div>
       </section>
 
-      {tool.seo?.closing && (
+      {content.closing && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{tool.seo.closing.title}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{content.closing.title}</h2>
           <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-            {tool.seo.closing.paragraphs.map((paragraph) => (
+            {content.closing.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
@@ -246,6 +200,37 @@ export default function ToolPage({ params }: Props) {
         <section>
           <h2 className="mb-4 text-2xl font-semibold text-slate-900">Related Tools</h2>
           <ToolGrid tools={relatedTools} />
+          <p className="mt-4 text-sm text-slate-600">
+            Looking for more?{" "}
+            <Link href={`/category/${primaryCategory}`} className="font-semibold text-primary hover:text-teal-700">
+              Browse all {categoryTitle.toLowerCase()}
+            </Link>{" "}
+            or{" "}
+            <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">
+              find a tool by keyword
+            </Link>
+            .
+          </p>
+        </section>
+      )}
+
+      {!!relatedPosts.length && (
+        <section>
+          <h2 className="mb-4 text-2xl font-semibold text-slate-900">Guides you may find useful</h2>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {relatedPosts.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="block h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-primary"
+                >
+                  <span className="text-xs font-semibold text-slate-500">{post.category}</span>
+                  <span className="mt-1 block font-semibold text-slate-900">{post.title}</span>
+                  <span className="mt-2 block text-sm text-slate-600 line-clamp-2">{post.excerpt}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </ToolLayout>

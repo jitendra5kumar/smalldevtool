@@ -1,5 +1,19 @@
 {
+  "/apple-icon.png/route": "app/apple-icon.png/route.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/icon.png/route": "app/icon.png/route.js",
+  "/manifest.webmanifest/route": "app/manifest.webmanifest/route.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
   "/_not-found/page": "app/_not-found/page.js",
+  "/categories/find/page": "app/categories/find/page.js",
+  "/categories/page": "app/categories/page.js",
+  "/blog/page": "app/blog/page.js",
+  "/blog/[slug]/page": "app/blog/[slug]/page.js",
+  "/pricing/page": "app/pricing/page.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js",
+  "/category/[slug]/page": "app/category/[slug]/page.js",
+  "/opengraph-image/route": "app/opengraph-image/route.js",
+  "/page": "app/page.js",
   "/tools/[slug]/page": "app/tools/[slug]/page.js",
-  "/favicon.ico/route": "app/favicon.ico/route.js"
+  "/admin/blogs/page": "app/admin/blogs/page.js"
 }

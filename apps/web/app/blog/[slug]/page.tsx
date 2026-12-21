@@ -4,11 +4,18 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import BlogPostContent from "@/components/BlogPostContent";
 import BlogSidebar from "@/components/BlogSidebar";
+import JsonLd from "@/components/JsonLd";
+import ToolGrid from "@/components/ToolGrid";
 import {
   getBlogPostBySlug,
   getRelatedBlogPosts,
   getBlogPosts
 } from "@/lib/blog";
+import { renderBlogHtml } from "@/lib/blogContent";
+import { SITE_NAME, SITE_URL, SITE_LOGO_PATH, absoluteUrl, breadcrumbSchema, buildPageMetadata, fitDescription, pickTitle } from "@/lib/seo";
+import { getCategories, getToolsByCategory } from "@/lib/tools";
+
+export const revalidate = 300;
 
 interface PageProps {
   params: {
@@ -22,40 +29,40 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) {
     return {
       title: "Post Not Found",
-      description: "The blog post you're looking for doesn't exist."
+      description: "The blog post you're looking for doesn't exist.",
+      robots: { index: false, follow: false }
     };
   }
 
+  const baseTitle = (post.seoTitle || post.title).replace(/\s*\|\s*SmallDevTool\s*$/i, "").trim();
+  const title = pickTitle([
+    `${baseTitle} - Complete Guide | ${SITE_NAME}`,
+    `${baseTitle} - Free Guide | ${SITE_NAME}`,
+    `${baseTitle} | ${SITE_NAME}`,
+    baseTitle
+  ]);
+  const description = fitDescription([
+    post.seoDescription || post.description,
+    post.description,
+    `Read the full guide on ${SITE_NAME}.`,
+    "Read the full guide."
+  ]);
+
   return {
-    title: post.seoTitle,
-    description: post.seoDescription,
-    alternates: {
-      canonical: `/blog/${post.slug}`
-    },
-    keywords: post.keywords,
-    authors: [{ name: post.author }],
-    openGraph: {
-      title: post.title,
-      description: post.description,
+    ...buildPageMetadata({
+      title,
+      description,
+      path: `/blog/${post.slug}`,
+      image: post.image || undefined,
+      imageAlt: post.title,
       type: "article",
-      url: `https://smalldevtool.com/blog/${post.slug}`,
-      images: [
-        {
-          url: post.image,
-          width: 1200,
-          height: 630,
-          alt: post.title
-        }
-      ],
       publishedTime: post.date,
-      authors: [post.author]
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [post.image]
-    }
+      modifiedTime: post.date,
+      authors: [post.author],
+      section: post.category,
+      tags: post.keywords
+    }),
+    authors: [{ name: post.author }]
   };
 }
 
@@ -73,7 +80,10 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
+  const contentHtml = renderBlogHtml(post.content);
   const relatedPosts = await getRelatedBlogPosts(params.slug, 3);
+  const matchedCategory = getCategories().find((category) => category.title.toLowerCase() === post.category?.toLowerCase());
+  const relatedTools = matchedCategory ? getToolsByCategory(matchedCategory.slug).slice(0, 3) : [];
   const allPosts = await getBlogPosts();
   const currentIndex = allPosts.findIndex((p) => p.slug === params.slug);
   const previousPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
@@ -96,7 +106,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   {/* Main Content */}
   <div>
-    <BlogPostContent post={post} />
+    <BlogPostContent post={post} contentHtml={contentHtml} />
   </div>
 
   {/* Sidebar */}
@@ -108,6 +118,16 @@ export default async function BlogPostPage({ params }: PageProps) {
 
 </div>
       </div>
+
+      {!!relatedTools.length && matchedCategory && (
+        <section className="mx-auto w-full max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-semibold text-slate-900">Try these free {matchedCategory.title.toLowerCase()}</h2>
+          <ToolGrid tools={relatedTools} />
+          <Link href={`/category/${matchedCategory.slug}`} className="inline-flex text-sm font-semibold text-primary hover:text-teal-700">
+            See all {matchedCategory.title.toLowerCase()}
+          </Link>
+        </section>
+      )}
 
       {/* CTA Section */}
       <section className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
@@ -133,24 +153,35 @@ export default async function BlogPostPage({ params }: PageProps) {
       </section>
 
       {/* SEO Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.title,
-            description: post.description,
-            image: post.image,
-            datePublished: post.date,
-            author: {
-              "@type": "Person",
-              name: post.author
-            },
-            keywords: post.keywords.join(", "),
-            articleBody: post.content
-          })
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "@id": `${absoluteUrl(`/blog/${post.slug}`)}#article`,
+          headline: post.title.slice(0, 110),
+          description: post.seoDescription || post.description,
+          image: post.image ? [post.image] : [absoluteUrl("/opengraph-image")],
+          datePublished: post.date,
+          dateModified: post.date,
+          inLanguage: "en",
+          articleSection: post.category,
+          keywords: post.keywords?.join(", "),
+          author: { "@type": "Organization", name: post.author || SITE_NAME, url: SITE_URL },
+          publisher: {
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: SITE_URL,
+            logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH) }
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/blog/${post.slug}`) }
         }}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: post.title, path: `/blog/${post.slug}` }
+        ])}
       />
     </main>
   );

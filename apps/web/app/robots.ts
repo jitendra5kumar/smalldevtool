@@ -1,10 +1,18 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com";
-
   return {
-    rules: [{ userAgent: "*", allow: "/" }],
-    sitemap: `${baseUrl}/sitemap.xml`
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        // Private / non-content routes. `/_next/` is intentionally NOT blocked so
+        // search engines can load CSS and JS to render pages.
+        disallow: ["/admin", "/admin/", "/api/"]
+      }
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL
   };
 }

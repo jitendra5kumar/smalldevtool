@@ -19,7 +19,7 @@
   --input-border-focus: rgba(15, 118, 110, 0.62);
   --input-shadow: 0 1px 0 rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.44);
   --input-shadow-focus: 0 0 0 4px rgba(15, 118, 110, 0.18), 0 10px 24px rgba(15, 23, 42, 0.12);
-  --font-body: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-inter), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
 }
 

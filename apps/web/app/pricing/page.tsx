@@ -1,19 +1,14 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pricing | SmallDevTool",
-  description: "Choose a SmallDevTool plan for free online tools, faster workflows, and team features.",
-  alternates: {
-    canonical: "/pricing"
-  },
-  openGraph: {
-    title: "Pricing | SmallDevTool",
-    description: "Simple SmallDevTool plans for individuals, power users, and teams.",
-    type: "website",
-    url: "https://smalldevtool.com/pricing"
-  }
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "SmallDevTool Pricing - Free, Pro & Business Tool Plans",
+  description:
+    "Compare SmallDevTool plans: start free with unlimited basic tools, or upgrade for priority processing, higher file limits and team features.",
+  path: "/pricing",
+  imageAlt: "SmallDevTool pricing plans"
+});
 
 const plans = [
   {

@@ -1,43 +1,68 @@
-﻿import Link from "next/link";
+import Link from "next/link";
+import { getCategories, getPopularTools } from "@/lib/tools";
 
 export default function Footer() {
+  const categories = getCategories();
+  const popularTools = getPopularTools(6);
+
   return (
     <footer className="mt-20 rounded-3xl border border-slate-200/80 bg-white/75 p-8 shadow-soft backdrop-blur sm:p-10">
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
         <div className="max-w-sm">
           <p className="kicker">SmallDevTool AI TOOLS</p>
           <p className="mt-4 text-sm leading-6 text-slate-600">
             Built for teams that need reliable, polished utility workflows without friction.
           </p>
-          <p className="mt-4 text-sm font-semibold text-slate-900">hello@smalldevtool.com</p>
+          <p className="mt-4 text-sm font-semibold text-slate-900">
+            <a href="mailto:hello@smalldevtool.com">hello@smalldevtool.com</a>
+          </p>
         </div>
 
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Company</h3>
+        <nav aria-label="Company">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>About</li>
             <li>Contact</li>
-            <li><Link href="/pricing">Pricing</Link></li>
+            <li>
+              <Link href="/blog" className="hover:text-primary">Blog</Link>
+            </li>
+            <li>
+              <Link href="/pricing" className="hover:text-primary">Pricing</Link>
+            </li>
+            <li>
+              <Link href="/categories/find" className="hover:text-primary">Find a Tool</Link>
+            </li>
           </ul>
-        </div>
+        </nav>
 
-        <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Top Categories</h3>
+        <nav aria-label="Tool categories">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Top Categories</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>
-              <Link href="/category/pdf-tools">PDF Tools</Link>
-            </li>
-            <li>
-              <Link href="/category/image-tools">Image Tools</Link>
-            </li>
-            <li>
-              <Link href="/category/ai-tools">AI Tools</Link>
-            </li>
+            {categories.map((category) => (
+              <li key={category.slug}>
+                <Link href={`/category/${category.slug}`} className="hover:text-primary">
+                  {category.title}
+                </Link>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
+
+        <nav aria-label="Popular tools">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Popular Tools</h2>
+          <ul className="mt-3 space-y-2 text-sm text-slate-600">
+            {popularTools.map((tool) => (
+              <li key={tool.slug}>
+                <Link href={`/tools/${tool.slug}`} className="hover:text-primary">
+                  {tool.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Legal</h3>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Legal</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>Privacy</li>
             <li>Terms</li>

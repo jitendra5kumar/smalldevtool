@@ -2,29 +2,25 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import BlogCard from "@/components/BlogCard";
+import JsonLd from "@/components/JsonLd";
 import { getBlogPosts } from "@/lib/blog";
+import { SITE_NAME, SITE_URL, SITE_LOGO_PATH, absoluteUrl, breadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Blog | SmallDevTool - Free Online Tools & Guides",
-  description: "Read expert guides, tutorials, and tips about PDF tools, image optimization, design, and productivity. Learn best practices for online tools and web optimization.",
-  alternates: {
-    canonical: "/blog"
-  },
-  keywords: ["blog", "guides", "tutorials", "web tools", "productivity tips", "design guides"],
-  openGraph: {
-    title: "SmallDevTool Blog - Guides & Tutorials",
-    description: "Expert guides and tutorials on PDF tools, image optimization, and productivity.",
-    type: "website",
-    url: "https://smalldevtool.com/blog",
-    images: [
-      {
-        url: "https://images.unsplash.com/photo-1516321497487-e288fb19713f?w=1200&h=630&fit=crop",
-        width: 1200,
-        height: 630,
-        alt: "SmallDevTool Blog"
-      }
-    ]
-  }
+export const revalidate = 300;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "SmallDevTool Blog - Guides on PDF, Image & Online Tools",
+  description:
+    "Read practical guides and tutorials on PDF tools, image optimization, text, SEO and productivity. Learn how to get more from free online tools.",
+  path: "/blog",
+  imageAlt: "SmallDevTool Blog"
+});
+
+const categoryLinks: Record<string, string> = {
+  "PDF Tools": "/category/pdf-tools",
+  "Image Tools": "/category/image-tools",
+  "Text Tools": "/category/text-tools",
+  "Design Tools": "/categories"
 };
 
 export default async function BlogPage() {
@@ -117,44 +113,53 @@ export default async function BlogPage() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {["PDF Tools", "Image Tools", "Text Tools", "Design Tools"].map((category) => (
-              <button
+              <Link
                 key={category}
+                href={categoryLinks[category]}
                 className="rounded-2xl border border-slate-200 bg-white px-6 py-6 text-left transition hover:border-primary hover:bg-primary/5 hover:shadow-md"
               >
                 <p className="font-semibold text-slate-900">{category}</p>
                 <span className="mt-2 block text-sm text-slate-600">
                   {posts.filter((p) => p.category === category).length} articles
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
       </div>
 
       {/* SEO Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Blog",
-            name: "SmallDevTool Blog",
-            description: "Expert guides and tutorials on online tools, productivity, and web optimization",
-            url: "https://smalldevtool.com/blog",
-            blogPost: posts.map((post) => ({
-              "@type": "BlogPosting",
-              headline: post.title,
-              description: post.description,
-              image: post.image,
-              datePublished: post.date,
-              author: {
-                "@type": "Person",
-                name: post.author
-              },
-              keywords: post.keywords.join(", ")
-            }))
-          })
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          "@id": `${absoluteUrl("/blog")}#blog`,
+          name: "SmallDevTool Blog",
+          description: "Expert guides and tutorials on online tools, productivity, and web optimization",
+          url: absoluteUrl("/blog"),
+          inLanguage: "en",
+          publisher: {
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: SITE_URL,
+            logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH) }
+          },
+          blogPost: posts.map((post) => ({
+            "@type": "BlogPosting",
+            headline: post.title.slice(0, 110),
+            description: post.description,
+            url: absoluteUrl(`/blog/${post.slug}`),
+            image: post.image,
+            datePublished: post.date,
+            author: { "@type": "Organization", name: post.author || SITE_NAME }
+          }))
         }}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" }
+        ])}
       />
     </main>
   );

@@ -5,6 +5,8 @@ node_modules
 *.rar
 *.7z
 .next/
+apps/web/.next/
+*.tsbuildinfo
 coverage
 npm-debug.log*
 yarn-debug.log*

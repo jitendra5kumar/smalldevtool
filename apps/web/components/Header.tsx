@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, Menu, Sparkles, X } from "lucide-react";
-import { getCategories, getHeaderNavigationSections } from "@/lib/tools";
+import type { ToolCategoryKey } from "@/lib/tools";
 import ToolGlyph from "./ToolGlyph";
+
+type NavTool = { slug: string; name: string; description: string };
+type NavSection = { label: string; href: string; category: ToolCategoryKey; tools: NavTool[] };
+type NavCategory = { slug: string; title: string; description: string };
 
 function shortDescription(text: string, max = 70) {
   if (text.length <= max) return text;
   return `${text.slice(0, max - 1)}...`;
 }
 
-export default function Header() {
+export default function Header({ sections, categories }: { sections: NavSection[]; categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const sections = useMemo(() => getHeaderNavigationSections(), []);
-  const categories = useMemo(() => getCategories(), []);
   const mainSections = sections.filter((section) => section.label !== "Converters");
   const quickToolLinks = [
     { label: "DNS Lookup Tool", href: "/tools/dns-lookup-tool" },
@@ -35,7 +37,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-2 lg:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-2 lg:flex">
             {mainSections.map((section) => (
               <div key={section.label} className="group relative">
                 <Link
@@ -142,7 +144,7 @@ export default function Header() {
         </div>
 
         {mobileOpen && (
-          <nav className="mt-4 space-y-3 border-t border-slate-200/80 pt-4 lg:hidden">
+          <nav aria-label="Mobile" className="mt-4 space-y-3 border-t border-slate-200/80 pt-4 lg:hidden">
             {mainSections.map((section) => (
               <details key={section.label} className="rounded-xl border border-slate-200 bg-white/90 px-3 py-2">
                 <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800">{section.label}</summary>

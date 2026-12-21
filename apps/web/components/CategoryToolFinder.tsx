@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronDown } from "lucide-react";
 import { ToolConfig } from "@/lib/types";
@@ -19,6 +19,11 @@ function normalize(value: string) {
 export default function CategoryToolFinder({ tools, categories }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) setQuery(initialQuery);
+  }, []);
 
   const filteredTools = useMemo(() => {
     const normalizedQuery = normalize(query);

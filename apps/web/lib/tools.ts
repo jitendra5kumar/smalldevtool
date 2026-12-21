@@ -257,13 +257,17 @@ export function getHeaderNavigationSections() {
   });
 }
 
-export function getRelatedTools(slug: string, limit = 3) {
+export function getRelatedTools(slug: string, limit = 6) {
   const selected = getToolBySlug(slug);
   if (!selected) return [];
 
   const targetCategory = getPrimaryCategoryForTool(selected);
+  const sameCategory = tools.filter((tool) => getPrimaryCategoryForTool(tool) === targetCategory);
+  const selectedIndex = sameCategory.findIndex((tool) => tool.slug === slug);
 
-  return tools
-    .filter((tool) => tool.slug !== slug && getPrimaryCategoryForTool(tool) === targetCategory)
-    .slice(0, limit);
+  // Start from the tools that follow the current one so every tool page links to
+  // a different set of neighbours (spreads internal links across the whole category).
+  const rotated = [...sameCategory.slice(selectedIndex + 1), ...sameCategory.slice(0, Math.max(selectedIndex, 0))];
+
+  return rotated.filter((tool) => tool.slug !== slug).slice(0, limit);
 }

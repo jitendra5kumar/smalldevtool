@@ -18,7 +18,7 @@ export default function ToolCard({ tool }: { tool: ToolConfig }) {
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Tool</span>
       </div>
 
-      <h2 className="relative text-2xl leading-tight text-slate-900">{tool.name}</h2>
+      <h3 className="relative text-2xl leading-tight text-slate-900">{tool.name}</h3>
       <p className="relative mt-3 min-h-16 text-sm leading-6 text-slate-600">{tool.description}</p>
 
       <Link

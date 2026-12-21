@@ -1,149 +1,88 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Inter } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ScrollToTop from "@/components/ScrollToTop";
 import ScrollProgressButton from "@/components/ScrollProgressButton";
+import { getCategories, getHeaderNavigationSections } from "@/lib/tools";
+import { DEFAULT_OG_IMAGE_PATH, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
-const dynamicSchemaScript = `
-(function () {
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter"
+});
 
-  const SITE = {
-    name: "SmallDevTool",
-    url: "https://smalldevtool.com/",
-    logo: "https://smalldevtool.com/",
-    author: "Rahman",
-    language: "en-US"
-  };
+const defaultTitle = "SmallDevTool - Free Online PDF, Image, AI & Developer Tools";
+const defaultDescription =
+  "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, fast results and secure handling on any device.";
 
-  const pageUrl = window.location.href.split('#')[0];
-  const pageTitle = document.title || SITE.name;
-
-  const description =
-    document.querySelector('meta[name="description"]')?.content ||
-    pageTitle;
-
-  const image =
-    document.querySelector('meta[property="og:image"]')?.content ||
-    SITE.logo;
-
-  const published =
-    document.querySelector('meta[property="article:published_time"]')?.content ||
-    document.querySelector('time[datetime]')?.getAttribute('datetime') ||
-    new Date().toISOString();
-
-  const modified =
-    document.querySelector('meta[property="article:modified_time"]')?.content ||
-    published;
-
-  const isHome =
-    pageUrl.replace(/\\/$/, '') === SITE.url.replace(/\\/$/, '');
-
-  const schema = [];
-
-  schema.push({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": SITE.name,
-    "url": SITE.url,
-    "logo": {
-      "@type": "ImageObject",
-      "url": SITE.logo
-    }
-  });
-
-  if (isHome) {
-
-    schema.push({
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": SITE.name,
-      "url": SITE.url,
-      "description": description,
-      "inLanguage": SITE.language,
-      "publisher": {
-        "@type": "Organization",
-        "name": SITE.name
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": SITE.url + "/search?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    });
-
-  } else {
-
-    schema.push({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": pageTitle,
-      "description": description,
-      "image": [image],
-      "url": pageUrl,
-      "datePublished": published,
-      "dateModified": modified,
-      "inLanguage": SITE.language,
-      "author": {
-        "@type": "Person",
-        "name": SITE.author
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": SITE.name,
-        "logo": {
-          "@type": "ImageObject",
-          "url": SITE.logo
-        }
-      },
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": pageUrl
-      }
-    });
-
-  }
-
-  const existing = document.getElementById('dynamic-schema');
-  if (existing) existing.remove();
-
-  const script = document.createElement('script');
-  script.type = 'application/ld+json';
-  script.id = 'dynamic-schema';
-  script.textContent = JSON.stringify(schema);
-
-  document.head.appendChild(script);
-
-})();
-`;
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0F766E"
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "SmallDevTool - Professional Online Tools Platform",
-    template: "%s | SmallDevTool"
+    default: defaultTitle,
+    template: `%s | ${SITE_NAME}`
   },
-  description: "Premium online tools platform for PDF, image, AI, converters, text, and developer workflows.",
-  alternates: { canonical: "/" },
+  description: defaultDescription,
+  applicationName: SITE_NAME,
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "technology",
+  manifest: "/manifest.webmanifest",
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: "SmallDevTool",
-    description: "Modern SaaS-grade tools platform with premium UX for high-volume usage.",
-    type: "website"
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: SITE_URL,
+    title: defaultTitle,
+    description: defaultDescription,
+    images: [{ url: absoluteUrl(DEFAULT_OG_IMAGE_PATH), width: 1200, height: 630, alt: `${SITE_NAME} - free online tools` }]
   },
-  keywords: ["PDF tools", "image tools", "AI tools", "developer tools", "online converters"],
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+    images: [absoluteUrl(DEFAULT_OG_IMAGE_PATH)]
+  },
   robots: {
     index: true,
-    follow: true
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
   }
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Navigation data is computed on the server and passed down, so the full
+  // tools config is not bundled into the client-side Header on every page.
+  const navSections = getHeaderNavigationSections().map((section) => ({
+    label: section.label,
+    href: section.href,
+    category: section.category,
+    tools: section.tools.map((tool) => ({ slug: tool.slug, name: tool.name, description: tool.description }))
+  }));
+  const navCategories = getCategories().map((category) => ({
+    slug: category.slug,
+    title: category.title,
+    description: category.description
+  }));
+
   return (
-    <html lang="en">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: dynamicSchemaScript }} />
-      </head>
+    <html lang="en" className={inter.variable}>
       <body className="antialiased">
         <ScrollToTop />
         <ScrollProgressButton />
@@ -151,7 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="pointer-events-none absolute inset-0 bg-mesh-light opacity-55" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_83%_0%,rgba(15,118,110,0.09),transparent_42%)]" />
           <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10">
-            <Header />
+            <Header sections={navSections} categories={navCategories} />
             {children}
             <Footer />
           </div>
