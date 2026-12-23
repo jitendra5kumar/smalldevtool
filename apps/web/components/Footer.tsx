@@ -30,6 +30,9 @@ export default function Footer() {
               <Link href="/pricing" className="hover:text-primary">Pricing</Link>
             </li>
             <li>
+              <Link href="/categories" className="hover:text-primary">All Tools Directory</Link>
+            </li>
+            <li>
               <Link href="/categories/find" className="hover:text-primary">Find a Tool</Link>
             </li>
           </ul>

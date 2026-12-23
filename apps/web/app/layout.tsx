@@ -37,6 +37,9 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   category: "technology",
   manifest: "/manifest.webmanifest",
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     type: "website",

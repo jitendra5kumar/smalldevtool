@@ -66,7 +66,7 @@ export default function BlogSidebar({ relatedPosts, currentPost }: { relatedPost
         <div className="space-y-2">
           <button
             onClick={() => {
-              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"}/blog/${currentPost.slug}`;
+              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com"}/blog/${currentPost.slug}`;
               window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(currentPost.title)}`, "_blank");
             }}
             className="w-full rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
@@ -75,7 +75,7 @@ export default function BlogSidebar({ relatedPosts, currentPost }: { relatedPost
           </button>
           <button
             onClick={() => {
-              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"}/blog/${currentPost.slug}`;
+              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com"}/blog/${currentPost.slug}`;
               window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "_blank");
             }}
             className="w-full rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
@@ -84,7 +84,7 @@ export default function BlogSidebar({ relatedPosts, currentPost }: { relatedPost
           </button>
           <button
             onClick={() => {
-              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"}/blog/${currentPost.slug}`;
+              const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com"}/blog/${currentPost.slug}`;
               window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "_blank");
             }}
             className="w-full rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"

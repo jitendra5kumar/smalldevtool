@@ -7,7 +7,7 @@ import { getCategoryBySlug, getPrimaryCategoryForTool, type ToolCategoryKey } fr
 /* -------------------------------------------------------------------------- */
 
 export const SITE_NAME = "SmallDevTool";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com").replace(/\/$/, "");
 export const SITE_LOGO_PATH = "/logo.png";
 export const DEFAULT_OG_IMAGE_PATH = "/opengraph-image";
 export const SITE_TAGLINE = "Free online PDF, image, AI & developer tools";

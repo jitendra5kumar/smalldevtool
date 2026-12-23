@@ -11,7 +11,7 @@ export default function BlogPostContent({ post, contentHtml }: { post: BlogPost;
   const [imgSrc, setImgSrc] = useState(post.image || "/opengraph-image");
 
   const copyLink = () => {
-    const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://smalldevtool.com"}/blog/${post.slug}`;
+    const url = `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com"}/blog/${post.slug}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
