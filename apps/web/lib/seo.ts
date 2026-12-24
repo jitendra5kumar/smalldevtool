@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ToolConfig } from "./types";
 import { getCategoryBySlug, getPrimaryCategoryForTool, type ToolCategoryKey } from "./tools";
+import { toolSeoOverrides } from "./toolSeoOverrides";
 
 /* -------------------------------------------------------------------------- */
 /*  Site constants                                                            */
@@ -137,6 +138,13 @@ export function buildPageMetadata(input: PageMetaInput): Metadata {
 /* -------------------------------------------------------------------------- */
 /*  Tool pages: title / description                                           */
 /* -------------------------------------------------------------------------- */
+
+/** Applies hand-written SEO copy (if any) to a tool. Server-side only - do not pass the result to client components. */
+export function withSeoOverrides(tool: ToolConfig): ToolConfig {
+  const override = toolSeoOverrides[tool.slug];
+  if (!override || tool.seo) return tool;
+  return { ...tool, seo: override };
+}
 
 export function getToolMetaTitle(tool: ToolConfig) {
   const manual = tool.seo?.metaTitle ? cleanWhitespace(tool.seo.metaTitle) : "";

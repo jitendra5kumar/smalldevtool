@@ -45,6 +45,28 @@ export const metadata: Metadata = buildPageMetadata({
 
 export const revalidate = 300;
 
+// Frequently searched tasks, linked with plain descriptive anchor text.
+const popularSearches: Array<{ label: string; slug: string }> = [
+  { label: "Compress PDF", slug: "pdf-compressor" },
+  { label: "PDF to Word", slug: "pdf-to-word-converter" },
+  { label: "Merge PDF", slug: "merge-pdf" },
+  { label: "JPG to PDF", slug: "jpg-to-pdf-converter" },
+  { label: "Remove image background", slug: "image-background-remover" },
+  { label: "Compress image", slug: "image-compressor" },
+  { label: "Resize image", slug: "image-resizer" },
+  { label: "JPG to PNG", slug: "jpg-to-png-converter" },
+  { label: "PNG to JPG", slug: "png-to-jpg-converter" },
+  { label: "QR code generator", slug: "qr-code-generator" },
+  { label: "EMI calculator", slug: "loan-emi-calculator" },
+  { label: "Age calculator", slug: "age-calculator" },
+  { label: "JSON formatter", slug: "json-formatter" },
+  { label: "Password generator", slug: "password-generator" },
+  { label: "Word counter", slug: "word-counter" },
+  { label: "Text case converter", slug: "text-case-converter" },
+  { label: "What is my IP address", slug: "ip-address-finder" },
+  { label: "YouTube title generator", slug: "youtube-title-generator" }
+];
+
 export default function HomePage() {
   const categories = getCategories();
   const trendingTools = getTrendingTools();
@@ -165,6 +187,27 @@ export default function HomePage() {
                   {category.count} tools
                 </span>
                 <span className="mt-2 block text-sm leading-6 text-slate-600">{category.description}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="popular-searches" className="space-y-5">
+        <div>
+          <p className="kicker">Most Searched</p>
+          <h2 id="popular-searches" className="mt-3 text-3xl text-slate-900 sm:text-4xl">
+            Popular tools people use every day
+          </h2>
+        </div>
+        <ul className="flex flex-wrap gap-2.5">
+          {popularSearches.map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={`/tools/${item.slug}`}
+                className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-primary hover:text-primary"
+              >
+                {item.label}
               </Link>
             </li>
           ))}

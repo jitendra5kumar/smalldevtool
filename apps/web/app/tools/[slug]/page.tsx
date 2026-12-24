@@ -13,7 +13,8 @@ import {
   getToolMetaDescription,
   getToolMetaTitle,
   getToolSeoContent,
-  toolSchema
+  toolSchema,
+  withSeoOverrides
 } from "@/lib/seo";
 import { getCategoryBySlug, getPrimaryCategoryForTool, getRelatedTools, getToolBySlug, tools } from "@/lib/tools";
 
@@ -47,8 +48,9 @@ export function generateStaticParams() {
 }
 
 export function generateMetadata({ params }: Props): Metadata {
-  const tool = getToolBySlug(params.slug);
-  if (!tool) return { title: "Tool Not Found", robots: { index: false, follow: false } };
+  const baseTool = getToolBySlug(params.slug);
+  if (!baseTool) return { title: "Tool Not Found", robots: { index: false, follow: false } };
+  const tool = withSeoOverrides(baseTool);
 
   return buildPageMetadata({
     title: getToolMetaTitle(tool),
@@ -61,8 +63,9 @@ export function generateMetadata({ params }: Props): Metadata {
 export const revalidate = 3600;
 
 export default async function ToolPage({ params }: Props) {
-  const tool = getToolBySlug(params.slug);
-  if (!tool) notFound();
+  const baseTool = getToolBySlug(params.slug);
+  if (!baseTool) notFound();
+  const tool = withSeoOverrides(baseTool);
   const relatedTools = getRelatedTools(tool.slug);
   const primaryCategory = getPrimaryCategoryForTool(tool);
   const categoryDetails = getCategoryBySlug(primaryCategory);
@@ -92,7 +95,7 @@ export default async function ToolPage({ params }: Props) {
           { name: tool.name, path: `/tools/${tool.slug}` }
         ])}
       />
-      <ToolForm tool={tool} />
+      <ToolForm tool={baseTool} />
 
       {content.about && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
