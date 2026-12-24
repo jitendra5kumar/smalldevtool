@@ -588,7 +588,7 @@
   {
     "name": "Plagiarism Checker",
     "slug": "plagiarism-checker",
-    "description": "Estimate duplicate content overlap and sentence similarity.",
+    "description": "Compare two texts for matching sentences, or find repeated sentences within one text.",
     "category": "seo",
     "inputFields": [
       { "name": "text", "label": "Primary Text", "type": "textarea", "required": true },
@@ -2201,7 +2201,7 @@
   {
     "name": "Backlink Checker",
     "slug": "backlink-checker",
-    "description": "Check backlinks and referring domains for a URL.",
+    "description": "Look up backlinks for a website when a live backlink data source is available.",
     "category": "seo",
     "inputFields": [
       { "name": "url", "label": "Website URL", "type": "text", "required": true },
@@ -2212,7 +2212,7 @@
   {
     "name": "Keyword Rank Checker",
     "slug": "keyword-rank-checker",
-    "description": "Check search engine ranking position for a keyword on a domain.",
+    "description": "Estimate where a domain appears in search results for a keyword.",
     "category": "seo",
     "inputFields": [
       { "name": "domain", "label": "Domain", "type": "text", "required": true },

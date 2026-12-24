@@ -38,7 +38,7 @@ export function generateMetadata({ params }: Props): Metadata {
     description: fitDescription([
       `Browse ${count} free ${lower} online. ${category.description}`,
       "No sign-up needed, fast results and secure handling on any device.",
-      `Every ${lower.replace(/ tools$/, "")} tool runs right in your browser.`,
+      `Every ${lower.replace(/ tools$/, "")} tool opens right in your browser.`,
       "Open a tool, add your input and get a result in seconds.",
       "Free to use with no watermark, registration or software to install.",
       "No sign-up needed.",

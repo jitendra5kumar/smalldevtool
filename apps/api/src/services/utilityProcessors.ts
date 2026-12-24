@@ -1894,35 +1894,13 @@ return "PDF edit failed"
       // Fallback
     }
 
-    const lines = [
+    return [
       `Domain: ${hostname}`,
-      `Status: Checking backlinks using simulated data (live API requires key)`,
-      ``,
-      "Sample Backlinks (demonstrative):"
-    ];
-
-    const sampleDomains = [
-      "medium.com",
-      "linkedin.com",
-      "github.com",
-      "stackoverflow.com",
-      "dev.to",
-      "hashnode.com",
-      "reddit.com",
-      "twitter.com",
-      "youtube.com",
-      "producthunt.com"
-    ];
-
-    for (let i = 0; i < Math.min(total, sampleDomains.length); i++) {
-      const domain = sampleDomains[i];
-      const da = Math.floor(Math.random() * 40) + 20;
-      const links = Math.floor(Math.random() * 50) + 10;
-      lines.push(`${i + 1}. ${domain} (DA: ${da}, Links: ${links})`);
-    }
-
-    lines.push(``, `Note: Use a real backlink API (Ahrefs, Moz, SEMrush) for production data.`);
-    return lines.join("\n");
+      "Status: Backlink data is not available right now.",
+      "",
+      "No results are shown because we could not reach a live backlink source.",
+      "For your own site, see Links in Google Search Console: https://search.google.com/search-console/links"
+    ].join("\n");
   },
 
   keywordRankChecker: async ({ domain = "", keyword = "", searchEngine = "google" }) => {
@@ -2000,20 +1978,18 @@ return "PDF edit failed"
 
       if (position > 0) {
         // Found actual position
-        lines.push(`✓ ACTUAL RANKING:`);
+        lines.push(`✓ ESTIMATED RANKING:`);
         lines.push(`Position: #${position}`);
         lines.push(`Visibility Score: ${((100 - position * 2).toFixed(2))}%`);
         // lines.push(`Estimated Monthly Traffic: ${Math.max(0, Math.floor(1000 - position * 30))} visits`);
         lines.push("");
-        lines.push("Status: Domain found ranking for this keyword");
+        lines.push("Status: Domain found in the search page we fetched. Actual positions vary by location and device.");
       } else if (resultsCount > 0) {
         // Domain not in top results but search worked
-        lines.push(`✗ NOT IN TOP 20 RESULTS`);
-        lines.push(`Position: >20`);
-        lines.push(`Visibility Score: <5%`);
+        lines.push(`✗ NOT FOUND IN THE RESULTS WE CHECKED`);
         // lines.push(`Estimated Monthly Traffic: <50 visits`);
         lines.push("");
-        lines.push("Status: Domain not appearing in top search results for this keyword");
+        lines.push("Status: Domain not found. This is an estimate, so confirm it in Google Search Console.");
       } else {
         // Could not determine
         lines.push(`⚠ UNABLE TO DETERMINE RANKING`);

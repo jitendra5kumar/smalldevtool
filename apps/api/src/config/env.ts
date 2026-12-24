@@ -11,6 +11,8 @@ export const env = {
   redisUrl: process.env.REDIS_URL || "redis://localhost:6379",
   openaiApiKey: process.env.OPENAI_API_KEY || "",
   openaiModel: process.env.OPENAI_MODEL || "gpt-4o-mini",
+  // Shared secret for creating, editing and deleting blog posts. Empty = admin API locked.
+  adminApiToken: (process.env.ADMIN_API_TOKEN || "").trim(),
   redisRequired:
     typeof process.env.REDIS_REQUIRED === "string"
       ? process.env.REDIS_REQUIRED === "true"

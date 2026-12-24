@@ -62,6 +62,16 @@ export default function AdminBlogManager() {
   const [submitLoading, setSubmitLoading] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
+  // Kept for this browser tab only.
+  const [token, setToken] = useState("");
+  const authHeaders = (value = token): Record<string, string> => (value.trim() ? { Authorization: `Bearer ${value.trim()}` } : {});
+
+  const requireOk = async (res: Response, fallback: string) => {
+    if (res.ok) return;
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || fallback);
+  };
+
   const generateSlug = (title: string): string => {
     return title
       .toLowerCase()
@@ -77,10 +87,10 @@ export default function AdminBlogManager() {
     setToasts((prev) => [...prev, { id, message, type }]);
   };
 
-  async function fetchPosts() {
+  async function fetchPosts(value = token) {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/blogs?limit=500`);
+      const res = await fetch(`${API_URL}/api/blogs?limit=500`, { headers: authHeaders(value) });
       if (!res.ok) throw new Error("Failed to fetch");
       const json = await res.json();
       const items = json.items || json || [];
@@ -110,7 +120,9 @@ export default function AdminBlogManager() {
   };
 
   useEffect(() => {
-    fetchPosts();
+    const saved = sessionStorage.getItem("adminToken") || "";
+    setToken(saved);
+    fetchPosts(saved);
   }, []);
 
   useEffect(() => {
@@ -146,18 +158,18 @@ export default function AdminBlogManager() {
       if (editingId) {
         const res = await fetch(`${API_URL}/api/blogs/${editingId}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error("Update failed");
+        await requireOk(res, "Update failed");
         showToast("Post updated successfully!", "success");
       } else {
         const res = await fetch(`${API_URL}/api/blogs`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...authHeaders() },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error("Create failed");
+        await requireOk(res, "Create failed");
         showToast("Post created successfully!", "success");
       }
 
@@ -185,12 +197,12 @@ export default function AdminBlogManager() {
     if (!confirm(`Delete "${title}"?`)) return;
 
     try {
-      const res = await fetch(`${API_URL}/api/blogs/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Delete failed");
+      const res = await fetch(`${API_URL}/api/blogs/${id}`, { method: "DELETE", headers: authHeaders() });
+      await requireOk(res, "Delete failed");
       showToast("Post deleted successfully!", "success");
       await fetchPosts();
     } catch (err) {
-      showToast("Failed to delete post", "error");
+      showToast(err instanceof Error ? err.message : "Failed to delete post", "error");
     }
   }
 
@@ -224,6 +236,28 @@ export default function AdminBlogManager() {
                 New Post
               </button>
             </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sessionStorage.setItem("adminToken", token.trim());
+                fetchPosts();
+              }}
+              className="mt-4 flex flex-wrap items-center gap-2"
+            >
+              <input
+                type="password"
+                aria-label="Admin token"
+                placeholder="Admin token"
+                autoComplete="off"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              />
+              <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+                Use token
+              </button>
+            </form>
 
             {/* Stats */}
             <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">

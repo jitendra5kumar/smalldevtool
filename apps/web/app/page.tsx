@@ -91,7 +91,7 @@ export default function HomePage() {
 
             <div>
               <h1 className="text-4xl leading-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                Free online tools that feel like products, not templates.
+                Free online PDF, image, AI and developer tools
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
                 Access refined workflows for PDF, image, AI, and developer tasks with cleaner interaction patterns,

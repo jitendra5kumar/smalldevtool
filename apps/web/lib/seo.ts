@@ -169,7 +169,7 @@ export function getToolMetaDescription(tool: ToolConfig) {
   const fillers = [
     `Use the free online ${lower} - no sign-up needed.`,
     "Fast, secure and works on any device.",
-    "Get instant results in your browser.",
+    "Get results in seconds.",
     "Free to use, with no registration or watermark.",
     "Results appear in seconds.",
     "Nothing to install - open the page and start.",
@@ -212,13 +212,13 @@ const bucketIntro: Record<Bucket, string> = {
   "pdf-tools":
     "PDF is the standard format for contracts, invoices, study material and forms, yet reshaping a PDF usually needs paid desktop software. This tool does the job online, so you can finish the task from any device without installing anything.",
   "image-tools":
-    "Images drive websites, social posts, documents and online stores, and they often need to be resized, converted or cleaned up before they can be used. This tool handles that step in your browser so you can move on quickly.",
+    "Images drive websites, social posts, documents and online stores, and they often need to be resized, converted or cleaned up before they can be used. This tool handles that step online so you can move on quickly.",
   "ai-tools":
     "Starting from a blank page is slow. This tool gives you a set of ready-to-use ideas based on your input, which you can use as they are or edit to match your own voice.",
   "developer-tools":
     "Small coding chores such as formatting, encoding or testing add up over a day. This tool keeps them one click away so you can stay focused on the actual project.",
   converters:
-    "Different apps and platforms expect different formats, and converting between them by hand is tedious and error-prone. This tool converts your content directly in the browser and returns a clean result.",
+    "Different apps and platforms expect different formats, and converting between them by hand is tedious and error-prone. This tool converts your content online and returns a clean result.",
   "text-tools":
     "Writers, marketers and students regularly need to check, clean up or reshape text. This tool takes care of that routine work so you can spend your time on the content itself.",
   "video-tools":
@@ -226,7 +226,7 @@ const bucketIntro: Record<Bucket, string> = {
   calculator:
     "Everyday maths such as dates, percentages and repayments is easy to get wrong when done by hand. This calculator gives you a quick, clear answer you can double-check at a glance.",
   security:
-    "Good security habits start with strong, correctly generated values. This tool produces or checks them in your browser session so you can apply them in your own accounts and projects.",
+    "Good security habits start with strong, correctly generated values. This tool produces or checks them for you so you can apply them in your own accounts and projects.",
   network:
     "When a website or server misbehaves, the first step is to look at what is publicly visible. This tool fetches that information for you and presents it in a readable way."
 };
@@ -365,7 +365,7 @@ export function getToolSeoContent(tool: ToolConfig): ToolSeoContent {
     },
     {
       question: "Do I need to sign up or install anything?",
-      answer: "No. The tool runs in your browser, so there is no software to install and no registration step."
+      answer: "No. You use the tool from a web page, so there is no software to install and no registration step."
     },
     {
       question: fileTool ? "Is it safe to upload my files?" : "Is my input kept private?",
@@ -382,7 +382,7 @@ export function getToolSeoContent(tool: ToolConfig): ToolSeoContent {
   const generatedAbout = {
     title: `About the ${name}`,
     paragraphs: [
-      `${ensureSentence(tool.description)} It runs in your browser through a simple form, so you can get a usable result in a few seconds without creating an account or installing software.`,
+      `${ensureSentence(tool.description)} You use it through a simple web form, so you can get a usable result in a few seconds without creating an account or installing software.`,
       bucketIntro[bucket]
     ]
   };

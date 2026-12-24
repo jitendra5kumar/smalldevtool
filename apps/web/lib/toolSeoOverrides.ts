@@ -623,5 +623,18 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
         "If the location or provider looks wrong for your own connection, that is normal when your ISP routes traffic through a regional hub or you use mobile data."
       ]
     }
+  },
+  // Only `intro` is set for these: it states the tool's limits, the rest uses the generated content.
+  "plagiarism-checker": {
+    intro:
+      "Paste a text and a reference text to find sentences that match exactly. Without a reference, the tool looks for sentences repeated within your own text. It does not search the web or academic databases."
+  },
+  "backlink-checker": {
+    intro:
+      "Enter a website URL to look up its backlinks. Results depend on a live backlink data source. When none is available, the tool tells you so instead of showing sample data."
+  },
+  "keyword-rank-checker": {
+    intro:
+      "Enter a domain and a keyword to estimate where the site appears in search results. Positions vary by location, device and personalisation, so use Google Search Console for exact figures on your own site."
   }
 };

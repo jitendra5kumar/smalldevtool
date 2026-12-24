@@ -1,11 +1,13 @@
 import { Request, Response } from "express";
+import { isAdminRequest } from "../middlewares/adminAuth.js";
 import * as blogService from "../services/blogService.js";
 
 export async function listBlogsHandler(req: Request, res: Response) {
   const page = Number(req.query.page || 1);
   const limit = Number(req.query.limit || 20);
   const tag = typeof req.query.tag === "string" ? req.query.tag : undefined;
-  const publishedOnly = req.query.published === "true";
+  // Drafts are only listed for admins.
+  const publishedOnly = req.query.published === "true" || !isAdminRequest(req);
 
   const result = await blogService.listBlogs({ page, limit, tag, publishedOnly });
   return res.json(result);
@@ -14,7 +16,7 @@ export async function listBlogsHandler(req: Request, res: Response) {
 export async function getBlogHandler(req: Request, res: Response) {
   const { slug } = req.params as { slug: string };
   const blog = await blogService.getBlogBySlug(slug);
-  if (!blog) return res.status(404).json({ message: "Blog post not found" });
+  if (!blog || (blog.published === false && !isAdminRequest(req))) return res.status(404).json({ message: "Blog post not found" });
   return res.json(blog);
 }
 
