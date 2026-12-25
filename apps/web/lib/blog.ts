@@ -17,6 +17,121 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "compress-photo-signature-ssc-upsc-ibps-form",
+    title: "Photo and Signature Size for SSC, UPSC and IBPS Forms: How to Hit the Exact KB",
+    description: "Official photo and signature limits for SSC, UPSC and IBPS forms, plus tested pixel sizes that land inside each KB range.",
+    excerpt: "Signature must be 10-20 KB but yours is 3 KB? Here are the official limits for SSC, UPSC and IBPS, and the pixel sizes that landed inside them in our tests.",
+    author: "SmallDevTool Team",
+    date: "2026-12-25",
+    readTime: "6 min read",
+    category: "Image Tools",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=400&fit=crop",
+    keywords: [
+      "photo and signature size for ssc",
+      "upsc photo signature size",
+      "ibps photo signature size",
+      "compress signature to 20kb",
+      "compress photo to 50kb",
+      "signature resize 10kb to 20kb",
+      "triple signature upsc"
+    ],
+    seoTitle: "SSC, UPSC, IBPS Photo & Signature Size in KB",
+    seoDescription: "Photo and signature size for SSC, UPSC and IBPS forms from official notices, with tested pixel sizes to reach 10-20 KB, 20-50 KB and 20-100 KB.",
+    content: `Exam portals reject image files that are too big, and they also reject files that are too small. The table below lists the limits from the official documents. After it are the pixel sizes that landed inside those limits when we tested them.
+
+## Official photo and signature limits
+
+| Exam | Photo | Signature |
+| --- | --- | --- |
+| SSC (Constable GD 2026, Stenographer 2026) | Captured live in the form, no file to upload | JPEG, 10-20 KB, about 6.0 cm x 2.0 cm |
+| UPSC | JPG, 20-200 KB, plus a live photo | JPG, 20-100 KB, 350-500 pixels, three signatures in one image |
+| IBPS (CRP PO/MT-XV, 2025) | 20-50 KB, 200 x 230 pixels preferred, plus a live photo | 10-20 KB, 140 x 60 pixels preferred |
+
+We read these in the [SSC Constable GD notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf), the [SSC Stenographer notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_steno_2026.pdf), the [UPSC photo and signature instructions](https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf) and the IBPS scanning guidelines on 25 December 2026. Limits can change between exams, so check the notice for the form you are filling in.
+
+## Which pixel size gives which KB?
+
+File size depends mostly on pixel dimensions. We ran a sample portrait and a sample pen signature through the same processing our [Image Resizer](/tools/image-resizer) uses and recorded the JPG size.
+
+### Signature
+
+| Output size | File size in our test | Fits 10-20 KB? |
+| --- | --- | --- |
+| 140 x 60 | 3.7 KB | No, too small |
+| 280 x 120 | 7.8 KB | No, too small |
+| 420 x 180 | 13.4 KB | Yes |
+| 490 x 210 | 16.7 KB | Yes |
+| 480 x 160 (SSC shape) | 13.1 KB | Yes |
+| 600 x 200 (SSC shape) | 17.8 KB | Yes |
+
+### Photo
+
+| Output size | File size in our test | Fits 20-50 KB? |
+| --- | --- | --- |
+| 200 x 230 | 12.4 KB | No, too small |
+| 300 x 345 | 22.6 KB | Yes |
+| 400 x 460 | 35.0 KB | Yes |
+| 600 x 690 | 66.8 KB | No, too big |
+
+Your numbers will differ a little. A textured background or a grainy phone photo makes a larger file, and a clean scan makes a smaller one.
+
+## Why is my signature under 10 KB?
+
+A signature is mostly blank paper, which JPG compresses very well. In our test, the preferred IBPS size of 140 x 60 pixels produced a file of under 4 KB, well below the 10 KB minimum.
+
+Compressing again only makes this worse. Go back to the original photo of your signature and export it at a larger pixel size with the same shape. For IBPS, 420 x 180 has the same proportions as 140 x 60. IBPS calls its dimensions "preferred", but if the portal insists on exactly 140 x 60, scan at a higher quality setting instead.
+
+## How to resize your signature or photo
+
+1. **Take a clear picture.** Sign in black ink on plain white paper and photograph it in even light.
+2. **Crop to the right shape.** Use the [Image Cropper](/tools/image-cropper) to remove the empty paper. Aim for 3:1 for SSC, 7:3 for an IBPS signature, and 20:23 for an IBPS photo.
+3. **Resize it.** Open the [Image Resizer](/tools/image-resizer) and enter a width and height from the tables above. It keeps the proportions and never enlarges, so start from a large original.
+4. **Check the size.** Download the file and look at its size in your phone's file manager, or in Properties on Windows.
+5. **Adjust if needed.** If it is too big, run it through the [Image Compressor](/tools/image-compressor) at quality 80. If it is too small, resize the original again with larger numbers.
+
+If your file is a PNG, use the [PNG to JPG Converter](/tools/png-to-jpg-converter) first. Renaming the file to .jpg does not change its format.
+
+These four tools process the image in your browser, so your photo and signature are not uploaded to our server.
+
+## What to check for each exam
+
+### SSC
+
+Both SSC notices say the form captures your photo live, so you do not need to prepare a photo file. They warn that taking a picture of an existing photo leads to rejection, and so does a blurred signature. Remove your cap and glasses, and stand in front of a plain background.
+
+### UPSC
+
+- **Sign three times**, one below the other, with a gap between each. Put all three in a single image.
+- **Name the files** photo and signature. Our tools download files as tool-result.jpg, so rename them before you upload.
+- **Fill the frame.** UPSC wants your face to cover at least 75% of the photo, on a plain white background with both ears visible.
+- **Use a recent photo.** UPSC matches it against your live photo, and a mismatch stops the application.
+
+For the triple signature, 500 x 500 pixels gave 39.7 KB in our test and 400 x 400 gave 29.2 KB. Both are inside the 20-100 KB limit.
+
+### IBPS
+
+The guidelines also ask for a left thumb impression (240 x 240 pixels, 20-50 KB) and a handwritten declaration (800 x 400 pixels, 50-100 KB). Do not sign or write the declaration in capital letters, because IBPS does not accept it.
+
+## Frequently asked questions
+
+### How do I compress a photo to 50 KB?
+
+Resize it before you compress it. In our test, a 625 KB square portrait came down to 43.7 KB at 500 x 500 pixels with no further compression.
+
+### How do I compress a signature to 20 KB?
+
+Crop out the blank paper, then resize to about 420 x 180 or 480 x 160 pixels. Both came out near 13 KB in our test.
+
+### Can I increase the KB size of an image?
+
+Yes, by exporting the original at larger pixel dimensions. Enlarging a file that is already small adds KB but leaves the signature blurred, and a blurred signature can get an SSC form rejected.
+
+### Do I need a photo for the SSC form?
+
+Not as a file, according to the two 2026 notices we checked. The application captures your photo through the camera.`
+  },
+  {
     slug: "best-free-pdf-tools-online",
     title: "Best Free PDF Tools Online - Complete Guide",
     description: "Discover the ultimate collection of free PDF tools for merging, splitting, converting, and editing PDFs without leaving your browser.",
@@ -223,7 +338,9 @@ Offer WebP with JPEG fallback for better compression
 
 Image compression is essential for modern web development. By following these techniques and using the right tools, you can significantly improve your website's performance and user experience.
 
-Start optimizing your images today with our free image compression tools!`
+Start optimizing your images today with our free image compression tools!
+
+Filling in an exam form? See our guide to [photo and signature size for SSC, UPSC and IBPS](/blog/compress-photo-signature-ssc-upsc-ibps-form).`
   },
   {
     slug: "text-tools-productivity-hacks",
