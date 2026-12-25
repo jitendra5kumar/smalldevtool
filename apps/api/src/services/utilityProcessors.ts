@@ -1404,11 +1404,15 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
         if (parsed.mimeType.includes("webp")) {
           imageBytes = await sharp(parsed.buffer).jpeg({ quality: 92 }).toBuffer();
           embedType = "jpg";
+        } else if (embedType === "jpg" && ((await sharp(parsed.buffer).metadata()).orientation ?? 1) > 1) {
+          // PDF viewers ignore the EXIF rotation of phone photos, so turn the pixels upright.
+          imageBytes = await sharp(parsed.buffer).rotate().jpeg({ quality: 92 }).toBuffer();
         }
 
         const image = embedType === "png"
           ? await pdfDoc.embedPng(imageBytes)
-          : await pdfDoc.embedJpg(imageBytes);
+          : // Copy first: small Buffers share memory, and pdf-lib then reads from the wrong offset.
+            await pdfDoc.embedJpg(new Uint8Array(imageBytes));
 
         const { width, height } = image.scale(1);
         const page = pdfDoc.addPage([width, height]);

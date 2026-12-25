@@ -121,6 +121,30 @@ export async function shrinkImagePayloadForApi(
  * Executes image and PDF tools directly in the browser at full resolution, bypassing
  * the 4.5 MB serverless payload limit when working with large files.
  */
+/** EXIF orientation (1-8) of a JPG, or 1 when it has none. */
+function jpgOrientation(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 2;
+  while (offset + 4 <= view.byteLength && view.getUint8(offset) === 0xff) {
+    const marker = view.getUint8(offset + 1);
+    if (marker === 0xda) break;
+    const end = offset + 2 + view.getUint16(offset + 2);
+    const tiff = offset + 10;
+    if (marker === 0xe1 && end <= view.byteLength && end >= tiff + 8 && view.getUint32(offset + 4) === 0x45786966) {
+      const little = view.getUint16(tiff) === 0x4949;
+      const ifd = tiff + view.getUint32(tiff + 4, little);
+      if (ifd + 2 > end) return 1;
+      const count = view.getUint16(ifd, little);
+      for (let i = 0; i < count && ifd + 14 + i * 12 <= end; i += 1) {
+        const entry = ifd + 2 + i * 12;
+        if (view.getUint16(entry, little) === 0x0112) return view.getUint16(entry + 8, little);
+      }
+    }
+    offset = end;
+  }
+  return 1;
+}
+
 export async function runClientFileTool(slug: string, payload: Record<string, unknown>): Promise<string> {
   switch (slug) {
     case "image-compressor": {
@@ -260,7 +284,9 @@ export async function runClientFileTool(slug: string, payload: Record<string, un
         let meta = parseDataUrlMeta(workUrl);
         if (!meta || !meta.mime.startsWith("image/")) continue;
 
-        if (!meta.mime.includes("png") && !meta.mime.includes("jpeg") && !meta.mime.includes("jpg")) {
+        const isJpg = meta.mime.includes("jpeg") || meta.mime.includes("jpg");
+        // Redraw other formats, and phone photos whose EXIF rotation PDF viewers would ignore.
+        if (isJpg ? jpgOrientation(base64ToUint8Array(meta.base64)) > 1 : !meta.mime.includes("png")) {
           const img = await loadImage(workUrl);
           const { canvas, ctx } = makeCanvas(img.naturalWidth, img.naturalHeight);
           ctx.fillStyle = "#FFFFFF";

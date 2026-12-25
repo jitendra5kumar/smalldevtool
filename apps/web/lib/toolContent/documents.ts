@@ -137,37 +137,38 @@ export const documentContent: Record<string, ToolSeo> = {
     related: ["merge-pdf", "pdf-compressor", "compress-image-to-kb", "split-pdf"]
   }),
   "online-pdf-editor": defineContent({
-    title: "Online PDF Editor - Edit PDF Text in Your Browser",
-    description: "Change the text in a PDF online: the file opens as an editable page. Click, type, then download it as PDF or as a Word document.",
-    h1: "Online PDF Editor - Change Text in a PDF",
-    intro: "Open a PDF, click on the text and type. The tool converts your PDF into an editable document, so it is best for fixing words, dates and names in simple, text-based files.",
+    title: "Online PDF Editor - Edit Text, Sign & Highlight Free",
+    description: "Edit a PDF in your browser: change text, add text and images, sign, highlight, white out and delete pages. No upload, sign-up or watermark.",
+    h1: "Online PDF Editor - Edit Text, Sign and Highlight",
+    intro: "Open a PDF, click any line of text and type over it. You can also add new text, draw a signature, place an image, highlight, white out and delete pages. The original page layout stays as it is, and your file is not uploaded.",
     keyword: "online pdf editor",
-    keywords: ["edit pdf text online", "edit pdf free", "change text in pdf", "pdf text editor"],
+    keywords: ["edit pdf text online", "edit pdf free", "change text in pdf", "sign pdf online", "add text to pdf"],
     howTo: "How to edit a PDF online",
     steps: [
-      ["Upload the PDF", "It is converted on our server into an editable document, which opens below the upload box."],
-      ["Click and type", "Edit the text directly on the page."],
-      ["Download", "Save the result as a PDF, or download the converted Word file to continue in your own editor."]
+      ["Open the PDF", "Choose a file. Its pages appear below the upload box."],
+      ["Make your changes", "Click a line of text to change it, or pick Add text, Draw / sign, Highlight, White out or Image from the toolbar. Undo takes back any step."],
+      ["Download", "Press Download PDF. Pages you did not touch stay exactly as they were."]
     ],
     uses: [
-      ["Fix a typo", "Correct a name or a date when the original document is gone."],
-      ["Update a simple form or letter", "Change an address, reference number or price."],
-      ["Reuse an old document", "Get a Word version that you can keep working on."]
+      ["Fix a typo", "Correct a name, date or price when the original document is gone."],
+      ["Fill in and sign a form", "Type on the lines of a form, then draw your signature or place a picture of it."],
+      ["Mark up a document", "Highlight passages, cover old notes and remove pages you do not need."]
     ],
-    limits: ["PDFs up to about 3.3 MB.", "The edited PDF is saved as page images on A4, so its text can no longer be selected or searched.", "The Word download contains the converted original, not the changes you typed.", "Scanned PDFs show as pictures and cannot be edited as text."],
+    limits: ["PDFs up to 50 MB. Very long files need more memory on phones.", "Changed text uses Helvetica, Times or Courier, whichever is closest to the original font.", "Text is edited one line at a time and does not flow into the next line.", "Replaced and whited-out content is covered, not erased, so do not use the editor to hide confidential details.", "Password-protected PDFs cannot be edited."],
     fixes: [
-      ["The layout looks different", "Columns, tables and special fonts can shift during conversion. For complex pages, edit the Word download instead."],
-      ["I cannot click into the text", "The PDF is probably a scan. This tool does not include text recognition (OCR)."],
-      ["I only want to remove a page", "Use Split PDF with \"remove these pages\". It keeps the rest of the file untouched."]
+      ["I cannot click the text", "The page is probably a scan, or the text runs sideways. Cover it with White out and type over it with Add text."],
+      ["The new text is too wide", "Select it and lower the font size in the toolbar, or drag it with the small handle."],
+      ["The font looks different", "PDFs often contain only part of a font, so new text uses a standard one. Try another font, Bold or a slightly different size."]
     ],
     faqs: [
-      ["Can I edit a scanned PDF?", "No. A scan is a picture of a page. You would need software with OCR to turn it into text first."],
-      ["Will my edited PDF still have selectable text?", "No. Pages are exported as images. If you need real text, download the Word file, make the edits there and convert it with Word to PDF."],
-      ["Can I sign a PDF here?", "There is no signature feature. You can type a name, but that is not a digital signature."],
-      ["Can I delete or extract pages?", "Not in this editor. Split PDF does both in your browser."],
-      ["Which PDFs work best?", "One-column documents exported from Word or Google Docs, such as letters, notices and simple CVs."]
+      ["Is my PDF uploaded?", "No. The file is opened, edited and saved in your browser."],
+      ["Can I edit a scanned PDF?", "You can add text, white out, highlight and sign on a scan. The scanned words are part of a picture, so they cannot be clicked and retyped."],
+      ["Can I sign a PDF here?", "Yes, you can draw a signature or add a picture of one. This is a visible signature, not a certificate-based digital signature."],
+      ["Can I type in Hindi or other languages?", "Yes. Scripts that the standard PDF fonts do not contain are saved as sharp pictures of the text, so they look right but cannot be searched or copied."],
+      ["Does White out delete the text underneath?", "No. It covers the text, which can still be copied out of the file. Use dedicated redaction software for confidential details."],
+      ["Can I delete pages?", "Yes, with Delete page above each page. To save pages as separate files, use Split PDF."]
     ],
-    related: ["split-pdf", "pdf-to-word-converter", "word-to-pdf-converter", "merge-pdf"]
+    related: ["split-pdf", "merge-pdf", "pdf-to-word-converter", "pdf-compressor"]
   }),
   "excel-to-pdf-converter": defineContent({
     title: "Excel to PDF Converter - Convert XLS & XLSX to PDF",

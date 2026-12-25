@@ -1054,7 +1054,7 @@
   {
     "name": "Online PDF Editor",
     "slug": "online-pdf-editor",
-    "description": "Change the text in a PDF in your browser, then download it as PDF or Word.",
+    "description": "Change text, sign, highlight and delete pages of a PDF in your browser.",
     "category": "utility",
     "inputFields": [
       {

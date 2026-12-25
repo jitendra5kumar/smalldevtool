@@ -745,12 +745,9 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
           );
         })}
 
-     {isOnlinePdfEditor && !!formState.pdfData && (
-  <PdfInteractiveEditor
-    pdfDataUrl={formState.pdfData}
-    fileName={fileNames.pdfData || "document.pdf"}
-  />
-)}
+        {isOnlinePdfEditor && !!formState.pdfData && (
+          <PdfInteractiveEditor pdfDataUrl={formState.pdfData} fileName={fileNames.pdfData || "document.pdf"} />
+        )}
 
         {isImageCropper && !!formState.imageData && (
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">

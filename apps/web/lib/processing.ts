@@ -12,7 +12,8 @@ const BROWSER_ONLY_SLUGS = new Set([
   "compress-image-to-kb",
   "photo-signature-resizer",
   "webp-to-jpg-converter",
-  "split-pdf"
+  "split-pdf",
+  "online-pdf-editor"
 ]);
 
 /** Tools that normally run on the server and switch to the browser when the upload is too large for it. */
@@ -50,7 +51,6 @@ const FILE_CONVERSION_SLUGS = new Set([
   "word-to-pdf-converter",
   "pdf-to-jpg-converter",
   "pdf-compressor",
-  "online-pdf-editor",
   "excel-to-pdf-converter",
   "powerpoint-to-pdf-converter",
   "image-background-remover"
