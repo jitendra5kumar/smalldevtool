@@ -17,6 +17,133 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "json-parse-error-fix-guide",
+    title: "JSON Parse Errors Explained: What Each Message Means and How to Fix It",
+    description: "Look up your JSON error message, find the character that caused it, and fix it with a short example.",
+    excerpt: "Unexpected token? Expected property name? Match your JSON error message to its cause and fix it in a minute.",
+    author: "SmallDevTool Team",
+    date: "2026-12-25",
+    readTime: "5 min read",
+    category: "Developer Tools",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=400&fit=crop",
+    keywords: ["json parse error", "unexpected token in json", "json formatter", "json validator", "invalid json fix", "json trailing comma"],
+    seoTitle: "JSON Parse Error: Causes and Fixes",
+    seoDescription: "Fix JSON parse errors fast. See what Unexpected token, Expected property name and other messages mean, with a wrong and right example for each.",
+    content: `A JSON file fails because of one character, and the error message rarely says what to change. Find your message in the table, then jump to the fix.
+
+## Error messages and what they mean
+
+These are the messages from Node.js 24. Chrome uses the same engine, so its wording is the same or very close. Firefox and Safari word them differently.
+
+| Error message | Likely cause |
+| --- | --- |
+| Expected double-quoted property name in JSON | Trailing comma before a closing brace |
+| Unexpected token ']' | Trailing comma in an array |
+| Expected property name or '}' in JSON | Single quotes, curly quotes or a key with no quotes |
+| Expected ',' or '}' after property value in JSON | Missing comma, or a comment |
+| Unexpected token '<', "<!DOCTYPE "... is not valid JSON | You received an HTML page, not JSON |
+| Unexpected token 'T' | Python's True instead of true |
+| Bad control character in string literal in JSON | A real line break inside a string |
+| Bad escaped character in JSON | A single backslash, often in a Windows path |
+| Unterminated string in JSON | The text was cut off, or a closing quote is missing |
+| Unexpected end of JSON input | The input is empty or incomplete |
+| Unexpected non-whitespace character after JSON | More than one JSON value in the input |
+
+## How to find the exact character
+
+Many messages end with a location, such as "at position 21 (line 3 column 3)". Position counts from 0 across the whole text, while line and column count from 1.
+
+The location is where the parser gave up, which is often just after the real mistake. In this example the error points to line 3, but the missing comma belongs at the end of line 2:
+
+\`\`\`
+{
+  "name": "Asha"
+  "age": 28
+}
+\`\`\`
+
+To see the message yourself, open your browser's developer console, type \`JSON.parse()\` and put your text between backticks inside the brackets. If your JSON contains backslashes, write \`String.raw\` before the first backtick so they are kept.
+
+## How to fix each error
+
+### Trailing comma
+
+JavaScript allows a comma after the last item. JSON does not.
+
+\`\`\`
+Wrong:  {"name": "Asha", "age": 28,}
+Right:  {"name": "Asha", "age": 28}
+\`\`\`
+
+### Single quotes or unquoted keys
+
+Keys and strings need straight double quotes. Text copied from a document or chat app may contain curly quotes, which fail in the same way.
+
+\`\`\`
+Wrong:  {name: 'Asha'}
+Right:  {"name": "Asha"}
+\`\`\`
+
+Be careful with find and replace, because it also changes the apostrophe in words like "don't".
+
+### Unexpected token '<'
+
+The server sent a web page where your code expected JSON. It is usually a 404 page, a login page or an error page. Check the URL, the status code and the raw response in the Network tab. Editing the JSON will not help.
+
+### Comments
+
+JSON has no comments. Remove anything that starts with \`//\` or \`/*\`. Some config files, such as tsconfig.json, accept comments because their own tools allow it.
+
+### Line breaks and backslashes
+
+Inside a string, write a line break as \`\\n\` and a backslash as \`\\\\\`.
+
+\`\`\`
+Wrong:  {"path": "C:\\new\\docs"}
+Right:  {"path": "C:\\\\new\\\\docs"}
+\`\`\`
+
+### True, None, NaN and undefined
+
+JSON accepts only \`true\`, \`false\` and \`null\`, all in lowercase. If the text came from Python, create it with \`json.dumps()\` instead of printing the dictionary. \`NaN\` and \`undefined\` have no JSON equivalent, so use \`null\` or leave the key out.
+
+### More than one JSON value
+
+Log files often put one JSON object on each line. Parse each line separately, or wrap the objects in an array with commas between them.
+
+## Valid JSON can still change when you format it
+
+Some problems never show an error. We tested these on our own [JSON Formatter](/tools/json-formatter), which uses JavaScript's JSON parser:
+
+- **Long numbers get rounded.** \`12345678901234567890\` came back as \`12345678901234567000\`. JavaScript cannot hold whole numbers above 9007199254740991 exactly, so send long IDs as strings.
+- **Duplicate keys disappear.** \`{"role": "user", "role": "admin"}\` came back with only \`"role": "admin"\`.
+
+Any formatter that parses with JavaScript can do the same. Keep the original if your data has long IDs.
+
+## Format the JSON once it is fixed
+
+Paste it into the [JSON Formatter](/tools/json-formatter) and run it. Valid JSON comes back with two-space indentation, which makes missing fields and wrong nesting easier to spot. If you get an error instead of a result, the JSON still has a mistake, so go back to the table.
+
+Your text is sent to our server for formatting, so remove passwords, API keys and personal data first.
+
+If a value inside the JSON is encoded, the [Base64 Decoder](/tools/base64-encoder-decoder) and [URL Decoder](/tools/url-decoder) can make it readable.
+
+## Frequently asked questions
+
+### Why does my JSON work in JavaScript but fail in a validator?
+
+You probably have a JavaScript object, not JSON. JavaScript allows single quotes, unquoted keys, comments and trailing commas. JSON allows none of them.
+
+### Can JSON start with an array?
+
+Yes. A JSON document can be an object, an array, a string, a number, \`true\`, \`false\` or \`null\`.
+
+### Why is an empty response a JSON error?
+
+Empty text is not valid JSON. Check whether the response has a body before you parse it. A 204 response, for example, never has one.`
+  },
+  {
     slug: "compress-photo-signature-ssc-upsc-ibps-form",
     title: "Photo and Signature Size for SSC, UPSC and IBPS Forms: How to Hit the Exact KB",
     description: "Official photo and signature limits for SSC, UPSC and IBPS forms, plus tested pixel sizes that land inside each KB range.",
@@ -52,27 +179,29 @@ We read these in the [SSC Constable GD notice](https://ssc.gov.in/api/attachment
 
 ## Which pixel size gives which KB?
 
-File size depends mostly on pixel dimensions. We ran a sample portrait and a sample pen signature through the same processing our [Image Resizer](/tools/image-resizer) uses and recorded the JPG size.
+File size depends mostly on pixel dimensions. We put a sample portrait and a computer-drawn pen signature through our [Image Resizer](/tools/image-resizer) and recorded the JPG size.
 
-### Signature
+The size of your original matters too. Files up to about 2.4 MB are resized on our server, and larger ones are resized in your browser, which gives a bigger result. Use the column that matches your original.
 
-| Output size | File size in our test | Fits 10-20 KB? |
+### Signature (10-20 KB)
+
+| Output size | Original under 2.4 MB | Original over 2.4 MB |
 | --- | --- | --- |
-| 140 x 60 | 3.7 KB | No, too small |
-| 280 x 120 | 7.8 KB | No, too small |
-| 420 x 180 | 13.4 KB | Yes |
-| 490 x 210 | 16.7 KB | Yes |
-| 480 x 160 (SSC shape) | 13.1 KB | Yes |
-| 600 x 200 (SSC shape) | 17.8 KB | Yes |
+| 140 x 60 | 1.9 KB, too small | 3.7 KB, too small |
+| 420 x 180 | 7.7 KB, too small | 13.4 KB |
+| 525 x 225 (IBPS shape) | 10.7 KB | 17.9 KB |
+| 700 x 300 (IBPS shape) | 17.6 KB | 32.9 KB, too big |
+| 600 x 200 (SSC shape) | 10.4 KB | 17.8 KB |
+| 750 x 250 (SSC shape) | 15.0 KB | 25.7 KB, too big |
 
-### Photo
+### Photo (20-50 KB)
 
-| Output size | File size in our test | Fits 20-50 KB? |
+| Output size | Original under 2.4 MB | Original over 2.4 MB |
 | --- | --- | --- |
-| 200 x 230 | 12.4 KB | No, too small |
-| 300 x 345 | 22.6 KB | Yes |
-| 400 x 460 | 35.0 KB | Yes |
-| 600 x 690 | 66.8 KB | No, too big |
+| 200 x 230 | 6.5 KB, too small | 12.4 KB, too small |
+| 400 x 460 | 18.6 KB, too small | 35.0 KB |
+| 460 x 529 | 23.8 KB | 41.8 KB |
+| 600 x 690 | 37.0 KB | 66.8 KB, too big |
 
 Your numbers will differ a little. A textured background or a grainy phone photo makes a larger file, and a clean scan makes a smaller one.
 
@@ -80,7 +209,7 @@ Your numbers will differ a little. A textured background or a grainy phone photo
 
 A signature is mostly blank paper, which JPG compresses very well. In our test, the preferred IBPS size of 140 x 60 pixels produced a file of under 4 KB, well below the 10 KB minimum.
 
-Compressing again only makes this worse. Go back to the original photo of your signature and export it at a larger pixel size with the same shape. For IBPS, 420 x 180 has the same proportions as 140 x 60. IBPS calls its dimensions "preferred", but if the portal insists on exactly 140 x 60, scan at a higher quality setting instead.
+Compressing again only makes this worse. Go back to the original photo of your signature and export it at a larger pixel size with the same shape. For IBPS, 700 x 300 has the same proportions as 140 x 60. IBPS calls its dimensions "preferred", but if the portal insists on exactly 140 x 60, scan at a higher quality setting instead.
 
 ## How to resize your signature or photo
 
@@ -88,11 +217,11 @@ Compressing again only makes this worse. Go back to the original photo of your s
 2. **Crop to the right shape.** Use the [Image Cropper](/tools/image-cropper) to remove the empty paper. Aim for 3:1 for SSC, 7:3 for an IBPS signature, and 20:23 for an IBPS photo.
 3. **Resize it.** Open the [Image Resizer](/tools/image-resizer) and enter a width and height from the tables above. It keeps the proportions and never enlarges, so start from a large original.
 4. **Check the size.** Download the file and look at its size in your phone's file manager, or in Properties on Windows.
-5. **Adjust if needed.** If it is too big, run it through the [Image Compressor](/tools/image-compressor) at quality 80. If it is too small, resize the original again with larger numbers.
+5. **Adjust if needed.** If it is too small, resize the original again with larger numbers. If it is too big, use smaller numbers, or run it through the [Image Compressor](/tools/image-compressor).
 
 If your file is a PNG, use the [PNG to JPG Converter](/tools/png-to-jpg-converter) first. Renaming the file to .jpg does not change its format.
 
-These four tools process the image in your browser, so your photo and signature are not uploaded to our server.
+Files up to about 2.4 MB are sent to our server over HTTPS for processing. Larger files are processed in your browser.
 
 ## What to check for each exam
 
@@ -107,7 +236,7 @@ Both SSC notices say the form captures your photo live, so you do not need to pr
 - **Fill the frame.** UPSC wants your face to cover at least 75% of the photo, on a plain white background with both ears visible.
 - **Use a recent photo.** UPSC matches it against your live photo, and a mismatch stops the application.
 
-For the triple signature, 500 x 500 pixels gave 39.7 KB in our test and 400 x 400 gave 29.2 KB. Both are inside the 20-100 KB limit.
+For the triple signature, use 500 x 500 pixels. It gave 23.9 KB from a small original and 39.7 KB from a large one, both inside the 20-100 KB limit. At 400 x 400, the small original came out at 17.3 KB, which is too small.
 
 ### IBPS
 
@@ -117,11 +246,11 @@ The guidelines also ask for a left thumb impression (240 x 240 pixels, 20-50 KB)
 
 ### How do I compress a photo to 50 KB?
 
-Resize it before you compress it. In our test, a 625 KB square portrait came down to 43.7 KB at 500 x 500 pixels with no further compression.
+Resize it before you compress it. In our test, a 625 KB square portrait came down to 41.0 KB at 700 x 700 pixels with no further compression.
 
 ### How do I compress a signature to 20 KB?
 
-Crop out the blank paper, then resize to about 420 x 180 or 480 x 160 pixels. Both came out near 13 KB in our test.
+Crop out the blank paper, then resize to about 700 x 300 or 750 x 250 pixels. They came out at 17.6 KB and 15.0 KB in our test, from originals under 2.4 MB.
 
 ### Can I increase the KB size of an image?
 
