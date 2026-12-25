@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronDown } from "lucide-react";
-import { ToolConfig } from "@/lib/types";
-import { ToolCategory, getPrimaryCategoryForTool } from "@/lib/tools";
+import { ToolCategory, ToolSummary, isToolInCategory } from "@/lib/categories";
 import ToolGrid from "./ToolGrid";
 
 type Props = {
-  tools: ToolConfig[];
+  tools: ToolSummary[];
   categories: ToolCategory[];
 };
 
@@ -29,10 +28,9 @@ export default function CategoryToolFinder({ tools, categories }: Props) {
     const normalizedQuery = normalize(query);
 
     return tools.filter((tool) => {
-      const toolCategory = getPrimaryCategoryForTool(tool);
-      const matchesCategory = selectedCategory === "all" || toolCategory === selectedCategory;
+      const matchesCategory = selectedCategory === "all" || isToolInCategory(tool, selectedCategory);
       const searchableText = normalize(`${tool.name} ${tool.description} ${tool.slug}`);
-      const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
+      const matchesQuery = normalizedQuery.split(" ").every((word) => searchableText.includes(word));
       return matchesCategory && matchesQuery;
     });
   }, [query, selectedCategory, tools]);
@@ -104,7 +102,7 @@ export default function CategoryToolFinder({ tools, categories }: Props) {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold text-slate-900">{filteredTools.length} Tools Found</h2>
+        <h2 className="text-2xl font-semibold text-slate-900">{filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"} found</h2>
         {selectedCategory !== "all" ? (
           <Link href={`/category/${selectedCategory}`} className="text-sm font-semibold text-primary hover:text-indigo-700">
             Open selected category

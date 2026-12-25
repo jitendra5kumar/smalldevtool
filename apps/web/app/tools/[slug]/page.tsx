@@ -6,13 +6,13 @@ import JsonLd from "@/components/JsonLd";
 import ToolGrid from "@/components/ToolGrid";
 import ToolLayout from "@/components/ToolLayout";
 import { getBlogPosts } from "@/lib/blog";
+import { isGuideForTool } from "@/lib/guideLinks";
 import {
   breadcrumbSchema,
   buildPageMetadata,
   faqSchema,
   getToolMetaDescription,
   getToolMetaTitle,
-  getToolSeoContent,
   toolSchema,
   withSeoOverrides
 } from "@/lib/seo";
@@ -66,14 +66,15 @@ export default async function ToolPage({ params }: Props) {
   const baseTool = getToolBySlug(params.slug);
   if (!baseTool) notFound();
   const tool = withSeoOverrides(baseTool);
-  const relatedTools = getRelatedTools(tool.slug);
+  const relatedTools = getRelatedTools(tool.slug, tool.seo?.related);
   const primaryCategory = getPrimaryCategoryForTool(tool);
   const categoryDetails = getCategoryBySlug(primaryCategory);
   const categoryTitle = categoryDetails?.title || "Tools";
   const pageTitle = tool.seo?.h1 || tool.name;
   const pageDescription = tool.seo?.intro || tool.description;
-  const content = getToolSeoContent(tool);
-  const relatedPosts = (await getBlogPosts()).filter((post) => post.category === categoryTitle).slice(0, 3);
+  const content = tool.seo || {};
+  const { example, limits, troubleshooting, faqs } = content;
+  const relatedPosts = (await getBlogPosts()).filter((post) => isGuideForTool(post.slug, tool.slug)).slice(0, 3);
 
   return (
     <ToolLayout
@@ -87,7 +88,7 @@ export default async function ToolPage({ params }: Props) {
       ]}
     >
       <JsonLd data={toolSchema(tool, getToolMetaDescription(tool))} />
-      <JsonLd data={faqSchema(content.faqs)} />
+      {!!faqs?.length && <JsonLd data={faqSchema(faqs)} />}
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: "/" },
@@ -97,38 +98,49 @@ export default async function ToolPage({ params }: Props) {
       />
       <ToolForm tool={baseTool} />
 
-      {content.about && (
+      {content.howTo && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.about.title}</h2>
-          <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-            {content.about.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+          <h2 className="text-xl font-semibold text-slate-900">{content.howTo.title}</h2>
+          <ol className="mt-4 grid gap-4 md:grid-cols-3">
+            {content.howTo.steps.map((step, index) => (
+              <li key={step.title} className="rounded-lg border border-slate-200 p-4">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+                  {index + 1}
+                </span>
+                <h3 className="mt-3 font-semibold text-slate-800">{step.title}</h3>
+                <p className="mt-2 text-sm text-slate-600">{step.description}</p>
+                {!!step.bullets?.length && (
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                    {step.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-900">{content.howTo.title}</h2>
-        <ol className="mt-4 grid gap-4 md:grid-cols-3">
-          {content.howTo.steps.map((step, index) => (
-            <li key={step.title} className="rounded-lg border border-slate-200 p-4">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                {index + 1}
-              </span>
-              <h3 className="mt-3 font-semibold text-slate-800">{step.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{step.description}</p>
-              {!!step.bullets?.length && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                  {step.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </section>
+      {example && (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+          <h2 className="text-xl font-semibold text-slate-900">Example</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {[
+              { label: "Input", text: example.input },
+              { label: "Output", text: example.output }
+            ].map((item) => (
+              <div key={item.label} className="min-w-0">
+                <h3 className="text-sm font-semibold text-slate-800">{item.label}</h3>
+                <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+                  {item.text}
+                </pre>
+              </div>
+            ))}
+          </div>
+          {example.note && <p className="mt-4 text-sm leading-6 text-slate-600">{example.note}</p>}
+        </section>
+      )}
 
       {content.features && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
@@ -176,17 +188,44 @@ export default async function ToolPage({ params }: Props) {
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-900">Frequently Asked Questions</h2>
-        <div className="mt-4 space-y-4">
-          {content.faqs.map((faq) => (
-            <article key={faq.question} className="rounded-lg border border-slate-200 p-4">
-              <h3 className="font-semibold text-slate-800">{faq.question}</h3>
-              <p className="mt-2 text-sm text-slate-600">{faq.answer}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      {!!limits?.length && (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+          <h2 className="text-xl font-semibold text-slate-900">Limits to know about</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+            {limits.map((limit) => (
+              <li key={limit}>{limit}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!!troubleshooting?.length && (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+          <h2 className="text-xl font-semibold text-slate-900">Common problems and fixes</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {troubleshooting.map((item) => (
+              <article key={item.problem} className="rounded-lg border border-slate-200 p-4">
+                <h3 className="font-semibold text-slate-800">{item.problem}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{item.fix}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!!faqs?.length && (
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+          <h2 className="text-xl font-semibold text-slate-900">Frequently Asked Questions</h2>
+          <div className="mt-4 space-y-4">
+            {faqs.map((faq) => (
+              <article key={faq.question} className="rounded-lg border border-slate-200 p-4">
+                <h3 className="font-semibold text-slate-800">{faq.question}</h3>
+                <p className="mt-2 text-sm text-slate-600">{faq.answer}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {content.closing && (
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
@@ -206,7 +245,7 @@ export default async function ToolPage({ params }: Props) {
           <p className="mt-4 text-sm text-slate-600">
             Looking for more?{" "}
             <Link href={`/category/${primaryCategory}`} className="font-semibold text-primary hover:text-teal-700">
-              Browse all {categoryTitle.toLowerCase()}
+              Browse all {categoryTitle}
             </Link>{" "}
             or{" "}
             <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">

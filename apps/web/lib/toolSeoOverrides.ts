@@ -1,13 +1,18 @@
-import type { ToolConfig } from "./types";
-
-type ToolSeo = NonNullable<ToolConfig["seo"]>;
+import type { ToolSeo } from "./toolContent/define";
+import { developerContent } from "./toolContent/developer";
+import { documentContent } from "./toolContent/documents";
+import { everydayContent } from "./toolContent/everyday";
+import { imageContent } from "./toolContent/images";
+import { networkContent } from "./toolContent/network";
+import { socialContent } from "./toolContent/social";
+import { textContent } from "./toolContent/text";
 
 /**
  * Hand-written, tool-specific SEO copy for the highest-demand tools.
  * Every statement below describes how the tool actually behaves today, including its limits.
- * Tools not listed here fall back to the generic generated content in `seo.ts`.
+ * The remaining tools are covered by the files in `toolContent/`.
  */
-export const toolSeoOverrides: Record<string, ToolSeo> = {
+const popularToolContent: Record<string, ToolSeo> = {
   "pdf-compressor": {
     metaTitle: "Compress PDF Online Free - Reduce PDF File Size",
     metaDescription:
@@ -30,8 +35,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Image downsampling", description: "Large embedded photos are scaled to a screen-friendly resolution, which is where most of the saving comes from." },
         { title: "Structure clean-up", description: "Duplicate resources and unused objects are removed when the PDF is rewritten." },
-        { title: "Text stays selectable", description: "Text and links are kept, so the compressed file still works for searching and copying." },
-        { title: "No watermark", description: "The output is your document only - nothing is added to it." }
+        { title: "Text stays selectable", description: "Text and links are kept, so the compressed file still works for searching and copying." }
       ]
     },
     useCases: {
@@ -47,8 +51,21 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "Will the quality drop?", answer: "Images are downsampled, so zooming in on photos may look softer. Text stays sharp because it is not converted to an image." },
       { question: "Is there a file size limit?", answer: "Files are sent to our server for processing, so the tool works best with PDFs up to roughly 3 MB. Larger files may be rejected with a size error." },
       { question: "Can I compress a password-protected PDF?", answer: "No. Remove the password in your PDF viewer first, then upload the file." },
-      { question: "Are my files kept?", answer: "Files are sent over HTTPS, processed, and temporary copies are deleted automatically. Avoid uploading documents with highly sensitive data to any online tool." }
-    ]
+      { question: "Are my files kept?", answer: "Files are sent over HTTPS, processed, and temporary copies are deleted automatically. Avoid uploading documents with highly sensitive data to any online tool." },
+      { question: "How do I get a PDF under 200 KB?", answer: "Compress it first. If it is still too large, it is probably a scan: scan again in greyscale at a lower resolution, or upload only the pages that are needed." }
+    ],
+    limits: [
+      "PDFs up to about 3.3 MB, because the file is processed on our server.",
+      "One PDF per run.",
+      "There is no quality setting. Images are reduced to a resolution that suits screens.",
+      "If the compressed version would be larger, you get your original back."
+    ],
+    troubleshooting: [
+      { problem: "The file is still over the limit", fix: "Remove pages you do not need with Split PDF, or scan again in black and white at 150 DPI." },
+      { problem: "\"File too large\" message", fix: "Split the PDF into parts, compress each one and join them with Merge PDF." },
+      { problem: "Photos look soft", fix: "The images were reduced for screen use. Keep the original for printing." }
+    ],
+    related: ["split-pdf", "merge-pdf", "pdf-to-word-converter", "compress-image-to-kb"]
   },
 
   "pdf-to-word-converter": {
@@ -73,8 +90,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Editable text", description: "Paragraphs, headings and lists are rebuilt as editable Word content." },
         { title: "Layout is approximated", description: "Simple documents convert cleanly. Complex layouts with many columns, tables or overlapping elements may need manual tidying." },
-        { title: "DOCX output", description: "The result is a standard .docx file that opens in all major word processors." },
-        { title: "No watermark", description: "Nothing is added to your converted document." }
+        { title: "DOCX output", description: "The result is a standard .docx file that opens in all major word processors." }
       ]
     },
     useCases: {
@@ -88,9 +104,22 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
     faqs: [
       { question: "Will the Word file look exactly like the PDF?", answer: "Not always. Simple text documents convert well, but fonts, tables and multi-column layouts can shift. Expect to review and adjust the result." },
       { question: "Does it work on scanned PDFs?", answer: "No. A scanned PDF is just a picture of a page, and this tool does not perform OCR (text recognition). Use an OCR tool first, or start from a text-based PDF." },
-      { question: "Is there a size limit?", answer: "The file is processed on our server, so PDFs up to roughly 3 MB work best. Bigger files may be rejected." },
-      { question: "Is it free?", answer: "Yes. There is no sign-up, payment or watermark." }
-    ]
+      { question: "How large can the PDF be?", answer: "The file is processed on our server, so PDFs up to roughly 3 MB work best. Bigger files may be rejected." },
+      { question: "Can I open the result in Google Docs?", answer: "Yes. Upload the .docx file to Google Drive and open it with Google Docs." },
+      { question: "How do I convert only a few pages?", answer: "Extract them with Split PDF first. A shorter file also converts faster." }
+    ],
+    limits: [
+      "PDFs up to about 3.3 MB.",
+      "No text recognition for scans.",
+      "Tables and columns may need manual repair.",
+      "Password-protected PDFs must be unlocked first."
+    ],
+    troubleshooting: [
+      { problem: "The Word file contains only pictures", fix: "The PDF is a scan. Run it through software with OCR first." },
+      { problem: "Text is broken into many boxes", fix: "Copy the text and paste it into a new document with \"Keep text only\"." },
+      { problem: "Fonts look different", fix: "The original font is not installed on your computer. Install it or choose a similar one." }
+    ],
+    related: ["word-to-pdf-converter", "online-pdf-editor", "split-pdf", "pdf-to-jpg-converter"]
   },
 
   "merge-pdf": {
@@ -114,9 +143,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       title: "Why use this PDF merger",
       items: [
         { title: "Keeps page order", description: "Pages from the first file come first, followed by the second and third." },
-        { title: "No watermark", description: "The merged document contains only your pages." },
-        { title: "Up to three files at once", description: "Ideal for combining a cover page, a main document and an attachment." },
-        { title: "Works in the browser", description: "No software to install on desktop or mobile." }
+        { title: "Up to three files at once", description: "Ideal for combining a cover page, a main document and an attachment." }
       ]
     },
     useCases: {
@@ -131,8 +158,23 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "How many PDFs can I merge?", answer: "You can merge two or three PDF files per run. To combine more, merge in rounds - for example, merge three files, then merge the result with the next ones." },
       { question: "Can I change the page order?", answer: "The order follows the upload slots: PDF 1, then PDF 2, then PDF 3. Re-upload the files in the order you want." },
       { question: "What if a file is encrypted or damaged?", answer: "Password-protected or corrupted PDFs may be skipped or fail. Remove the password first and try again." },
-      { question: "Is there a size limit?", answer: "Small files are merged on our server. When the combined upload is larger than about 3 MB, the merge runs in your browser instead, so bigger PDFs usually still work, though very large files can be slow on older devices." }
-    ]
+      { question: "Can I merge large PDF files?", answer: "Small files are merged on our server. When the combined upload is larger than about 2.4 MB, the merge runs in your browser instead, so bigger PDFs usually still work, though very large files can be slow on older devices." },
+      { question: "Can I merge only some pages of a PDF?", answer: "Yes. Extract the pages you want with Split PDF, then merge the smaller files." },
+      { question: "Can I add a photo to a PDF?", answer: "Convert the photo with JPG to PDF, then merge both files." }
+    ],
+    example: { input: "PDF 1: cover-letter.pdf (1 page)\nPDF 2: cv.pdf (2 pages)\nPDF 3: certificates.pdf (4 pages)", output: "One PDF with 7 pages, in that order" },
+    limits: [
+      "Two or three PDFs per run.",
+      "Each file can be up to 50 MB.",
+      "Pages keep their own size, so A4 and Letter pages can be mixed.",
+      "Bookmarks may not carry over."
+    ],
+    troubleshooting: [
+      { problem: "The pages are in the wrong order", fix: "Start over and choose the files again: PDF 1 comes first." },
+      { problem: "A file seems to be missing", fix: "It may be encrypted or damaged. Open it, print it to a new PDF and use that copy." },
+      { problem: "The merged file is too large", fix: "Run it through the PDF compressor, or compress the scans before you merge." }
+    ],
+    related: ["split-pdf", "pdf-compressor", "jpg-to-pdf-converter", "word-to-pdf-converter"]
   },
 
   "image-background-remover": {
@@ -149,7 +191,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       steps: [
         { title: "Upload an image", description: "Choose a JPG, PNG or WebP photo. A clear subject with good contrast gives the best cut-out." },
         { title: "Run the tool", description: "The AI model processes the image. The first request after a quiet period can take longer while the model warms up." },
-        { title: "Download the PNG", description: "Preview the result on a checkered background and download the transparent PNG." }
+        { title: "Download the PNG", description: "Check the edges in the preview, then download the transparent PNG." }
       ]
     },
     features: {
@@ -157,8 +199,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Transparent PNG output", description: "The background is removed and the subject keeps a clean alpha channel." },
         { title: "AI cut-out", description: "Handles people, products and animals better than simple colour-based removal." },
-        { title: "Large images are resized", description: "Photos are scaled down to a maximum of about 1600 px on the longest side before processing to keep results fast." },
-        { title: "No watermark", description: "The exported image is yours to use." }
+        { title: "Large images are resized", description: "Photos are scaled down to a maximum of about 1600 px on the longest side before processing to keep results fast." }
       ]
     },
     useCases: {
@@ -173,14 +214,28 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "Why are some edges rough?", answer: "Hair, fur, glass and low-contrast edges are hard for any automatic tool. Use a sharper photo with a background that differs from the subject." },
       { question: "What is the maximum resolution?", answer: "Images are downscaled to about 1600 px on the longest side before processing, so the output is web-quality rather than print-quality." },
       { question: "Why was my first try slow?", answer: "The AI model can take longer to start after a period of no traffic. Later runs are faster." },
-      { question: "Are my photos stored?", answer: "Images are processed over HTTPS and temporary files are deleted automatically. Avoid uploading private images to any online service." }
-    ]
+      { question: "Are my photos stored?", answer: "Images are processed over HTTPS and temporary files are deleted automatically. Avoid uploading private images to any online service." },
+      { question: "Can I add a new background here?", answer: "Not in this tool. Place the transparent PNG over any picture or colour in Canva, PowerPoint or an image editor." },
+      { question: "Can I use the result for a passport photo?", answer: "Check the rules first. Some authorities reject photos that were edited digitally, so a plain wall and a new photo are safer." }
+    ],
+    limits: [
+      "One image per run.",
+      "The result is about 1600 px on the longest side at most.",
+      "The cut-out is automatic. There is no brush to correct edges.",
+      "Glass, smoke and thin hair are often incomplete."
+    ],
+    troubleshooting: [
+      { problem: "Part of the subject is missing", fix: "The background is too similar in colour. Use a photo with more contrast, or crop closer to the subject first." },
+      { problem: "The background is white, not transparent", fix: "The preview is shown on white. Place the PNG on a coloured background to check. JPG copies always lose transparency." },
+      { problem: "It takes very long or fails", fix: "The model may be starting. Wait a minute and try again, with a smaller image if needed." }
+    ],
+    related: ["image-cropper", "photo-signature-resizer", "png-to-jpg-converter", "image-compressor"]
   },
 
   "qr-code-generator": {
     metaTitle: "QR Code Generator - Create a Free QR Code Online",
     metaDescription:
-      "Create a QR code for any URL or text in seconds. Free QR code generator with instant PNG download, no sign-up and no expiry. Works for links, Wi-Fi text and more.",
+      "Create a QR code for any URL or text in seconds. Free PNG download at 1024 px, no expiry and no scan limit. Works for Wi-Fi, email and more.",
     primaryKeyword: "qr code generator",
     secondaryKeywords: ["create qr code", "free qr code maker", "url to qr code"],
     h1: "QR Code Generator - Make a Free QR Code for Any Link or Text",
@@ -199,7 +254,6 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Static QR codes", description: "The data is encoded in the image itself, so the code does not expire and there are no scan limits." },
         { title: "Instant PNG", description: "Download the image and use it on flyers, menus, cards or slides." },
-        { title: "No sign-up", description: "Generate as many codes as you need without an account." },
         { title: "Any short text", description: "Links, plain text, email or phone details all work." }
       ]
     },
@@ -215,8 +269,23 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "Does the QR code expire?", answer: "No. It is a static code that stores your text directly, so it keeps working as long as the destination exists." },
       { question: "Can I track scans?", answer: "No. Static codes cannot report scans. Use a link with your own analytics parameters if you need tracking." },
       { question: "What is the best size to print?", answer: "Print at least 2 x 2 cm and leave a blank margin around the code. Always test-scan the printed result." },
-      { question: "Can I customise colours or add a logo?", answer: "Not in this version. The tool produces a standard black-on-white code, which scans most reliably." }
-    ]
+      { question: "Can I customise colours or add a logo?", answer: "Not in this version. The tool produces a standard black-on-white code, which scans most reliably." },
+      { question: "How do I make a Wi-Fi QR code?", answer: "Enter WIFI:T:WPA;S:NetworkName;P:Password;; with your own name and password. Do not display it where strangers can scan it." },
+      { question: "Can a QR code open an email or a call?", answer: "Yes. Use mailto:name@example.com for email or tel:+15551234567 for a phone call." }
+    ],
+    example: { input: "WIFI:T:WPA;S:MyNetwork;P:MyPassword;;", output: "A QR code that offers to join the Wi-Fi network when it is scanned" },
+    limits: [
+      "PNG image of 1024 x 1024 px, black on white.",
+      "No logo, colours or SVG.",
+      "Shorter text gives a simpler code that scans more easily.",
+      "The content cannot be changed later. A new link needs a new code."
+    ],
+    troubleshooting: [
+      { problem: "The phone does not open the link", fix: "Include https:// at the start. Without it, some phones show plain text." },
+      { problem: "The printed code does not scan", fix: "Print it larger, keep the white border and avoid glossy or curved surfaces." },
+      { problem: "The code looks very dense", fix: "The text is long. Use a shorter link." }
+    ],
+    related: ["url-encoder", "image-resizer", "favicon-generator", "business-name-generator"]
   },
 
   "json-formatter": {
@@ -241,8 +310,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Syntax validation", description: "Missing commas, unquoted keys and trailing commas are reported as errors." },
         { title: "Pretty printing", description: "Nested objects and arrays are indented so structure is easy to scan." },
-        { title: "Copy-friendly output", description: "Use the copy button to move the result straight into your code." },
-        { title: "Free and unlimited", description: "No account and no daily cap." }
+        { title: "Copy-friendly output", description: "Use the copy button to move the result straight into your code." }
       ]
     },
     useCases: {
@@ -254,11 +322,26 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       ]
     },
     faqs: [
-      { question: "Is my JSON sent to a server?", answer: "The text is sent to our API over HTTPS to be validated and formatted. Do not paste secrets such as API keys or passwords." },
+      { question: "Is my JSON sent to a server?", answer: "No. It is checked and formatted in your browser, so you can also use it for internal payloads." },
       { question: "Why do I get an error?", answer: "The most common causes are trailing commas, single quotes instead of double quotes and unquoted keys. JSON is stricter than JavaScript object syntax." },
-      { question: "Can it minify JSON?", answer: "This tool focuses on formatting and validation. For minifying, use a JavaScript or JSON minifier." },
-      { question: "Is there a size limit?", answer: "Very large payloads (several MB) may be rejected. Format big files locally in your editor." }
-    ]
+      { question: "Can it minify JSON?", answer: "No, it only formats and validates. In a browser console, JSON.stringify(JSON.parse(text)) gives the compact form." },
+      { question: "How large can the JSON be?", answer: "There is no fixed limit, but files of many MB can make the page slow. Use an editor or jq for those." },
+      { question: "Does formatting change my data?", answer: "The structure and values stay the same, apart from the two limits above: very large numbers and repeated keys." },
+      { question: "How do I turn JSON into a table?", answer: "Use the JSON to CSV converter for an array of records, then open the file in a spreadsheet." }
+    ],
+    example: { input: "{\"id\":7,\"tags\":[\"a\",\"b\"]}", output: "{\n  \"id\": 7,\n  \"tags\": [\n    \"a\",\n    \"b\"\n  ]\n}" },
+    limits: [
+      "Strict JSON only: no comments, trailing commas or single quotes.",
+      "Indentation is always two spaces.",
+      "Whole numbers above 9,007,199,254,740,991 can lose precision, as in JavaScript.",
+      "If a key appears twice in an object, only the last one is kept."
+    ],
+    troubleshooting: [
+      { problem: "\"Unexpected token\" error", fix: "Look just before the position in the message. The usual causes are a missing comma, a trailing comma or a single quote." },
+      { problem: "\"Unexpected end\" error", fix: "The text was cut off, or a closing } or ] is missing." },
+      { problem: "The error is at the first character", fix: "You may have copied HTML from an error page, or a hidden character. Check that the text starts with { or [." }
+    ],
+    related: ["json-to-csv-converter", "base64-encoder-decoder", "regex-tester", "url-decoder"]
   },
 
   "password-generator": {
@@ -283,8 +366,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Random, not guessable", description: "Passwords made of random characters resist dictionary and pattern guessing." },
         { title: "Created in your browser", description: "Generation happens on your device, with no network request for the password itself." },
-        { title: "Adjustable length", description: "Match the length rules of any website or app." },
-        { title: "Free, no account", description: "Generate as many passwords as you like." }
+        { title: "Adjustable length", description: "Match the length rules of any website or app." }
       ]
     },
     useCases: {
@@ -297,10 +379,24 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
     },
     faqs: [
       { question: "Is the password stored or sent to your server?", answer: "No. It is generated locally in your browser and is not saved by this site." },
-      { question: "How long should a password be?", answer: "Aim for 14 characters or more. Length matters more than adding one extra symbol." },
+      { question: "What length should I choose for a new password?", answer: "Aim for 14 characters or more. Length matters more than adding one extra symbol." },
       { question: "Should I reuse a generated password?", answer: "No. Use a different password for every account and keep them in a reputable password manager." },
-      { question: "Can I remember it?", answer: "Random passwords are hard to memorise by design. Store it in a password manager and protect that with a strong master password." }
-    ]
+      { question: "Can I remember it?", answer: "Random passwords are hard to memorise by design. Store it in a password manager and protect that with a strong master password." },
+      { question: "How random are these passwords?", answer: "They use the Web Crypto generator in your browser, which is made for security, and not the ordinary random function." },
+      { question: "What is a good length for Wi-Fi?", answer: "WPA2 accepts 8 to 63 characters. 16 to 20 random ones are a good choice that guests can still type." }
+    ],
+    limits: [
+      "4 to 64 characters.",
+      "At least one type of character must be selected.",
+      "It does not save passwords. Copy yours before you leave the page.",
+      "It creates random characters, not word-based passphrases."
+    ],
+    troubleshooting: [
+      { problem: "A website refuses the password", fix: "It may not accept some symbols. Turn symbols off and add a few characters in length." },
+      { problem: "The password is hard to type on a TV or console", fix: "Use only lowercase letters and numbers, with 20 characters or more." },
+      { problem: "I closed the page and lost the password", fix: "It cannot be recovered, because it was never stored. Reset it on the website." }
+    ],
+    related: ["password-strength-checker", "bcrypt-generator", "sha256-hash-generator", "username-generator"]
   },
 
   "word-counter": {
@@ -325,8 +421,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Words and characters", description: "See the totals you need for assignments and character-limited fields." },
         { title: "Sentences", description: "Get a sense of how long your sentences run." },
-        { title: "Reading time", description: "An estimate of how long a typical reader needs for the text." },
-        { title: "Free and fast", description: "No sign-up and no length cap for normal use." }
+        { title: "Reading time", description: "An estimate of how long a typical reader needs for the text." }
       ]
     },
     useCases: {
@@ -339,10 +434,25 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
     },
     faqs: [
       { question: "How are words counted?", answer: "Words are groups of characters separated by spaces or line breaks. Different tools can differ slightly on hyphenated words and symbols." },
-      { question: "Are spaces included in the character count?", answer: "The tool reports the total characters in your text. If a platform counts without spaces, subtract the spaces yourself or check the platform's rule." },
-      { question: "How is reading time calculated?", answer: "It divides the word count by an average adult reading speed, so treat it as an estimate." },
-      { question: "Is my text saved?", answer: "Your text is sent to our server only to compute the result and is not published. Avoid pasting confidential material." }
-    ]
+      { question: "Are spaces included in the character count?", answer: "You get both: total characters and characters without spaces." },
+      { question: "How is reading time calculated?", answer: "The word count is divided by 200 words per minute and rounded up to a full minute, so treat it as an estimate." },
+      { question: "Is my text saved?", answer: "Your text is sent to our server only to compute the result and is not published. Avoid pasting confidential material." },
+      { question: "How many words fit on one page?", answer: "About 500 single-spaced or 250 double-spaced, in a 12-point font with normal margins." },
+      { question: "How long does it take to read 1,000 words aloud?", answer: "About 7 to 8 minutes at a normal speaking pace of 130 to 150 words a minute." }
+    ],
+    example: { input: "The quick brown fox jumps over the lazy dog. It barks!", output: "Words: 11\nCharacters: 54\nCharacters (No Spaces): 44\nSentences: 2\nParagraphs: 1\nEstimated Read Time: 1 min" },
+    limits: [
+      "Text only. Copy it out of Word or PDF files first.",
+      "Languages written without spaces, such as Chinese or Japanese, are not counted correctly by word.",
+      "Abbreviations such as \"e.g.\" can add extra sentences.",
+      "The count updates when you run the tool, not while you type."
+    ],
+    troubleshooting: [
+      { problem: "The count differs from Microsoft Word", fix: "Word may include footnotes and text boxes. It also depends on how dashes between words are treated." },
+      { problem: "Too many sentences", fix: "Dots in abbreviations and web addresses count as sentence ends." },
+      { problem: "Only one paragraph is found", fix: "Paragraphs need an empty line between them." }
+    ],
+    related: ["keyword-density-checker", "text-case-converter", "grammar-checker", "lorem-ipsum-generator"]
   },
 
   "loan-emi-calculator": {
@@ -367,8 +477,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Standard EMI formula", description: "EMI = P x r x (1+r)^n / ((1+r)^n - 1), where r is the monthly rate and n the number of months." },
         { title: "Months or years", description: "Enter the tenure in whichever unit your lender quotes." },
-        { title: "Quick comparisons", description: "Change the rate or tenure to compare offers side by side." },
-        { title: "Free, no sign-up", description: "No personal data is requested." }
+        { title: "Quick comparisons", description: "Change the rate or tenure to compare offers side by side." }
       ]
     },
     useCases: {
@@ -383,8 +492,23 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "What does EMI stand for?", answer: "EMI means equated monthly instalment - the fixed amount you pay each month, covering both interest and principal." },
       { question: "Does it include processing fees or insurance?", answer: "No. The result is the EMI for principal and interest only. Fees, taxes and insurance are extra and vary by lender." },
       { question: "Is the result exact?", answer: "It is an estimate. Banks may round differently or apply the rate from a specific date, so your official figure can differ slightly." },
-      { question: "Does it work for floating rates?", answer: "It assumes a constant rate. If your rate changes, recalculate with the new rate and remaining tenure." }
-    ]
+      { question: "Does it work for floating rates?", answer: "It assumes a constant rate. If your rate changes, recalculate with the new rate and remaining tenure." },
+      { question: "How can I lower my EMI?", answer: "Borrow less, choose a longer term or negotiate the rate. A longer term lowers the EMI but raises the total interest." },
+      { question: "What is the difference between a flat and a reducing rate?", answer: "A flat rate charges interest on the full loan all the time. A reducing rate charges it only on what you still owe, so the same percentage costs much less." }
+    ],
+    example: { input: "Loan amount 500000, interest 9% a year, tenure 5 years", output: "Monthly EMI: 10379.18\nTenure Considered: 60 months\nTotal Interest: 122750.66\nTotal Payment: 622750.66" },
+    limits: [
+      "Fixed rate for the whole term.",
+      "Fees, insurance and taxes are not included.",
+      "No month-by-month repayment schedule.",
+      "Early repayments are not considered."
+    ],
+    troubleshooting: [
+      { problem: "The EMI is far too high", fix: "Check the tenure unit. 5 with \"months\" is very different from 5 with \"years\"." },
+      { problem: "My bank's EMI is different", fix: "The bank may add fees or insurance to the loan, or use a flat rate. Ask for the reducing-balance rate." },
+      { problem: "My number is not accepted", fix: "Enter 500000 without commas or a currency sign." }
+    ],
+    related: ["percentage-calculator", "discount-calculator", "date-difference-calculator", "age-calculator"]
   },
 
   "age-calculator": {
@@ -408,9 +532,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       title: "Why use it",
       items: [
         { title: "Exact breakdown", description: "Not just years - you also get the remaining months and days." },
-        { title: "Age on any date", description: "Check eligibility on a cut-off date for exams, jobs or admissions." },
-        { title: "Instant", description: "No page reload or sign-up." },
-        { title: "Free", description: "Use it as often as you like." }
+        { title: "Age on any date", description: "Check eligibility on a cut-off date for exams, jobs or admissions." }
       ]
     },
     useCases: {
@@ -425,8 +547,22 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "How is age calculated?", answer: "Full years are counted from the date of birth to the As Of date, then the remaining months and days." },
       { question: "Why might my result differ by a day from another calculator?", answer: "Tools can count month ends and leap years slightly differently. For official forms, follow the counting rule given by the organisation." },
       { question: "Can I calculate a future age?", answer: "Yes. Set the As Of date in the future to see how old someone will be on that day." },
-      { question: "Is my date of birth stored?", answer: "It is used only to compute the result and is not displayed publicly." }
-    ]
+      { question: "Is my date of birth stored?", answer: "It is used only to compute the result and is not displayed publicly." },
+      { question: "How do I check my age for an exam cut-off date?", answer: "Enter your date of birth and the cut-off date from the official notice as the As Of date. Compare the years, months and days with the limit." },
+      { question: "How old is someone born on 29 February?", answer: "The age is counted by full years as usual. In years without a 29 February, the law of each country decides whether the birthday is 28 February or 1 March." }
+    ],
+    example: { input: "Date of birth: 15 August 2001\nAs of: 1 January 2026", output: "Age: 24 years, 4 months, 17 days\nTotal Months: 292\nTotal Days: 8905" },
+    limits: [
+      "Uses the Gregorian calendar.",
+      "Hours and minutes are not included.",
+      "Without an As Of date, today's date in UTC is used, which can differ from your local date for a few hours."
+    ],
+    troubleshooting: [
+      { problem: "\"Date of birth cannot be in the future\"", fix: "The As Of date is earlier than the date of birth. Check that the two were not swapped." },
+      { problem: "The date picker starts at the current year", fix: "Click the year in the picker, or type the date." },
+      { problem: "The result is one day off", fix: "Set the As Of date yourself instead of leaving it empty." }
+    ],
+    related: ["date-difference-calculator", "percentage-calculator", "loan-emi-calculator", "photo-signature-resizer"]
   },
 
   "text-case-converter": {
@@ -451,8 +587,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "UPPERCASE and lowercase", description: "Fix text typed with caps lock on, or normalise it for comparison." },
         { title: "Title Case and Sentence case", description: "Prepare headings and normal paragraphs." },
-        { title: "camelCase and PascalCase", description: "Turn phrases into variable or class names." },
-        { title: "Free", description: "No sign-up and no limit for everyday use." }
+        { title: "camelCase and PascalCase", description: "Turn phrases into variable or class names." }
       ]
     },
     useCases: {
@@ -467,8 +602,23 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "Does title case follow a style guide?", answer: "It capitalises words simply. Style guides such as AP or Chicago keep small words like 'of' lower case, so check headings you plan to publish." },
       { question: "What is the difference between camelCase and PascalCase?", answer: "camelCase starts with a lower-case letter (myVariableName). PascalCase starts with an upper-case letter (MyClassName)." },
       { question: "Does it keep line breaks?", answer: "Line breaks are generally preserved, though identifier modes like camelCase join words together." },
-      { question: "Is my text stored?", answer: "It is processed only to return the converted result." }
+      { question: "What happens to the text I convert?", answer: "It is processed only to return the converted result." },
+      { question: "How do I change capital letters to small letters?", answer: "Paste the text and choose \"lower\". Choose \"sentence\" if the first letter should stay a capital." },
+      { question: "Can I do this in Word or Excel?", answer: "Yes. In Word, select the text and press Shift+F3. In Excel, use =UPPER(A1), =LOWER(A1) or =PROPER(A1)." }
     ],
+    example: { input: "Text: first name of USER", output: "Title: First Name Of User\nSentence: First name of user\nCamel: firstNameOfUser\nPascal: FirstNameOfUser" },
+    limits: [
+      "Title case capitalises every word, including \"of\" and \"the\".",
+      "Sentence case works line by line and lowercases names and abbreviations.",
+      "Camel and Pascal case keep only a-z and 0-9 and join all lines.",
+      "No snake_case or kebab-case."
+    ],
+    troubleshooting: [
+      { problem: "NASA became Nasa", fix: "Abbreviations are treated as normal words. Correct them after converting." },
+      { problem: "Only the first sentence has a capital", fix: "Put each sentence on its own line before you use sentence case." },
+      { problem: "Letters are missing in camelCase", fix: "Accented letters are removed in code styles. Replace é with e first." }
+    ],
+    related: ["word-counter", "grammar-checker", "regex-tester", "keyword-density-checker"],
     closing: {
       title: "Tips for cleaner text",
       paragraphs: [
@@ -498,10 +648,9 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
     features: {
       title: "Good to know",
       items: [
-        { title: "No extra quality loss", description: "PNG is lossless, so converting does not add compression artefacts." },
+        { title: "No extra quality loss", description: "PNG is lossless, so converting does not add compression artefacts. PNGs that would be larger than 3 MB are reduced to 256 colours or fewer on the server." },
         { title: "Larger file", description: "PNG files are typically bigger than JPGs of the same image." },
-        { title: "No transparency added", description: "JPG has no transparent areas, so the PNG will look the same as your JPG." },
-        { title: "Free", description: "No watermark or account." }
+        { title: "No transparency added", description: "JPG has no transparent areas, so the PNG will look the same as your JPG." }
       ]
     },
     useCases: {
@@ -516,8 +665,21 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "Will the PNG have a transparent background?", answer: "No. A JPG does not contain transparency, so converting it does not create any. To make a background transparent, use our background remover." },
       { question: "Why is the PNG bigger than my JPG?", answer: "PNG stores image data without lossy compression, which usually makes files larger for photos." },
       { question: "Can I convert several images at once?", answer: "This tool converts one image at a time." },
-      { question: "Is there a size limit?", answer: "Images up to about 3 MB are converted on our server. Larger images are converted directly in your browser, so typical phone photos work fine." }
+      { question: "How large can the JPG be?", answer: "Images up to about 3 MB are converted on our server. Larger images are converted directly in your browser, so typical phone photos work fine." },
+      { question: "Is PNG better than JPG?", answer: "For screenshots, logos and drawings, yes. For photos, JPG looks almost the same and is much smaller." }
     ],
+    limits: [
+      "One JPG per run, up to 50 MB.",
+      "Quality does not improve.",
+      "Very large results are reduced in colours on the server.",
+      "Location and camera data are removed."
+    ],
+    troubleshooting: [
+      { problem: "The PNG is several times larger", fix: "That is normal for photos. Keep the JPG unless you really need a PNG." },
+      { problem: "The white background is still there", fix: "Converting does not make it transparent. Use the background remover." },
+      { problem: "The image looks blocky", fix: "The marks were already in the JPG. Start from a better original." }
+    ],
+    related: ["png-to-jpg-converter", "webp-to-jpg-converter", "image-background-remover", "image-resizer"],
     closing: {
       title: "JPG or PNG - which should you keep?",
       paragraphs: [
@@ -549,8 +711,7 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       items: [
         { title: "Smaller files", description: "JPG compression usually shrinks photographic PNGs a lot." },
         { title: "Adjustable quality", description: "A lower number gives a smaller file with more visible compression." },
-        { title: "Transparency is flattened", description: "JPG cannot store transparent areas, so they are filled with a solid colour." },
-        { title: "Free", description: "No watermark or sign-up." }
+        { title: "Transparency is flattened", description: "JPG cannot store transparent areas, so they are filled with white." }
       ]
     },
     useCases: {
@@ -563,10 +724,23 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
     },
     faqs: [
       { question: "What quality should I choose?", answer: "80-90 is a good default for photos. Go lower only if you must hit a strict file size." },
-      { question: "What happens to transparent areas?", answer: "JPG does not support transparency, so those areas become a solid colour. Keep the PNG if you need transparency." },
+      { question: "What happens to transparent areas?", answer: "JPG does not support transparency, so those areas become white. Keep the PNG if you need transparency." },
       { question: "Is PNG to JPG reversible?", answer: "No. JPG is lossy, so keep your original PNG if you may need the full quality later." },
-      { question: "Is it free?", answer: "Yes, with no watermark." }
+      { question: "What is the difference between JPG and JPEG?", answer: "None. Both names stand for the same format." },
+      { question: "How do I get a JPG under 50 KB?", answer: "Use Compress Image to KB, which accepts PNG files and finds the quality for a size limit." }
     ],
+    limits: [
+      "One PNG per run, up to 50 MB.",
+      "Quality from 40 to 95. The default is 90.",
+      "Transparent areas become white.",
+      "Image dimensions stay the same."
+    ],
+    troubleshooting: [
+      { problem: "Text looks blurry", fix: "JPG softens sharp edges. Use 95, or keep the PNG for screenshots." },
+      { problem: "The JPG is not smaller", fix: "Simple graphics with few colours are often smaller as PNG." },
+      { problem: "A white logo disappeared", fix: "It is now on a white background. Put the logo on a coloured background before converting." }
+    ],
+    related: ["compress-image-to-kb", "jpg-to-png-converter", "webp-to-jpg-converter", "image-compressor"],
     closing: {
       title: "Choosing the right quality setting",
       paragraphs: [
@@ -614,8 +788,22 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
       { question: "How accurate is the location?", answer: "IP geolocation is approximate. It often points to your provider's regional hub, not your exact address." },
       { question: "Why does my IP change?", answer: "Most home connections use dynamic addresses that can change when the router restarts or on a schedule." },
       { question: "Does a VPN change the result?", answer: "Yes. With a VPN on, the tool shows the VPN server's IP and location." },
-      { question: "Can this identify a person?", answer: "No. An IP address does not reveal someone's name or exact home location." }
+      { question: "Can this identify a person?", answer: "No. An IP address does not reveal someone's name or exact home location." },
+      { question: "What is the difference between a public and a private IP?", answer: "The public address is given by your provider and seen by websites. Private addresses, such as 192.168.x.x, work only inside your home or office network." },
+      { question: "How can I hide my IP address?", answer: "A VPN or the Tor browser shows websites another address. The VPN provider can still see your real one." }
     ],
+    example: { input: "8.8.8.8", output: "The provider (Google), an approximate location in the United States and its time zone" },
+    limits: [
+      "Location is an estimate and can be wrong by a whole city or more.",
+      "Private addresses such as 192.168.1.1 have no public information.",
+      "It does not detect VPNs or name the person behind an address."
+    ],
+    troubleshooting: [
+      { problem: "The city is wrong", fix: "Providers register addresses centrally. Mobile connections often show another city." },
+      { problem: "I see an address with colons", fix: "That is IPv6, the newer format. Your connection can have an IPv4 and an IPv6 address at the same time." },
+      { problem: "I need my computer's local address", fix: "Run ipconfig on Windows, or look in the network settings on a Mac or phone." }
+    ],
+    related: ["dns-lookup-tool", "ssl-checker", "http-header-checker", "website-uptime-checker"],
     closing: {
       title: "Understanding IP lookup results",
       paragraphs: [
@@ -623,18 +811,17 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
         "If the location or provider looks wrong for your own connection, that is normal when your ISP routes traffic through a regional hub or you use mobile data."
       ]
     }
-  },
-  // Only `intro` is set for these: it states the tool's limits, the rest uses the generated content.
-  "plagiarism-checker": {
-    intro:
-      "Paste a text and a reference text to find sentences that match exactly. Without a reference, the tool looks for sentences repeated within your own text. It does not search the web or academic databases."
-  },
-  "backlink-checker": {
-    intro:
-      "Enter a website URL to look up its backlinks. Results depend on a live backlink data source. When none is available, the tool tells you so instead of showing sample data."
-  },
-  "keyword-rank-checker": {
-    intro:
-      "Enter a domain and a keyword to estimate where the site appears in search results. Positions vary by location, device and personalisation, so use Google Search Console for exact figures on your own site."
   }
+};
+
+/** Copy for every tool, keyed by slug. Import this on the server only. */
+export const toolSeoOverrides: Record<string, ToolSeo> = {
+  ...popularToolContent,
+  ...documentContent,
+  ...imageContent,
+  ...developerContent,
+  ...textContent,
+  ...everydayContent,
+  ...networkContent,
+  ...socialContent
 };

@@ -144,7 +144,11 @@ export const seoContentProcessors: Record<string, (input: Record<string, any>) =
 
     if (keyword) {
       const key = String(keyword).toLowerCase().trim();
-      const count = words.filter((w) => w === key).length;
+      const phrase = toWords(key);
+      // Compare word by word so that phrases such as "seo tools" are counted too.
+      const count = phrase.length
+        ? words.filter((_, index) => phrase.every((part, offset) => words[index + offset] === part)).length
+        : 0;
       const density = ((count / total) * 100).toFixed(2);
       return `Keyword: ${key}\nCount: ${count}\nTotal Words: ${total}\nDensity: ${density}%`;
     }
@@ -165,15 +169,18 @@ export const seoContentProcessors: Record<string, (input: Record<string, any>) =
   },
 
   metaTagGenerator: ({ title = "", description = "", keywords = "", url = "" }) => {
-    const safeTitle = String(title || "Untitled Page").trim();
-    const safeDescription = String(description || "").trim();
-    const safeKeywords = String(keywords || "").trim();
-    const safeUrl = String(url || "https://example.com").trim();
+    // A double quote or angle bracket in the text would otherwise break the generated tags.
+    const escapeHtml = (value: string) =>
+      value.trim().replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeTitle = escapeHtml(String(title || "Untitled Page"));
+    const safeDescription = escapeHtml(String(description || ""));
+    const safeKeywords = escapeHtml(String(keywords || ""));
+    const safeUrl = escapeHtml(String(url || "https://example.com"));
 
     return [
       `<title>${safeTitle}</title>`,
       `<meta name="description" content="${safeDescription}" />`,
-      `<meta name="keywords" content="${safeKeywords}" />`,
+      ...(safeKeywords ? [`<meta name="keywords" content="${safeKeywords}" />`] : []),
       `<link rel="canonical" href="${safeUrl}" />`,
       `<meta property="og:title" content="${safeTitle}" />`,
       `<meta property="og:description" content="${safeDescription}" />`,

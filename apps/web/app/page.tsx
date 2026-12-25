@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import {
@@ -6,13 +6,12 @@ import {
   CheckCircle2,
   Clock3,
   ShieldCheck,
-  Sparkles,
-  TrendingUp
+  Sparkles
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ToolGrid from "@/components/ToolGrid";
 import { buildPageMetadata, organizationSchema, websiteSchema } from "@/lib/seo";
-import { getCategories, getCategoryStats, getPopularTools, getTrendingTools, tools } from "@/lib/tools";
+import { getCategories, getCategoryStats, getPopularTools, getToolSummaries, tools } from "@/lib/tools";
 
 const ToolsGallery = dynamic(() => import("@/components/ToolsGallery"), {
   loading: () => (
@@ -23,7 +22,7 @@ const ToolsGallery = dynamic(() => import("@/components/ToolsGallery"), {
         </span>
         <div>
           <p className="text-sm font-semibold text-slate-900">Loading tools gallery</p>
-          <p className="text-xs text-slate-500">Curating trending and category-wise tools</p>
+          <p className="text-xs text-slate-500">Preparing search and categories</p>
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -38,7 +37,7 @@ const ToolsGallery = dynamic(() => import("@/components/ToolsGallery"), {
 export const metadata: Metadata = buildPageMetadata({
   title: "Free Online PDF, Image, AI & Developer Tools | SmallDevTool",
   description:
-    "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, fast results and secure handling on any device.",
+    "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, clear limits, and many run fully in your browser.",
   path: "/",
   imageAlt: "SmallDevTool - free online tools"
 });
@@ -52,14 +51,19 @@ const popularSearches: Array<{ label: string; slug: string }> = [
   { label: "Merge PDF", slug: "merge-pdf" },
   { label: "JPG to PDF", slug: "jpg-to-pdf-converter" },
   { label: "Remove image background", slug: "image-background-remover" },
+  { label: "Compress image to 50 KB", slug: "compress-image-to-kb" },
+  { label: "Photo and signature resizer", slug: "photo-signature-resizer" },
+  { label: "Split PDF", slug: "split-pdf" },
   { label: "Compress image", slug: "image-compressor" },
   { label: "Resize image", slug: "image-resizer" },
   { label: "JPG to PNG", slug: "jpg-to-png-converter" },
   { label: "PNG to JPG", slug: "png-to-jpg-converter" },
+  { label: "WebP to JPG", slug: "webp-to-jpg-converter" },
   { label: "QR code generator", slug: "qr-code-generator" },
   { label: "EMI calculator", slug: "loan-emi-calculator" },
   { label: "Age calculator", slug: "age-calculator" },
   { label: "JSON formatter", slug: "json-formatter" },
+  { label: "JSON to CSV", slug: "json-to-csv-converter" },
   { label: "Password generator", slug: "password-generator" },
   { label: "Word counter", slug: "word-counter" },
   { label: "Text case converter", slug: "text-case-converter" },
@@ -69,7 +73,6 @@ const popularSearches: Array<{ label: string; slug: string }> = [
 
 export default function HomePage() {
   const categories = getCategories();
-  const trendingTools = getTrendingTools();
   const popularTools = getPopularTools(6);
   const categoryStats = getCategoryStats();
 
@@ -86,7 +89,7 @@ export default function HomePage() {
           <div className="space-y-6">
             <p className="kicker">
               <Sparkles className="h-3.5 w-3.5" />
-              Professional Utility Stack
+              Free online tools
             </p>
 
             <div>
@@ -94,8 +97,8 @@ export default function HomePage() {
                 Free online PDF, image, AI and developer tools
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-                Access refined workflows for PDF, image, AI, and developer tasks with cleaner interaction patterns,
-                reliable outputs, and production-ready speed.
+                Merge or split a PDF, shrink a photo to 50 KB, format JSON or work out an EMI. Open a tool, do the job
+                and download the result.
               </p>
             </div>
 
@@ -111,7 +114,7 @@ export default function HomePage() {
 
             <div className="flex flex-wrap gap-2">
               <p className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-700">
-                {tools.length}+ tools
+                {tools.length} tools
               </p>
               <p className="rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-700">
                 {categories.length} categories
@@ -123,30 +126,30 @@ export default function HomePage() {
           </div>
 
           <aside className="rounded-2xl hidden md:block border border-slate-200/80 bg-white/90 p-6 shadow-soft">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Platform Snapshot</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">At a glance</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
                 <p className="text-xs text-slate-500">Total Tools</p>
                 <p className="mt-1 text-2xl font-semibold text-slate-900">{tools.length}</p>
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
-                <p className="text-xs text-slate-500">Trending Now</p>
-                <p className="mt-1 text-2xl font-semibold text-slate-900">{trendingTools.length}</p>
+                <p className="text-xs text-slate-500">Categories</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{categories.length}</p>
               </div>
             </div>
 
             <div className="mt-5 space-y-3 text-sm text-slate-600">
               <p className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
-                Secure processing pipeline
+                Every tool says where your data is processed
               </p>
               <p className="flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-secondary" />
-                Fast response on desktop and mobile
+                Works on phones, tablets and computers
               </p>
               <p className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-accent" />
-                Popular tools updated continuously
+                <CheckCircle2 className="h-4 w-4 text-accent" />
+                No watermark on your files
               </p>
             </div>
           </aside>
@@ -159,7 +162,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="kicker">Top Picks</p>
-            <h2 className="mt-3 text-3xl text-slate-900 sm:text-4xl">Most popular tools</h2>
+            <h2 className="mt-3 text-3xl text-slate-900 sm:text-4xl">Good places to start</h2>
           </div>
           <Link href="#all-tools" className="text-sm font-semibold text-primary hover:text-teal-700">
             View all tools
@@ -195,9 +198,9 @@ export default function HomePage() {
 
       <section aria-labelledby="popular-searches" className="space-y-5">
         <div>
-          <p className="kicker">Most Searched</p>
+          <p className="kicker">Quick Links</p>
           <h2 id="popular-searches" className="mt-3 text-3xl text-slate-900 sm:text-4xl">
-            Popular tools people use every day
+            Go straight to a common task
           </h2>
         </div>
         <ul className="flex flex-wrap gap-2.5">
@@ -223,7 +226,7 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Featured Tool</p>
             <h2 className="mt-2 text-4xl text-white">Business Name Generator</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Generate on-brand name options from your niche, tone, and keywords in a clean one-step workflow.
+              Describe your business and get a list of short, made-up names to check for a free domain and trademark.
             </p>
           </div>
 
@@ -238,30 +241,30 @@ export default function HomePage() {
       </section>
 
       <section id="all-tools">
-        <ToolsGallery tools={tools} categories={categories} trendingTools={trendingTools} />
+        <ToolsGallery tools={getToolSummaries()} categories={categories} />
       </section>
   <section className="grid gap-4 md:grid-cols-3">
         <article className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft">
-          <TrendingUp className="h-6 w-6 text-primary" />
-          <h2 className="mt-3 text-2xl text-slate-900">Fast Processing</h2>
+          <ShieldCheck className="h-6 w-6 text-primary" />
+          <h2 className="mt-3 text-2xl text-slate-900">Private where possible</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Optimized workflows keep tool runs smooth even with larger files and repeat usage.
+            Tools such as Split PDF, Compress Image to KB and JSON Formatter run in your browser and upload nothing.
           </p>
         </article>
 
         <article className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft">
           <CheckCircle2 className="h-6 w-6 text-secondary" />
-          <h2 className="mt-3 text-2xl text-slate-900">Reliable Output</h2>
+          <h2 className="mt-3 text-2xl text-slate-900">Clear limits</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Consistent result views, clear download states, and focused recovery paths if a run fails.
+            Each page states file size limits, what the tool cannot do and how to fix common problems.
           </p>
         </article>
 
         <article className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft">
           <Sparkles className="h-6 w-6 text-accent" />
-          <h2 className="mt-3 text-2xl text-slate-900">Premium Feel</h2>
+          <h2 className="mt-3 text-2xl text-slate-900">No account</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Purposeful typography, refined spacing, and stronger hierarchy that reads like a real product.
+            Open a page and use it. There is no sign-up form between you and your result.
           </p>
         </article>
       </section>
@@ -270,11 +273,11 @@ export default function HomePage() {
         <p className="kicker">Ready to Explore</p>
         <h2 className="mt-4 text-4xl text-slate-900">Find the right tool in seconds</h2>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-          Jump into category-level tool stacks designed for faster discovery and practical execution.
+          Search by task or file type, or browse a category to see everything it contains.
         </p>
         <div className="mt-6 flex justify-center">
-          <Link href={`/category/${categories[0]?.slug || "pdf-tools"}`} className="btn-primary">
-            Open a Category
+          <Link href="/categories/find" className="btn-primary">
+            Find a Tool
           </Link>
         </div>
       </section>

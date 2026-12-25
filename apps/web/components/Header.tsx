@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, Menu, Sparkles, X } from "lucide-react";
-import type { ToolCategoryKey } from "@/lib/tools";
+import type { ToolCategoryKey } from "@/lib/categories";
 import ToolGlyph from "./ToolGlyph";
 
 type NavTool = { slug: string; name: string; description: string };
@@ -136,6 +136,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
           <button
             type="button"
             aria-label="Toggle mobile menu"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((state) => !state)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/85 text-slate-700 transition hover:border-slate-300 hover:bg-white lg:hidden"
           >

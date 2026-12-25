@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, MouseEvent } from "react";
+import type { ChangeEvent, FormEvent, MouseEvent, PointerEvent } from "react";
 import { generateToolResult } from "@/lib/api";
-import { canRunClientSide } from "@/lib/clientFileTools";
+import { canRunClientSide, getProcessingNote, isBrowserOnly } from "@/lib/processing";
 import { ToolConfig } from "@/lib/types";
-import { WandSparkles } from "lucide-react";
+import { Info, ShieldCheck, WandSparkles } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
 import FileUploader from "./FileUploader";
 import ResultPanel from "./ResultPanel";
-import ColorPickerResultPanel from "./ColorPickerResultPanel";
-import PasswordGenerator from "./PasswordGenerator";
 import CustomSelect from "./CustomSelect";
 
-import dynamic from "next/dynamic"
+import dynamic from "next/dynamic";
 
+// Only the page of each tool needs these, so the other tool pages do not download them.
+const ColorPickerResultPanel = dynamic(() => import("./ColorPickerResultPanel"));
+const PasswordGenerator = dynamic(() => import("./PasswordGenerator"));
 const PdfInteractiveEditor = dynamic(
   () => import("./PdfInteractiveEditor"),
   { ssr: false }
@@ -28,6 +29,25 @@ type CropRect = {
 };
 
 type FileField = ToolConfig["inputFields"][number];
+
+// The server accepts requests up to 4.5 MB, which leaves about 3.3 MB for a file after encoding.
+const SERVER_FILE_LIMIT_BYTES = 3_300_000;
+
+function ProcessingNote({ slug }: { slug: string }) {
+  const note = getProcessingNote(slug);
+  const Icon = note.inBrowser ? ShieldCheck : Info;
+  return (
+    <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <span>
+        {note.text}{" "}
+        <a href="/privacy" className="font-semibold text-primary hover:underline">
+          Privacy details
+        </a>
+      </span>
+    </p>
+  );
+}
 
 export default function ToolForm({ tool }: { tool: ToolConfig }) {
   const isImageCropper = tool.slug === "image-cropper";
@@ -299,7 +319,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     }));
   }
 
-  function pointFromMouse(event: MouseEvent<HTMLDivElement>) {
+  function pointFromPointer(event: PointerEvent<HTMLDivElement>) {
     const target = cropContainerRef.current;
     if (!target) return { x: 0, y: 0 };
 
@@ -310,18 +330,19 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     };
   }
 
-  function onCropMouseDown(event: MouseEvent<HTMLDivElement>) {
+  function onCropPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!isImageCropper || !formState.imageData) return;
 
-    const point = pointFromMouse(event);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = pointFromPointer(event);
     setDragStart(point);
     setCropRect({ x: point.x, y: point.y, width: 0, height: 0 });
   }
 
-  function onCropMouseMove(event: MouseEvent<HTMLDivElement>) {
+  function onCropPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!dragStart) return;
 
-    const point = pointFromMouse(event);
+    const point = pointFromPointer(event);
     const x = Math.min(dragStart.x, point.x);
     const y = Math.min(dragStart.y, point.y);
     const width = Math.abs(point.x - dragStart.x);
@@ -330,7 +351,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     setCropRect({ x, y, width, height });
   }
 
-  function onCropMouseUp() {
+  function onCropPointerUp() {
     if (!cropRect || cropRect.width < 2 || cropRect.height < 2) {
       setDragStart(null);
       return;
@@ -425,10 +446,10 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
       return;
     }
 
-    const maxFileSizeMb =
-      canRunClientSide(tool.slug) || tool.slug === "image-background-remover" ? 50 : 20;
-    if (files.some((file) => file.size > maxFileSizeMb * 1024 * 1024)) {
-      setError(`Please upload a file smaller than ${maxFileSizeMb}MB.`);
+    const handlesLargeFiles =
+      isBrowserOnly(tool.slug) || canRunClientSide(tool.slug) || tool.slug === "image-background-remover";
+    if (files.some((file) => file.size > (handlesLargeFiles ? 50 * 1024 * 1024 : SERVER_FILE_LIMIT_BYTES))) {
+      setError(`Please choose a file smaller than ${handlesLargeFiles ? "50 MB" : "3.3 MB"} for this tool.`);
       return;
     }
 
@@ -493,6 +514,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     }
 
     setLoading(true);
+    setResult("");
     try {
       const data = await generateToolResult(tool.slug, formState);
       const output = typeof data.result === "string" ? data.result : JSON.stringify(data.result, null, 2);
@@ -511,6 +533,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     return (
       <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md backdrop-blur-sm sm:p-6">
         <PasswordGenerator />
+        <ProcessingNote slug={tool.slug} />
       </section>
     );
   }
@@ -518,14 +541,6 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md backdrop-blur-sm sm:p-6">
       <form className="space-y-5" onSubmit={onSubmit}>
-        {/* {!isFrontendColorPicker ? (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Upload Area</p>
-            <h3 className="mt-2 text-base font-semibold text-slate-900">Drop your files and configure options</h3>
-            <p className="mt-1 text-sm text-slate-600">Supported types include PDF, image, DOCX, and video depending on the selected tool.</p>
-          </div>
-        ) : null} */}
-
         {isFrontendColorPicker ? (
           <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
@@ -622,6 +637,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                             else setPickerToColor(normalizedSwatch);
                           }}
                           title={normalizedSwatch}
+                          aria-label={`Use ${normalizedSwatch}`}
                           className={`h-7 w-full rounded-md border transition hover:scale-105 ${isSelected ? "border-slate-900 ring-2 ring-slate-900/30" : "border-slate-300"}`}
                           style={{ backgroundColor: normalizedSwatch }}
                         />
@@ -704,6 +720,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                   required={field.required}
                   className="tool-textarea"
                   rows={5}
+                  placeholder={field.placeholder}
                   value={formState[field.name] || ""}
                   onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
                     setFormState((prev) => ({ ...prev, [field.name]: event.target.value }))
@@ -715,7 +732,9 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                 <input
                   required={field.required}
                   type={field.type}
+                  step={field.type === "number" ? "any" : undefined}
                   className="tool-input"
+                  placeholder={field.placeholder}
                   value={formState[field.name] || ""}
                   onChange={(event: ChangeEvent<HTMLInputElement>) =>
                     setFormState((prev) => ({ ...prev, [field.name]: event.target.value }))
@@ -736,15 +755,15 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
         {isImageCropper && !!formState.imageData && (
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-sm font-semibold text-slate-700">
-              Drag on image to select crop area
+              Drag on the image with your mouse or finger to select the area to keep
             </p>
             <div
               ref={cropContainerRef}
-              className="relative inline-block max-w-full cursor-crosshair overflow-hidden rounded-lg border border-slate-300 bg-black/5"
-              onMouseDown={onCropMouseDown}
-              onMouseMove={onCropMouseMove}
-              onMouseUp={onCropMouseUp}
-              onMouseLeave={onCropMouseUp}
+              className="relative inline-block max-w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-slate-300 bg-black/5"
+              onPointerDown={onCropPointerDown}
+              onPointerMove={onCropPointerMove}
+              onPointerUp={onCropPointerUp}
+              onPointerCancel={onCropPointerUp}
             >
               <img
                 src={formState.imageData}
@@ -860,7 +879,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
 
       <div className="mt-6 space-y-3">
         {loading && <LoadingSpinner />}
-        {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {result && isFrontendColorPicker && colorPickerResult && (
           <ColorPickerResultPanel
             data={colorPickerResult}
@@ -874,7 +893,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
         {result && !isFrontendColorPicker && (
           <ResultPanel
             value={result}
-            title={tool.slug === "qr-code-generator" ? "Your QR code is ready!" : "Your file is ready!"}
+            slug={tool.slug}
             onStartOver={() => {
               setResult("");
               setError("");
@@ -882,6 +901,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
           />
         )}
       </div>
+      <ProcessingNote slug={tool.slug} />
     </section>
   );
 }

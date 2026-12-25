@@ -13,7 +13,8 @@ import {
 } from "@/lib/blog";
 import { renderBlogHtml } from "@/lib/blogContent";
 import { SITE_NAME, SITE_URL, SITE_LOGO_PATH, absoluteUrl, breadcrumbSchema, buildPageMetadata, fitDescription, pickTitle } from "@/lib/seo";
-import { getCategories, getToolsByCategory } from "@/lib/tools";
+import { getToolSlugsForPost } from "@/lib/guideLinks";
+import { getToolBySlug } from "@/lib/tools";
 
 export const revalidate = 300;
 
@@ -82,8 +83,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const contentHtml = renderBlogHtml(post.content);
   const relatedPosts = await getRelatedBlogPosts(params.slug, 3);
-  const matchedCategory = getCategories().find((category) => category.title.toLowerCase() === post.category?.toLowerCase());
-  const relatedTools = matchedCategory ? getToolsByCategory(matchedCategory.slug).slice(0, 3) : [];
+  const relatedTools = getToolSlugsForPost(post.slug).flatMap((slug) => getToolBySlug(slug) || []);
   const allPosts = await getBlogPosts();
   const currentIndex = allPosts.findIndex((p) => p.slug === params.slug);
   const previousPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
@@ -119,13 +119,10 @@ export default async function BlogPostPage({ params }: PageProps) {
 </div>
       </div>
 
-      {!!relatedTools.length && matchedCategory && (
+      {!!relatedTools.length && (
         <section className="mx-auto w-full max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-semibold text-slate-900">Try these free {matchedCategory.title.toLowerCase()}</h2>
+          <h2 className="text-2xl font-semibold text-slate-900">Tools for this guide</h2>
           <ToolGrid tools={relatedTools} />
-          <Link href={`/category/${matchedCategory.slug}`} className="inline-flex text-sm font-semibold text-primary hover:text-teal-700">
-            See all {matchedCategory.title.toLowerCase()}
-          </Link>
         </section>
       )}
 
@@ -140,7 +137,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             Ready to use these tools?
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
-            Explore our collection of free online tools mentioned in this article and start being more productive today.
+            Browse all free tools, or search by task and file type.
           </p>
           <Link
             href="/"

@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="max-w-sm">
           <p className="kicker">SmallDevTool AI TOOLS</p>
           <p className="mt-4 text-sm leading-6 text-slate-600">
-            Built for teams that need reliable, polished utility workflows without friction.
+            Free online tools for documents, images, text and code. Many of them run entirely in your browser.
           </p>
           <p className="mt-4 text-sm font-semibold text-slate-900">
             <a href="mailto:hello@smalldevtool.com">hello@smalldevtool.com</a>
@@ -21,8 +21,12 @@ export default function Footer() {
         <nav aria-label="Company">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>About</li>
-            <li>Contact</li>
+            <li>
+              <Link href="/about" className="hover:text-primary">About</Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-primary">Contact</Link>
+            </li>
             <li>
               <Link href="/blog" className="hover:text-primary">Blog</Link>
             </li>
@@ -64,14 +68,23 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <div>
+        <nav aria-label="Legal">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Legal</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>Privacy</li>
-            <li>Terms</li>
-            <li>Status</li>
+            <li>
+              <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+            </li>
+            <li>
+              <Link href="/privacy#files" className="hover:text-primary">How files are handled</Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-primary">Terms of Use</Link>
+            </li>
+            <li>
+              <Link href="/disclaimer" className="hover:text-primary">Disclaimer</Link>
+            </li>
           </ul>
-        </div>
+        </nav>
       </div>
 
       <div className="mt-8 border-t border-slate-200/80 pt-5 text-xs text-slate-500">

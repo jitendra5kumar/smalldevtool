@@ -1,35 +1,17 @@
-const CLIENT_CAPABLE_SLUGS = new Set([
-  "image-compressor",
-  "image-resizer",
-  "image-cropper",
-  "jpg-to-png-converter",
-  "png-to-jpg-converter",
-  "image-to-base64-converter",
-  "base64-to-image-converter",
-  "favicon-generator",
-  "image-color-picker",
-  "jpg-to-pdf-converter",
-  "merge-pdf"
-]);
-
-export function canRunClientSide(slug: string): boolean {
-  return CLIENT_CAPABLE_SLUGS.has(slug);
-}
-
 function toPositiveInt(value: unknown, fallback: number): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
   return Math.floor(parsed);
 }
 
-function parseDataUrlMeta(input: string): { mime: string; base64: string } | null {
+export function parseDataUrlMeta(input: string): { mime: string; base64: string } | null {
   const value = String(input || "").trim();
   const match = value.match(/^data:([^;]+);base64,(.+)$/s);
   if (!match) return null;
   return { mime: match[1].toLowerCase(), base64: match[2] };
 }
 
-function base64ToUint8Array(base64: string): Uint8Array {
+export function base64ToUint8Array(base64: string): Uint8Array {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -38,7 +20,7 @@ function base64ToUint8Array(base64: string): Uint8Array {
   return bytes;
 }
 
-function uint8ArrayToBase64(bytes: Uint8Array): string {
+export function uint8ArrayToBase64(bytes: Uint8Array): string {
   const chunkSize = 0x8000;
   const chunks: string[] = [];
   for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -48,7 +30,7 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
   return btoa(chunks.join(""));
 }
 
-function loadImage(dataUrl: string): Promise<HTMLImageElement> {
+export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
@@ -86,7 +68,7 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
   };
 }
 
-function makeCanvas(width: number, height: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+export function makeCanvas(width: number, height: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));

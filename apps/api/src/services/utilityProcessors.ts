@@ -4,35 +4,60 @@ import * as dns from "node:dns/promises";
 import tls from "node:tls";
 import bcrypt from "bcryptjs";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
-import { PDFParse } from "pdf-parse";
 
-import mammoth from "mammoth";
-import { Document, Packer, Paragraph, HeadingLevel } from "docx";
-import * as XLSX from "xlsx";
-import JSZip from "jszip";
 import { marked } from "marked";
 import sharp from "sharp";
 import fs from "fs";
 import path from "path";
-import { exec,spawn } from "child_process";
+import { execFile } from "child_process";
 import { promisify } from "util";
-import axios from "axios"
+import { ensureTempDir } from "../utils/fileCleanup.js";
 
-const sofficePath = "/usr/bin/soffice";
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
+function convertWithLibreOffice(input: string, outDir: string, format: string, extraArgs: string[] = []) {
+  return execFileAsync("/usr/bin/soffice", [
+    "--headless",
+    // A profile per run: LibreOffice refuses to start twice on the same profile.
+    `-env:UserInstallation=file://${path.join(outDir, "profile")}`,
+    "--nologo",
+    "--nofirststartwizard",
+    "--convert-to",
+    format,
+    ...extraArgs,
+    input,
+    "--outdir",
+    outDir
+  ], { timeout: 120_000 });
+}
 
-function runLibreOffice(command: string, args: string[]) {
-  return new Promise<void>((resolve, reject) => {
-    const process = spawn(command, args);
-
-    process.on("error", reject);
-
-    process.on("close", (code) => {
-      if (code === 0) resolve();
-      else reject(new Error("LibreOffice conversion failed"));
-    });
-  });
+/**
+ * Runs a file conversion inside its own temp folder. The folder is always deleted afterwards,
+ * also when the conversion fails, so uploaded documents are not left on disk or mixed up
+ * between two requests that arrive at the same moment.
+ */
+async function convertFile(
+  label: string,
+  source: Buffer,
+  inputName: string,
+  outputMime: string,
+  convert: (inputPath: string, dir: string) => Promise<string>
+) {
+  const dir = await fs.promises.mkdtemp(path.join(ensureTempDir(), "job-"));
+  try {
+    const inputPath = path.join(dir, inputName);
+    await fs.promises.writeFile(inputPath, source);
+    const outputPath = await convert(inputPath, dir);
+    if (!fs.existsSync(outputPath)) throw new Error("no output file was created");
+    return toDataUrl(outputMime, await fs.promises.readFile(outputPath));
+  } catch (error) {
+    console.error(`${label} failed`, error);
+    // Thrown errors reach the user as an error message instead of a "result".
+    throw new Error(`${label} failed. The file may be damaged or password-protected. Please check it and try again.`);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
 }
 
 function safeDecodeURIComponent(input: string) {
@@ -46,8 +71,8 @@ function safeDecodeURIComponent(input: string) {
 function minifyHtml(input: string) {
   return input
     .replace(/>\s+</g, "><")
-    .replace(/\s{2,}/g, " ")
-    .replace(/\n|\r|\t/g, "")
+    // Collapse to one space instead of removing line breaks, which would join words together.
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -737,6 +762,10 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       return "Minimum value cannot be greater than maximum value.";
     }
 
+    if (numberMode === "integer" && Math.floor(upper) < Math.ceil(lower)) {
+      return "There is no whole number in this range. Try a wider range or decimal mode.";
+    }
+
     if (numberMode === "integer" && needsUnique) {
       const span = Math.floor(upper) - Math.ceil(lower) + 1;
       if (span < total) {
@@ -749,10 +778,10 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     const results: Array<number | string> = [];
 
     for (let i = 0; i < maxAttempts && results.length < total; i += 1) {
-      const raw = Math.random() * (upper - lower) + lower;
+      // Integers include both ends of the range, so 1 to 6 behaves like a die.
       const next = numberMode === "integer"
-        ? Math.floor(raw + 1e-9)
-        : Number(raw.toFixed(precision));
+        ? Math.floor(Math.random() * (Math.floor(upper) - Math.ceil(lower) + 1)) + Math.ceil(lower)
+        : Number((Math.random() * (upper - lower) + lower).toFixed(precision));
 
       const key = String(next);
       if (needsUnique && used.has(key)) {
@@ -1310,176 +1339,37 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
   },
 
 pdfToWordConverter: async ({ pdfData = "" }) => {
+    const parsed = parseDataUrl(String(pdfData || ""));
+    if (!parsed || !parsed.mimeType.includes("pdf")) return "Please upload a valid PDF file.";
 
-  const parsed = parseDataUrl(String(pdfData || ""));
+    return convertFile("PDF to Word", parsed.buffer, "input.pdf", DOCX_MIME, async (input, dir) => {
+      await convertWithLibreOffice(input, dir, "docx", ["--infilter=writer_pdf_import"]);
+      return path.join(dir, "input.docx");
+    });
+  },
 
-  if (!parsed || !parsed.mimeType.includes("pdf")) {
-    return "Please upload a valid PDF file.";
-  }
+  wordToPdfConverter: async ({ wordData = "" }) => {
+    const parsed = parseDataUrl(String(wordData || ""));
+    if (!parsed) return "Please upload a valid Word file.";
 
-  try {
+    return convertFile("Word to PDF", parsed.buffer, "input.docx", "application/pdf", async (input, dir) => {
+      await convertWithLibreOffice(input, dir, "pdf");
+      return path.join(dir, "input.pdf");
+    });
+  },
 
-    const tempDir = path.join(process.cwd(), "temp");
+  pdfToJpgConverter: async ({ pdfData = "" }) => {
+    const parsed = parseDataUrl(String(pdfData || ""));
+    if (!parsed || !parsed.mimeType.includes("pdf")) return "Please upload a valid PDF file.";
 
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.pdf`);
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const args = [
-      "--headless",
-      "-env:UserInstallation=file:///tmp/libreoffice-profile",
-      "--nologo",
-      "--nofirststartwizard",
-      "--convert-to",
-      "docx",
-      "--infilter=writer_pdf_import",
-      inputPath,
-      "--outdir",
-      tempDir
-    ];
-
-    await runLibreOffice("/usr/bin/soffice", args);
-
-    const outputFile = path.join(
-      tempDir,
-      path.basename(inputPath, ".pdf") + ".docx"
-    );
-
-    if (!fs.existsSync(outputFile)) {
-      throw new Error("Conversion failed. Output file not created.");
-    }
-
-    const buffer = fs.readFileSync(outputFile);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputFile);
-
-    return toDataUrl(
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      buffer
-    );
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message =
-      error instanceof Error ? error.message : "Conversion failed";
-
-    return `Unable to convert PDF to Word: ${message}`;
-  }
-},
- 
- wordToPdfConverter: async ({ wordData = "" }) => {
-
-  const parsed = parseDataUrl(String(wordData || ""));
-
-  if (!parsed) {
-    return "Please upload a valid Word file.";
-  }
-
-  try {
-
-    const tempDir = path.join(process.cwd(), "temp");
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.docx`);
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const args = [
-      "--headless",
-      "-env:UserInstallation=file:///tmp/libreoffice-profile",
-      "--nologo",
-      "--nofirststartwizard",
-      "--convert-to",
-      "pdf",
-      inputPath,
-      "--outdir",
-      tempDir
-    ];
-
-    await runLibreOffice("/usr/bin/soffice",args);
-
-    const outputFile = path.join(
-      tempDir,
-      path.basename(inputPath, ".docx") + ".pdf"
-    );
-
-    if (!fs.existsSync(outputFile)) {
-      throw new Error("Conversion failed. Output file not created.");
-    }
-
-    const buffer = fs.readFileSync(outputFile);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputFile);
-
-    return toDataUrl("application/pdf", buffer);
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message =
-      error instanceof Error ? error.message : "Conversion failed";
-
-    return `Unable to convert Word to PDF: ${message}`;
-  }
-},
-pdfToJpgConverter: async ({ pdfData = "" }) => {
-
-  const parsed = parseDataUrl(String(pdfData || ""));
-
-  if (!parsed || !parsed.mimeType.includes("pdf")) {
-    return "Please upload a valid PDF file.";
-  }
-
-  try {
-
-    const tempDir = path.join(process.cwd(), "temp");
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.pdf`);
-    const outputPrefix = path.join(tempDir, `output-${Date.now()}`);
-
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const command =
-      `pdftoppm -jpeg -r 300 "${inputPath}" "${outputPrefix}"`;
-
-    await execAsync(command);
-
-    const outputFile = `${outputPrefix}-1.jpg`;
-
-    if (!fs.existsSync(outputFile)) {
-      throw new Error("Conversion failed. JPG not created.");
-    }
-
-    const buffer = fs.readFileSync(outputFile);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputFile);
-
-    return toDataUrl("image/jpeg", buffer);
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message = error instanceof Error ? error.message : "Conversion failed";
-
-    return `Unable to convert PDF to JPG: ${message}`;
-  }
-},
+    return convertFile("PDF to JPG", parsed.buffer, "input.pdf", "image/jpeg", async (input, dir) => {
+      // Only page 1 is returned. -singlefile keeps the name predictable: without it pdftoppm
+      // zero-pads the page number, which broke every PDF with 10 or more pages.
+      const output = path.join(dir, "page");
+      await execFileAsync("pdftoppm", ["-jpeg", "-r", "300", "-f", "1", "-l", "1", "-singlefile", input, output]);
+      return `${output}.jpg`;
+    });
+  },
 
   jpgToPdfConverter: async ({ imageData = "" }) => {
     const rawImageData = String(imageData || "");
@@ -1534,59 +1424,27 @@ pdfToJpgConverter: async ({ pdfData = "" }) => {
   },
 
  pdfCompressor: async ({ pdfData = "" }) => {
+    const parsed = parseDataUrl(String(pdfData || ""));
+    if (!parsed || !parsed.mimeType.includes("pdf")) return "Please upload a valid PDF file.";
 
-  const parsed = parseDataUrl(String(pdfData || ""));
+    return convertFile("PDF compression", parsed.buffer, "input.pdf", "application/pdf", async (input, dir) => {
+      const output = path.join(dir, "compressed.pdf");
+      await execFileAsync("/usr/bin/gs", [
+        "-sDEVICE=pdfwrite",
+        "-dCompatibilityLevel=1.4",
+        "-dPDFSETTINGS=/ebook",
+        "-dNOPAUSE",
+        "-dQUIET",
+        "-dBATCH",
+        `-sOutputFile=${output}`,
+        input
+      ]);
+      // An already optimised PDF can grow when it is rewritten, so return whichever is smaller.
+      return fs.statSync(output).size < parsed.buffer.length ? output : input;
+    });
+  },
 
-  if (!parsed || !parsed.mimeType.includes("pdf")) {
-    return "Please upload a valid PDF file.";
-  }
-
-  try {
-
-    const tempDir = path.join(process.cwd(), "temp");
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.pdf`);
-    const outputPath = path.join(tempDir, `compressed-${Date.now()}.pdf`);
-
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const gsPath = `"/usr/bin/gs"`;
-
-    const command =
-      `${gsPath} -sDEVICE=pdfwrite ` +
-      `-dCompatibilityLevel=1.4 ` +
-      `-dPDFSETTINGS=/ebook ` +
-      `-dNOPAUSE -dQUIET -dBATCH ` +
-      `-sOutputFile="${outputPath}" "${inputPath}"`;
-
-    await execAsync(command);
-
-    if (!fs.existsSync(outputPath)) {
-      throw new Error("Compression failed. Output file not created.");
-    }
-
-    const buffer = fs.readFileSync(outputPath);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputPath);
-
-    return toDataUrl("application/pdf", buffer);
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message = error instanceof Error ? error.message : "Compression failed";
-
-    return `Unable to compress PDF: ${message}`;
-  }
-},
-
-mergePdf: async ({ pdfDataOne = "", pdfDataTwo = "", pdfDataThree = "" }) => {
+  mergePdf: async ({ pdfDataOne = "", pdfDataTwo = "", pdfDataThree = "" }) => {
 
   const candidates = [pdfDataOne, pdfDataTwo, pdfDataThree]
     .map((item) => String(item || "").trim())
@@ -1698,110 +1556,25 @@ return "PDF edit failed"
 },
 
  excelToPdfConverter: async ({ excelData = "" }) => {
+    const parsed = parseDataUrl(String(excelData || ""));
+    if (!parsed) return "Please upload a valid Excel file.";
 
-  const parsed = parseDataUrl(String(excelData || ""));
+    return convertFile("Excel to PDF", parsed.buffer, "input.xlsx", "application/pdf", async (input, dir) => {
+      await convertWithLibreOffice(input, dir, "pdf");
+      return path.join(dir, "input.pdf");
+    });
+  },
 
-  if (!parsed) {
-    return "Please upload a valid Excel file.";
-  }
+  powerPointToPdfConverter: async ({ pptData = "" }) => {
+    const parsed = parseDataUrl(String(pptData || ""));
+    if (!parsed) return "Please upload a valid PowerPoint file.";
 
-  try {
+    return convertFile("PowerPoint to PDF", parsed.buffer, "input.pptx", "application/pdf", async (input, dir) => {
+      await convertWithLibreOffice(input, dir, "pdf");
+      return path.join(dir, "input.pdf");
+    });
+  },
 
-    const tempDir = path.join(process.cwd(), "temp");
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.xlsx`);
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const sofficePath = `"/usr/bin/soffice"`;
-
-    const command =
-      `${sofficePath} --headless --nologo --nofirststartwizard ` +
-      `--convert-to pdf "${inputPath}" --outdir "${tempDir}"`;
-
-    await execAsync(command);
-
-    const outputFile = path.join(
-      tempDir,
-      path.basename(inputPath, ".xlsx") + ".pdf"
-    );
-
-    if (!fs.existsSync(outputFile)) {
-      throw new Error("Conversion failed. Output file not created.");
-    }
-
-    const buffer = fs.readFileSync(outputFile);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputFile);
-
-    return toDataUrl("application/pdf", buffer);
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message = error instanceof Error ? error.message : "Conversion failed";
-
-    return `Unable to convert Excel to PDF: ${message}`;
-  }
-},
-
- powerPointToPdfConverter: async ({ pptData = "" }) => {
-
-  const parsed = parseDataUrl(String(pptData || ""));
-
-  if (!parsed) {
-    return "Please upload a valid PowerPoint file.";
-  }
-
-  try {
-
-    const tempDir = path.join(process.cwd(), "temp");
-
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    const inputPath = path.join(tempDir, `input-${Date.now()}.pptx`);
-    fs.writeFileSync(inputPath, parsed.buffer);
-
-    const sofficePath = `"/usr/bin/soffice"`;
-
-    const command =
-      `${sofficePath} --headless --nologo --nofirststartwizard ` +
-      `--convert-to pdf "${inputPath}" --outdir "${tempDir}"`;
-
-    await execAsync(command);
-
-    const outputFile = path.join(
-      tempDir,
-      path.basename(inputPath, ".pptx") + ".pdf"
-    );
-
-    if (!fs.existsSync(outputFile)) {
-      throw new Error("Conversion failed. Output file not created.");
-    }
-
-    const buffer = fs.readFileSync(outputFile);
-
-    fs.unlinkSync(inputPath);
-    fs.unlinkSync(outputFile);
-
-    return toDataUrl("application/pdf", buffer);
-
-  } catch (error) {
-
-    console.error(error);
-
-    const message = error instanceof Error ? error.message : "Conversion failed";
-
-    return `Unable to convert PowerPoint to PDF: ${message}`;
-  }
-},
   loremIpsumGenerator: ({ length = 20 }) => {
     const requested = Math.floor(asNumber(length, 20));
     const totalWords = clip(requested || 20, 1, 1000);
@@ -1819,13 +1592,13 @@ return "PDF edit failed"
     return sentence.charAt(0).toUpperCase() + sentence.slice(1) + ".";
   },
 
-  markdownToHtmlConverter: async ({ markdown = "" }) => {
+  markdownToHtml: async ({ markdown = "", gfm = "yes" }) => {
     const source = String(markdown || "");
     if (!source.trim()) {
       return "Please provide Markdown content.";
     }
 
-    const html = marked.parse(source);
+    const html = marked.parse(source, { gfm: String(gfm) !== "no" });
     return typeof html === "string" ? html : await html;
   },
 
@@ -1845,7 +1618,8 @@ return "PDF edit failed"
 
     const urlList = String(urls || "")
       .split("\n")
-      .map((u) => u.trim())
+      // Accept full URLs as well as paths.
+      .map((u) => u.trim().replace(/^https?:\/\/[^/]+/i, "") || (u.trim() ? "/" : ""))
       .filter(Boolean)
       .slice(0, 50000);
 

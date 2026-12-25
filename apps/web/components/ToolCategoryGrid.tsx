@@ -10,7 +10,7 @@ export default function ToolCategoryGrid() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Tool Categories</h2>
-          <p className="mt-1 text-sm text-slate-600">Explore by workflow instead of searching tool-by-tool.</p>
+          <p className="mt-1 text-sm text-slate-600">Open a category to see its tools with a short description of each.</p>
         </div>
       </div>
 

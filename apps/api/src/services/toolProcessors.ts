@@ -529,8 +529,14 @@ export const processors: Record<string, (input: Record<string, any>) => Promise<
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
     return Array.from({ length: size }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   },
-  qrcode: async ({ text }) => QRCode.toDataURL(String(text || "")),
-  jsonFormatter: ({ json }) => JSON.stringify(JSON.parse(String(json)), null, 2),
+  qrcode: async ({ text }) => QRCode.toDataURL(String(text || ""), { width: 1024, margin: 4 }),
+  jsonFormatter: ({ json }) => {
+    try {
+      return JSON.stringify(JSON.parse(String(json)), null, 2);
+    } catch (error) {
+      return `Invalid JSON: ${error instanceof Error ? error.message : "unable to parse the input"}`;
+    }
+  },
   base64: ({ text, mode }) => {
     if (mode === "decode") return Buffer.from(String(text), "base64").toString("utf-8");
     return Buffer.from(String(text), "utf-8").toString("base64");
@@ -555,7 +561,16 @@ export const processors: Record<string, (input: Record<string, any>) => Promise<
 
     const normalizedCountry = String(country || "US").trim().toUpperCase();
     const cities = citiesByCountry[normalizedCountry] || ["Springfield", "Riverton", "Greenville", "Fairview"];
-    const postalCode = String(Math.floor(Math.random() * 900000) + 100000);
+    const digit = () => String(Math.floor(Math.random() * 10));
+    const letter = () => randomFrom("ABCEGHJKLMNPRSTVXY".split(""));
+    // Follow each country's postal code format so the sample passes common form validation.
+    const postalCodeByCountry: Record<string, () => string> = {
+      US: () => String(Math.floor(Math.random() * 90000) + 10000),
+      IN: () => String(Math.floor(Math.random() * 800000) + 110000),
+      UK: () => `${letter()}${letter()}${randomFrom("123456789".split(""))} ${digit()}${letter()}${letter()}`,
+      CA: () => `${letter()}${digit()}${letter()} ${digit()}${letter()}${digit()}`
+    };
+    const postalCode = (postalCodeByCountry[normalizedCountry] || postalCodeByCountry.US)();
 
     return `${streetNumbers} ${randomFrom(streetNames)} ${randomFrom(streetTypes)}, ${randomFrom(cities)}, ${normalizedCountry} ${postalCode}`;
   },

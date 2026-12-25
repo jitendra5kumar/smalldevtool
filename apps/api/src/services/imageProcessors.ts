@@ -144,7 +144,11 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     if (!parsed) return "Please provide image as data URL (data:image/...;base64,...).";
 
     const q = Math.max(30, Math.min(95, toPositiveInt(quality, 70)));
-    const output = await sharp(parsed.buffer).jpeg({ quality: q, mozjpeg: true }).toBuffer();
+    const output = await sharp(parsed.buffer)
+      .rotate()
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: q, mozjpeg: true })
+      .toBuffer();
     return toDataUrl(output, "image/jpeg");
   },
 
@@ -156,6 +160,7 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const h = toPositiveInt(height, 800);
 
     const output = await sharp(parsed.buffer)
+      .rotate()
       .resize({ width: w, height: h, fit: "inside", withoutEnlargement: true })
       .toBuffer();
 
@@ -171,7 +176,9 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const w = toPositiveInt(width, 300);
     const h = toPositiveInt(height, 300);
 
-    const metadata = await sharp(parsed.buffer).metadata();
+    // Apply the EXIF orientation first: the crop area was drawn on the upright image in the browser.
+    const upright = await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer();
+    const metadata = await sharp(upright).metadata();
     const imgW = metadata.width || w;
     const imgH = metadata.height || h;
 
@@ -180,8 +187,9 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const safeWidth = Math.min(w, Math.max(1, imgW - safeLeft));
     const safeHeight = Math.min(h, Math.max(1, imgH - safeTop));
 
-    const output = await sharp(parsed.buffer)
+    const output = await sharp(upright)
       .extract({ left: safeLeft, top: safeTop, width: safeWidth, height: safeHeight })
+      .toFormat(parsed.mime.includes("png") ? "png" : parsed.mime.includes("webp") ? "webp" : "jpeg", { quality: 92 })
       .toBuffer();
 
     return toDataUrl(output, parsed.mime);
@@ -191,7 +199,7 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const parsed = parseDataUrl(String(imageData));
     if (!parsed) return "Please provide image as data URL (data:image/...;base64,...).";
 
-    const image = sharp(parsed.buffer).ensureAlpha();
+    const image = sharp(await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer()).ensureAlpha();
     const metadata = await image.metadata();
     const width = metadata.width || 0;
     const height = metadata.height || 0;
@@ -264,9 +272,9 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const parsed = parseDataUrl(String(imageData));
     if (!parsed) return "Please provide JPG image as data URL (data:image/jpeg;base64,...).";
 
-    const sourceSize = parsed.buffer.length;
-
-    const output = await toOptimizedPng(parsed.buffer, sourceSize);
+    // Stay lossless. Colours are only reduced when the PNG would exceed the 4.5 MB response cap.
+    const upright = await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer();
+    const output = await toOptimizedPng(upright, 3_000_000);
     return toDataUrl(output, "image/png");
   },
 
@@ -275,7 +283,11 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     if (!parsed) return "Please provide PNG image as data URL (data:image/png;base64,...).";
 
     const q = Math.max(40, Math.min(95, toPositiveInt(quality, 90)));
-    const output = await sharp(parsed.buffer).jpeg({ quality: q, mozjpeg: true }).toBuffer();
+    const output = await sharp(parsed.buffer)
+      .rotate()
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality: q, mozjpeg: true })
+      .toBuffer();
     return toDataUrl(output, "image/jpeg");
   },
 
@@ -307,6 +319,7 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
 
     const s = Math.max(16, Math.min(256, toPositiveInt(size, 64)));
     const output = await sharp(parsed.buffer)
+      .rotate()
       .resize({ width: s, height: s, fit: "cover" })
       .png()
       .toBuffer();

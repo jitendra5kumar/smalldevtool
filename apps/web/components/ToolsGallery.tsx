@@ -1,22 +1,16 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
-import { Flame } from "lucide-react";
-import { ToolConfig } from "@/lib/types";
-import { ToolCategory, getPrimaryCategoryForTool } from "@/lib/tools";
+import { ToolCategory, ToolSummary, getAudienceCategory, isToolInCategory } from "@/lib/categories";
 import SearchBar from "./SearchBar";
 import ToolGrid from "./ToolGrid";
 
-type TrendingTool = ToolConfig & { monthlyUsers: number };
-
 export default function ToolsGallery({
   tools,
-  categories,
-  trendingTools
+  categories
 }: {
-  tools: ToolConfig[];
+  tools: ToolSummary[];
   categories: ToolCategory[];
-  trendingTools: TrendingTool[];
 }) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -26,20 +20,11 @@ export default function ToolsGallery({
   }
 
   const query = normalize(search);
-  const filteredTools = (() => {
-    try {
-      return tools.filter((tool) => {
-        const audienceCategory = getPrimaryCategoryForTool(tool);
-        const searchable = normalize([tool.name, tool.description, tool.category, tool.slug, audienceCategory].join(" "));
-        const matchesSearch = !query || searchable.includes(query);
-        const matchesCategory = selectedCategory === "all" || audienceCategory === selectedCategory;
-
-        return matchesSearch && matchesCategory;
-      });
-    } catch {
-      return tools;
-    }
-  })();
+  const filteredTools = tools.filter((tool) => {
+    const searchable = normalize([tool.name, tool.description, tool.slug, getAudienceCategory(tool)].join(" "));
+    const matchesSearch = query.split(" ").every((word) => searchable.includes(word));
+    return matchesSearch && (selectedCategory === "all" || isToolInCategory(tool, selectedCategory));
+  });
 
   return (
     <div className="space-y-10">
@@ -51,12 +36,8 @@ export default function ToolsGallery({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="kicker">Tool Explorer</p>
-              <h3 className="mt-3 text-3xl text-slate-900">Search and filter the full catalog</h3>
+              <h2 className="mt-3 text-3xl text-slate-900">Search and filter all tools</h2>
             </div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600">
-              <Flame className="h-3.5 w-3.5 text-accent" />
-              {trendingTools.length} trending this week
-            </p>
           </div>
 
           <SearchBar value={search} onChange={setSearch} />
@@ -71,6 +52,8 @@ export default function ToolsGallery({
             {[{ slug: "all", title: "All Tools" }, ...categories].map((cat) => (
               <button
                 key={cat.slug}
+                type="button"
+                aria-pressed={selectedCategory === cat.slug}
                 onClick={() => setSelectedCategory(cat.slug)}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                   selectedCategory === cat.slug
@@ -88,7 +71,7 @@ export default function ToolsGallery({
       <section>
         <div className="mb-7 flex items-center gap-3">
           <div className="h-6 w-1 rounded-full bg-gradient-to-b from-primary to-secondary" />
-          <h2 className="text-4xl text-slate-900">
+          <h2 className="text-3xl text-slate-900 sm:text-4xl" aria-live="polite">
             {filteredTools.length} {filteredTools.length === 1 ? "Tool" : "Tools"} Available
           </h2>
         </div>

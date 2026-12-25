@@ -58,6 +58,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
         <div className="flex items-center justify-between border-t border-slate-200 pt-4">
           <div className="text-xs font-medium text-slate-500">
             {new Date(post.date).toLocaleDateString("en-US", {
+              timeZone: "UTC",
               year: "numeric",
               month: "short",
               day: "numeric"

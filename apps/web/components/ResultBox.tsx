@@ -3,10 +3,10 @@
 import ResultPanel from "./ResultPanel";
 
 type Props = {
-  title?: string;
+  slug: string;
   value: string;
 };
 
-export default function ResultBox({ title, value }: Props) {
-  return <ResultPanel title={title} value={value} />;
+export default function ResultBox({ slug, value }: Props) {
+  return <ResultPanel slug={slug} value={value} />;
 }

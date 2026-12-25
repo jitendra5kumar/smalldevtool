@@ -1,4 +1,5 @@
 import toolsConfig from "@tools/shared/toolsConfig.json" with { type: "json" };
+import { isIP } from "node:net";
 import { Request, Response } from "express";
 import { getFromCache, setToCache } from "../services/cacheService.js";
 import { processors } from "../services/toolProcessors.js";
@@ -50,7 +51,11 @@ const nonCacheableTools = new Set([
   "favicon-generator",
   "image-color-picker",
   "image-background-remover",
-  "color-picker-tool"
+  "color-picker-tool",
+  "md5-hash-generator",
+  "youtube-title-generator",
+  "youtube-tag-generator",
+  "seo-title-generator"
 ]);
 
 async function runTool(slug: string, input: Record<string, unknown>) {
@@ -63,56 +68,34 @@ async function runTool(slug: string, input: Record<string, unknown>) {
   return processor(input as any);
 }
 
-async function ipFinder(req: any) {
-  // Priority order: CDN headers first (ye real user IP carry karte hain)
-  let ip: string | null =
-    req.headers["cf-connecting-ip"] ||          // Cloudflare
-    req.headers["x-client-ip"] ||               // Apache
-    req.headers["x-forwarded-for"]?.split(",")[0].trim() ||  // Proxy/Load Balancer (FIRST IP = real user)
-    req.headers["x-real-ip"] ||                 // Nginx
-    req.headers["x-cluster-client-ip"] ||       // Cluster
-    req.headers["forwarded"]?.match(/for=([^;,]+)/)?.[1]?.replace(/[\[\]]/g, "") ||
+function getVisitorIp(req: Request): string {
+  const header = (name: string) => String(req.headers[name] || "").split(",")[0].trim();
+  // CDN and proxy headers come first because they carry the visitor's address.
+  const ip =
+    header("cf-connecting-ip") ||
+    header("x-client-ip") ||
+    header("x-forwarded-for") ||
+    header("x-real-ip") ||
     req.socket?.remoteAddress ||
     req.ip ||
-    null;
+    "";
+  return ip.replace(/^::ffff:/, "");
+}
 
-  // IPv6 mapped IPv4 clean karo
-  if (ip && ip.includes("::ffff:")) {
-    ip = ip.replace("::ffff:", "");
+/** Looks up the address typed by the user, or the visitor's own address when the field is empty. */
+async function lookupIp(req: Request, requestedIp: string) {
+  const ip = requestedIp || getVisitorIp(req);
+
+  if (!isIP(ip)) {
+    return requestedIp
+      ? "Please enter a valid IPv4 or IPv6 address, for example 8.8.8.8."
+      : "We could not detect your public IP address. Type an IP address to look it up.";
+  }
+  if (isPrivateIP(ip)) {
+    return `${ip} is a private or local address, so it has no public location or ISP details.`;
   }
 
-  if (!ip || ip === "127.0.0.1" || ip === "::1" || isPrivateIP(ip)) {
-    return {
-      success: false,
-      message: "Real user IP detect nahi hua. Check karein ki reverse proxy headers forward kar raha hai.",
-      ip,
-    };
-  }
-
-  const endpoint = `http://ip-api.com/json/${ip}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
-  const res = await fetch(endpoint);
-  const data: any = await res.json();
-
-  if (data.status === "fail") {
-    return { success: false, message: data.message, ip };
-  }
-
-  return {
-    success: true,
-    ip: data.query,
-    result: [
-      `IP: ${data.query}`,
-      `Country: ${data.country}`,
-      `Region: ${data.regionName}`,
-      `City: ${data.city}`,
-      `ZIP: ${data.zip}`,
-      `Timezone: ${data.timezone}`,
-      `ISP: ${data.isp}`,
-      `Organization: ${data.org}`,
-      `AS: ${data.as}`,
-      `Coordinates: ${data.lat}, ${data.lon}`,
-    ].join("\n"),
-  };
+  return runTool("ip-address-finder", { ip });
 }
 
 // Private IP checker
@@ -124,7 +107,9 @@ function isPrivateIP(ip: string): boolean {
       const second = parseInt(ip.split(".")[1]);
       return second >= 16 && second <= 31;
     })() ||
-    ip === "localhost"
+    ip.startsWith("127.") ||
+    ip === "::1" ||
+    /^(fc|fd|fe80)/i.test(ip)
   );
 }
 
@@ -142,21 +127,16 @@ export async function genericToolHandler(req: Request, res: Response) {
     }
   }
 
-  const result = await runTool(slug, body);
+  const result =
+    slug === "ip-address-finder" ? await lookupIp(req, String(body.ip || "").trim()) : await runTool(slug, body);
   if (isCacheable) {
     await setToCache(cacheKey, result);
   }
-  await trackToolUsage(slug, source, hashText(req.ip || "unknown"));
+  // Usage statistics must never make a successful tool run fail.
+  await trackToolUsage(slug, source, hashText(req.ip || "unknown")).catch((error) =>
+    console.error("Usage tracking failed", error)
+  );
 
-if (slug === "ip-address-finder") {
-  const data = await ipFinder(req);
-
-  return res.json({
-    tool: "ip-address-finder",
-    ...data,
-    cached: false,
-  });
-}
   return res.json({ tool: slug, result, cached: false });
 }
 export async function generateTitleHandler(req: Request, res: Response) {

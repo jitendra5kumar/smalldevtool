@@ -21,6 +21,10 @@ export default function FileUploader({ label, accept, required, multiple, valueN
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
+  const formats = Array.from(
+    new Set((accept || "").split(",").map((item) => item.trim()).filter((item) => item.startsWith(".")).map((item) => item.slice(1).toUpperCase()))
+  ).filter((format) => format !== "JPEG");
+
   const selectedFile = selectedFiles[0] || null;
   const previewFile = selectedFile && selectedFile.type.startsWith("image/");
   const previewVideo = selectedFile && selectedFile.type.startsWith("video/");
@@ -100,9 +104,13 @@ export default function FileUploader({ label, accept, required, multiple, valueN
 
       <div
         role="button"
+        aria-label={`${label}: choose ${multiple ? "files" : "a file"}`}
         tabIndex={0}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          if (event.key === "Enter" || event.key === " ") inputRef.current?.click();
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
         }}
         onClick={() => inputRef.current?.click()}
         onDragOver={(event) => {
@@ -124,9 +132,9 @@ export default function FileUploader({ label, accept, required, multiple, valueN
         >
           <UploadCloud className="h-6 w-6" />
         </div>
-        <p className="mt-4 text-base font-semibold text-slate-900">Drag & drop files here</p>
-        <p className="mt-1 text-sm text-slate-600">or click to upload</p>
-        <p className="mt-2 text-xs text-slate-500">Supports PDF, image, DOCX, and video based on tool requirements.</p>
+        <p className="mt-4 text-base font-semibold text-slate-900">Drag & drop {multiple ? "files" : "your file"} here</p>
+        <p className="mt-1 text-sm text-slate-600">or click to choose</p>
+        {formats.length ? <p className="mt-2 text-xs text-slate-500">Accepted: {formats.join(", ")}</p> : null}
       </div>
 
       {uploading || progress > 0 ? (
@@ -152,6 +160,7 @@ export default function FileUploader({ label, accept, required, multiple, valueN
             <button
               type="button"
               onClick={() => void removeSelectedFile()}
+              aria-label="Remove file"
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
             >
               <X className="h-4 w-4" />

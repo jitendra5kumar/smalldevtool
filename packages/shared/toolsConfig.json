@@ -2,10 +2,16 @@
   {
     "name": "YouTube Title Generator",
     "slug": "youtube-title-generator",
-    "description": "Generate click-worthy YouTube titles based on your topic and audience.",
+    "description": "Get a YouTube title idea from your video topic and tone.",
     "category": "youtube",
     "inputFields": [
-      { "name": "topic", "label": "Video Topic", "type": "text", "required": true },
+      {
+        "name": "topic",
+        "label": "Video Topic",
+        "type": "text",
+        "required": true,
+        "placeholder": "Budget travel in Japan"
+      },
       {
         "name": "tone",
         "label": "Tone",
@@ -28,7 +34,7 @@
   {
     "name": "YouTube Tag Generator",
     "slug": "youtube-tag-generator",
-    "description": "Generate optimized YouTube tags to improve discoverability.",
+    "description": "Turn a video topic into a set of tags you can copy.",
     "category": "youtube",
     "inputFields": [
       { "name": "topic", "label": "Video Topic", "type": "text", "required": true }
@@ -38,7 +44,7 @@
   {
     "name": "Password Generator",
     "slug": "password-generator",
-    "description": "Create secure random passwords with customizable length.",
+    "description": "Create random passwords in your browser with the length and characters you choose.",
     "category": "security",
     "inputFields": [
       { "name": "length", "label": "Length", "type": "number", "required": true }
@@ -48,7 +54,7 @@
   {
     "name": "QR Code Generator",
     "slug": "qr-code-generator",
-    "description": "Generate QR code image data for any URL or text.",
+    "description": "Turn a link or short text into a QR code image.",
     "category": "utility",
     "inputFields": [
       { "name": "text", "label": "Text or URL", "type": "text", "required": true }
@@ -58,7 +64,7 @@
   {
     "name": "JSON Formatter",
     "slug": "json-formatter",
-    "description": "Validate and prettify JSON quickly.",
+    "description": "Validate JSON and format it with clean indentation.",
     "category": "developer",
     "inputFields": [
       { "name": "json", "label": "Raw JSON", "type": "textarea", "required": true }
@@ -85,211 +91,28 @@
   {
     "name": "Random Name Generator",
     "slug": "random-name-generator",
-    "description": "Generate unique names instantly for characters, usernames, baby names, fantasy worlds, and more.",
+    "description": "Generate up to 20 random first and last names for test data and characters.",
     "category": "generator",
     "inputFields": [
       { "name": "count", "label": "Count", "type": "number", "required": false }
     ],
-    "processorKey": "randomName",
-    "seo": {
-      "metaTitle": "Random Name Generator — Free Online Name Generator for Any Purpose (2026)",
-      "metaDescription": "Generate random names instantly for baby names, fictional characters, gaming usernames, fantasy worlds, and more. Free, fast, and no signup required.",
-      "primaryKeyword": "Random Name Generator",
-      "secondaryKeywords": [
-        "name generator",
-        "baby name generator",
-        "fantasy name generator",
-        "username generator",
-        "character name generator"
-      ],
-      "h1": "Random Name Generator",
-      "intro": "Stuck trying to think of the perfect name? Our free Random Name Generator takes the frustration out of naming. Enter your preferences, then click Generate. You'll receive a list of unique, creative names in seconds.",
-      "howTo": {
-        "title": "How to Use the Random Name Generator — 3 Simple Steps",
-        "steps": [
-          {
-            "title": "Choose your category",
-            "description": "Select what you need: real names, fantasy names, usernames, baby names, and more."
-          },
-          {
-            "title": "Set your preferences",
-            "description": "Pick gender, origin, length, or style based on what fits your purpose."
-          },
-          {
-            "title": "Click Generate",
-            "description": "Instantly get a list of unique names. Copy the ones you love with one click."
-          }
-        ]
-      },
-      "features": {
-        "title": "What Can You Generate?",
-        "items": [
-          {
-            "title": "Real Human Names",
-            "description": "First names, last names, and full names from global cultures and origins."
-          },
-          {
-            "title": "Baby Names",
-            "description": "Male, female, or gender-neutral names with meaningful options for expecting parents."
-          },
-          {
-            "title": "Fantasy & Fiction Names",
-            "description": "Elven, dwarven, orcish, magical, and mythical names for storytelling and world-building."
-          },
-          {
-            "title": "Gaming Usernames",
-            "description": "Cool, unique handles for online games, streaming, and social media profiles."
-          },
-          {
-            "title": "Character Names",
-            "description": "Perfect for writers, screenwriters, and game masters creating memorable characters."
-          },
-          {
-            "title": "Fake Names",
-            "description": "Realistic placeholder names for testing, prototypes, and development work."
-          }
-        ]
-      },
-      "useCases": {
-        "title": "Who Uses a Random Name Generator?",
-        "items": [
-          {
-            "title": "Writers & Authors",
-            "description": "Find the right name fast so you can keep writing without getting stuck on one detail."
-          },
-          {
-            "title": "Game Masters & Tabletop Players",
-            "description": "Generate NPC names before a session and keep your campaign moving."
-          },
-          {
-            "title": "Gamers & Content Creators",
-            "description": "Create memorable usernames and handles for games, streams, and social profiles."
-          },
-          {
-            "title": "Parents-to-Be",
-            "description": "Filter names by gender, origin, and style to discover baby names that fit your family."
-          },
-          {
-            "title": "Developers & QA Testers",
-            "description": "Populate test databases with realistic names and generate lots of sample data quickly."
-          }
-        ]
-      },
-      "comparison": {
-        "title": "Why Use a Random Name Generator Instead of Searching Manually?",
-        "paragraphs": [
-          "Searching manually takes time and often leads to decision fatigue. A generator gives you dozens of options instantly.",
-          "This tool unlocks creativity by showing unexpected name combinations you might never have thought of.",
-          "You get variety from many cultures, styles, and formats without endless list browsing.",
-          "Generate focused name batches that fit your needs instead of sifting through overwhelming options."
-        ]
-      },
-      "faqs": [
-        {
-          "question": "Are the generated names completely random?",
-          "answer": "Yes. Each time you click Generate, our tool creates new names using a random algorithm. No two sessions produce the same results."
-        },
-        {
-          "question": "Can I use these names for my book, game, or business?",
-          "answer": "Yes. You can use any names created by our tool for personal or commercial purposes, including fiction writing, game characters, brand names, usernames, and more."
-        },
-        {
-          "question": "Can I generate names from specific countries or cultures?",
-          "answer": "Yes, you can filter names by origin or ethnicity to find culturally fitting options for your project."
-        },
-        {
-          "question": "How many names can I generate at once?",
-          "answer": "You can generate many names per click and refresh as many times as you like. There are no limits on how many names you can generate."
-        },
-        {
-          "question": "Can I generate full names — first and last?",
-          "answer": "Yes. Choose whether you want first names only, last names only, or complete full names."
-        },
-        {
-          "question": "Does it work for fantasy and fictional names, too?",
-          "answer": "Yes. The fantasy name generator includes imaginative styles for elves, dwarves, orcs, and other fictional characters."
-        },
-        {
-          "question": "Is this tool completely free?",
-          "answer": "Yes. No account, no subscription, no usage limits. Generate as many names as you need, for free, forever."
-        },
-        {
-          "question": "Does it work on mobile?",
-          "answer": "Yes. The tool works perfectly on iPhone, Android, and any mobile browser — no app download required."
-        }
-      ],
-      "closing": {
-        "title": "Find the Perfect Name in Seconds",
-        "paragraphs": [
-          "Finding the perfect name doesn't have to be a struggle.",
-          "Need a baby name, a character name for your novel, or a cool gaming username? Our Random Name Generator has you covered.",
-          "Stop staring at a blank page and let the generator handle the hard work so you can focus on the important parts of your project.",
-          "Click Generate and find your perfect name in seconds."
-        ]
-      }
-    }
+    "processorKey": "randomName"
   },
   {
     "name": "Fake Address Generator",
     "slug": "fake-address-generator",
-    "description": "Generate realistic sample addresses for testing.",
+    "description": "Generate a sample US, UK, Indian or Canadian address for testing forms.",
     "category": "generator",
     "inputFields": [
-      { "name": "country", "label": "Country", "type": "text", "required": false }
+      {
+        "name": "country",
+        "label": "Country code (US, UK, IN or CA)",
+        "type": "text",
+        "required": false,
+        "placeholder": "US"
+      }
     ],
-    "processorKey": "fakeAddress",
-    "seo": {
-      "metaTitle": "Fake Address Generator — Free Random Address Generator Online (2026)",
-      "metaDescription": "Generate realistic fake addresses for the USA, UK, Canada, Australia, and 100+ countries instantly. Free, no signup. Perfect for testing, development, and privacy protection.",
-      "primaryKeyword": "Fake Address Generator",
-      "secondaryKeywords": ["fake address generator", "random address generator", "generate fake address", "dummy address generator"],
-      "h1": "Fake Address Generator — Generate Random Addresses Instantly for Any Country",
-      "intro": "Enter your preferred country, click Generate, and instantly get a complete fake address — including street, city, state, ZIP or postal code, and phone number. All fictional and formatted correctly for the selected country.",
-      "howTo": {
-        "title": "How to Generate a Fake Address — 3 Simple Steps",
-        "steps": [
-          { "title": "Select a country", "description": "Choose from the USA, UK, Canada, Australia, and 100+ other countries." },
-          { "title": "Click Generate", "description": "The tool instantly creates a complete, realistic fake address for that region." },
-          { "title": "Copy and use", "description": "Copy the full address or individual fields with one click." }
-        ]
-      },
-      "features": {
-        "title": "Key Features",
-        "items": [
-          { "title": "100+ Countries Supported", "description": "Generate addresses formatted correctly for regions worldwide." },
-          { "title": "Complete Address Details", "description": "Street, city, state/province, postal code, phone number, and optional full name." },
-          { "title": "Correct Local Formatting", "description": "Postal codes, state abbreviations, and phone formats match the selected country." },
-          { "title": "One-Click Copy", "description": "Copy the entire address block or individual fields quickly." },
-          { "title": "Unlimited Generation", "description": "Generate fresh addresses as often as you need with no limits." }
-        ]
-      },
-      "useCases": {
-        "title": "What Is a Fake Address Generator Used For?",
-        "items": [
-          { "title": "Software Testing & QA", "description": "Validate form inputs and simulate user registrations without using real personal data." },
-          { "title": "Database Seeding & Prototyping", "description": "Populate demos and staging environments with realistic data." },
-          { "title": "UI & UX Design", "description": "Use realistic addresses in mockups and prototypes for accurate evaluations." },
-          { "title": "Privacy Protection", "description": "Avoid sharing real personal addresses on untrusted forms." }
-        ]
-      },
-      "faqs": [
-        { "question": "Are the generated addresses real?", "answer": "No. They are fictional combinations of place names and formatting that do not correspond to real properties." },
-        { "question": "Can I receive mail at these addresses?", "answer": "No. These addresses are for digital use only and will not deliver physical mail." },
-        { "question": "Will they pass form validation?", "answer": "Yes — they are formatted to match local conventions and typically pass format-based validation checks." },
-        { "question": "Can I generate addresses with names attached?", "answer": "Yes — enable the Include Name option to pair a random full name with each generated address." }
-      ],
-      "tips": [
-        "Match the country to your use case to ensure correct formatting.",
-        "Generate in bulk for realistic database seeding.",
-        "Combine with the Random Name Generator to create full dummy profiles.",
-        "Never use fake addresses for legal, financial, or delivery purposes."
-      ],
-      "closing": {
-        "title": "Generate Realistic, Private, and Free Fake Addresses",
-        "paragraphs": ["Use the Fake Address Generator for testing, prototyping, and privacy protection — free, no signup, and 100+ countries supported."]
-      },
-      "schemaFeatures": ["100+ countries", "Complete address fields", "Local formatting", "One-click copy", "Unlimited generation", "Free and private"]
-    }
+    "processorKey": "fakeAddress"
   },
   {
     "name": "Hashtag Generator",
@@ -299,259 +122,28 @@
     "inputFields": [
       { "name": "keyword", "label": "Keyword", "type": "text", "required": true }
     ],
-    "processorKey": "hashtags",
-    "seo": {
-      "metaTitle": "Hashtag Generator — Free Tool to Generate Hashtags for Instagram, TikTok & More (2026)",
-      "metaDescription": "Generate the best hashtags for Instagram, TikTok, YouTube, Twitter, and LinkedIn instantly. Free hashtag generator — no signup, no limits, relevant results every time.",
-      "primaryKeyword": "Hashtag Generator",
-      "secondaryKeywords": ["hashtag generator", "generate hashtags", "hashtag research tool", "instagram hashtags", "tiktok hashtags", "youtube hashtags", "twitter hashtags", "linkedin hashtags"],
-      "h1": "Hashtag Generator — Find the Best Hashtags for Any Post, Any Platform",
-      "intro": "Using the wrong hashtags is worse than using none at all. Generic, overused hashtags bury your content under millions of other posts. The right hashtags — specific, relevant, and matched to your platform — put your content in front of people who actually want to see it. Our free Hashtag Generator takes a keyword, topic, or niche and instantly produces a curated set of hashtags optimized for the platform you're posting on. No guessing. No copying from competitors. No recycling the same stale tags on every post. Enter your topic, select your platform, and get ready-to-use hashtags in seconds — completely free, no account required.",
-      "howTo": {
-        "title": "How to Generate Hashtags — 3 Simple Steps",
-        "steps": [
-          {
-            "title": "Enter your topic or keyword",
-            "description": "Type a word, phrase, or describe your post content"
-          },
-          {
-            "title": "Select your platform",
-            "description": "Choose Instagram, TikTok, YouTube, Twitter/X, LinkedIn, or Facebook"
-          },
-          {
-            "title": "Copy your hashtags",
-            "description": "Get an instant list of relevant hashtags, copy them all with one click, and paste directly into your post"
-          }
-        ]
-      },
-      "features": {
-        "title": "Key Features of Our Hashtag Generator",
-        "items": [
-          {
-            "title": "Platform-Specific Results",
-            "description": "Hashtag strategy is different on every platform. Our tool generates sets optimized for the platform you select — not a one-size-fits-all list dumped across every channel."
-          },
-          {
-            "title": "Relevant, Niche-Focused Tags",
-            "description": "We prioritize relevance over popularity. Highly specific hashtags that match your content outperform generic high-volume tags because they reach an audience that's actually interested in what you're posting."
-          },
-          {
-            "title": "Mix of Hashtag Types",
-            "description": "Every generated set balances niche, community, and trending hashtags — giving you the best combination of sustained visibility and short-term reach in every post."
-          },
-          {
-            "title": "One-Click Copy",
-            "description": "Copy your entire hashtag set to clipboard with a single click and paste directly into your caption. No manual selection, no reformatting needed."
-          },
-          {
-            "title": "Unlimited Generation",
-            "description": "Generate hashtags as many times as you need — for different posts, different topics, different platforms. No daily limits, no usage caps."
-          },
-          {
-            "title": "No Signup Required",
-            "description": "Open the tool and start generating immediately. No account, no email, no personal information required — ever."
-          },
-          {
-            "title": "Completely Free",
-            "description": "No premium tier. No hidden paywall at the final step. Generate and copy your hashtags for free, every time."
-          },
-          {
-            "title": "Works on Any Device",
-            "description": "Desktop, tablet, iPhone, Android — use the tool from any browser without installing an app."
-          }
-        ]
-      },
-      "platformGuide": {
-        "title": "Platforms Supported",
-        "intro": "Our generator produces platform-specific hashtag sets — because hashtag strategy is different on every platform:",
-        "items": [
-          {
-            "platform": "Instagram",
-            "recommendedCount": "3–5",
-            "strategy": "Niche-specific, mix of mid and low competition"
-          },
-          {
-            "platform": "TikTok",
-            "recommendedCount": "3–6",
-            "strategy": "Trending + niche tags for For You Page reach"
-          },
-          {
-            "platform": "YouTube",
-            "recommendedCount": "3–5",
-            "strategy": "Topic-based, search-intent driven"
-          },
-          {
-            "platform": "Twitter / X",
-            "recommendedCount": "1–2",
-            "strategy": "Trending and conversational"
-          },
-          {
-            "platform": "LinkedIn",
-            "recommendedCount": "3–5",
-            "strategy": "Professional, industry-specific"
-          },
-          {
-            "platform": "Facebook",
-            "recommendedCount": "1–3",
-            "strategy": "Broad community and topic tags"
-          }
-        ]
-      },
-      "useCases": {
-        "title": "Who Needs a Hashtag Generator?",
-        "items": [
-          {
-            "title": "Content Creators & Influencers",
-            "description": "Manually researching hashtags for every post takes time you don't have. Our generator delivers a fresh, relevant set in seconds — so you can post consistently without repeating the same tags or spending 20 minutes researching before every upload."
-          },
-          {
-            "title": "Social Media Managers",
-            "description": "Managing multiple brand accounts across multiple platforms means you need the right hashtags for every post, every day. Our tool handles this in seconds, and the platform-specific output means you're never applying the wrong strategy to the wrong channel."
-          },
-          {
-            "title": "Small Business Owners",
-            "description": "You're running your business and managing your social media at the same time. A hashtag generator removes one more thing from your plate — and makes sure your posts actually reach new potential customers instead of disappearing into the algorithm."
-          },
-          {
-            "title": "Bloggers & Writers",
-            "description": "Promoting your content on social media requires more than just posting a link. The right hashtags put your articles in front of readers who are actively looking for content in your niche — without you needing to become a hashtag expert."
-          },
-          {
-            "title": "Marketers & Agencies",
-            "description": "Campaign hashtag research, client account management, and consistent posting schedules all demand fast, reliable hashtag generation. Our tool integrates into any content workflow with zero friction."
-          },
-          {
-            "title": "Photographers & Visual Artists",
-            "description": "Your work deserves to be seen. Platform-specific visual hashtags — photography niches, art communities, creative tags — connect your images with audiences who follow and engage with exactly your style of work."
-          }
-        ]
-      },
-      "hashtagTypes": {
-        "title": "Types of Hashtags You Should Be Using",
-        "intro": "Not all hashtags work the same way. A strong hashtag strategy mixes different types for maximum reach:",
-        "items": [
-          {
-            "title": "Niche Hashtags",
-            "description": "Smaller, highly specific tags with a focused audience. These have less competition, meaning your content stays visible longer and reaches people genuinely interested in your exact topic. Example: #urbanwatercolour instead of #art."
-          },
-          {
-            "title": "Community Hashtags",
-            "description": "Tags that connect you to a specific community or interest group. These create ongoing visibility within an engaged audience. Example: #bookstagram, #fitfam, #techtwitter."
-          },
-          {
-            "title": "Trending Hashtags",
-            "description": "Currently popular tags getting high search and browse volume. These offer a short burst of reach if your content is posted while the trend is active. Best used selectively and only when genuinely relevant."
-          },
-          {
-            "title": "Branded Hashtags",
-            "description": "Custom tags created for your brand, campaign, or business. Examples: #JustDoIt, #ShareACoke. Used to build brand identity, encourage user-generated content, and track campaign performance."
-          },
-          {
-            "title": "Location Hashtags",
-            "description": "Geographically specific tags for local businesses, events, and creators targeting a regional audience. Example: #LondonFoodie, #NYCPhotography."
-          },
-          {
-            "title": "Event & Campaign Hashtags",
-            "description": "Time-specific tags tied to an event, product launch, or marketing campaign. Highly effective during the event window for concentrated reach and participation."
-          }
-        ]
-      },
-      "bestPractices": {
-        "title": "Hashtag Best Practices for 2026",
-        "intro": "The rules around hashtags have shifted significantly. Here's what actually works right now:",
-        "items": [
-          {
-            "title": "Use Fewer, Better Hashtags",
-            "description": "The days of stacking 30 hashtags on every Instagram post are over. Platforms now reward relevance over volume. Use 3–5 highly targeted hashtags rather than 20–30 generic ones. Quality beats quantity every time."
-          },
-          {
-            "title": "Rotate Your Hashtag Sets",
-            "description": "Platforms like Instagram may reduce reach if you use identical hashtags too often. Create 3–5 different hashtag groups for your niche and rotate them across posts. Our generator makes this easy — generate a fresh set for each post in seconds."
-          },
-          {
-            "title": "Match Hashtags to Your Content",
-            "description": "Only use hashtags that are directly relevant to what you're posting. Off-topic hashtags might seem like they expand reach, but they attract the wrong audience — people who don't engage, which signals poor content quality to the algorithm."
-          },
-          {
-            "title": "Avoid Banned or Flagged Hashtags",
-            "description": "Some hashtags have been banned or flagged by platforms for policy violations. Using them — even unknowingly — can suppress your content's reach. Our tool filters out known problematic tags from its output."
-          },
-          {
-            "title": "Test and Track Performance",
-            "description": "Hashtag effectiveness changes constantly as trends shift. Pay attention to which posts perform best and note which hashtag sets you used. Over time, you'll identify which combinations consistently drive the most reach and engagement for your specific audience."
-          },
-          {
-            "title": "Use Platform-Native Logic",
-            "description": "What works on TikTok doesn't work on LinkedIn. Trending pop culture tags that drive TikTok reach look unprofessional on a LinkedIn industry post. Always generate hashtags with the specific platform in mind — exactly what our tool does automatically."
-          }
-        ]
-      },
-      "comparison": {
-        "title": "Why Hashtags Still Matter in 2026",
-        "paragraphs": [
-          "Instagram moved away from follow-based hashtag discovery, but hashtags still help the algorithm categorize your content and surface it to relevant users. The key shift: fewer, more targeted hashtags now outperform large stacks of popular ones.",
-          "TikTok uses hashtags as one of the primary signals for its For You Page algorithm. The right combination of trending and niche hashtags dramatically increases the chances of your video being pushed to new audiences.",
-          "YouTube treats hashtags as metadata that helps categorize your video in search results. Using 3–5 accurate hashtags improves discoverability in both YouTube search and Google search.",
-          "LinkedIn hashtags actively drive content into topic feeds that professionals follow. Industry-specific hashtags on LinkedIn can push your posts to thousands of relevant professionals who don't follow you yet.",
-          "Twitter/X built its entire culture around hashtags. Trending hashtags still drive massive reach for timely, conversational content.",
-          "Posts with optimized hashtags get 2x more reach than posts without them. The difference isn't whether to use hashtags — it's whether you're using the right ones."
-        ]
-      },
-      "faqs": [
-        {
-          "question": "How many hashtags should I use per post?",
-          "answer": "It depends on the platform. Instagram: 3–5 targeted hashtags. TikTok: 3–6 mixing trending and niche. YouTube: 3–5 topic-based. Twitter/X: 1–2. LinkedIn: 3–5 professional tags. Facebook: 1–3. Our tool applies the right count and mix for whichever platform you select."
-        },
-        {
-          "question": "Do hashtags still work in 2026?",
-          "answer": "Yes, but strategy has evolved. Mass hashtag stacking no longer works. The focus has shifted to fewer, more relevant hashtags that help algorithms categorize your content accurately. Used correctly, hashtags still significantly improve post reach and discoverability across all major platforms."
-        },
-        {
-          "question": "Can I use the same hashtags on every post?",
-          "answer": "It's not recommended. Repeating identical hashtag sets can signal repetitive or low-quality posting to platform algorithms and reduce your reach over time. Use our generator to create fresh hashtag sets for each post or rotate between several different sets."
-        },
-        {
-          "question": "What's the difference between popular and niche hashtags?",
-          "answer": "Popular hashtags (millions of posts) offer high competition — your content gets buried almost immediately. Niche hashtags (thousands to hundreds of thousands of posts) have lower competition, meaning your content stays visible longer and reaches a more relevant, engaged audience. A good strategy mixes both."
-        },
-        {
-          "question": "Are the hashtags generated for my specific content?",
-          "answer": "Yes. Enter your topic, keyword, or niche and the tool generates hashtags relevant to that specific subject — not generic tags that could apply to anything. The more specific your input, the more targeted your output."
-        },
-        {
-          "question": "Can I use these hashtags on multiple platforms?",
-          "answer": "You can, but it's not ideal. Each platform has a different hashtag culture and algorithm. We recommend generating a separate hashtag set for each platform using the platform selector — it takes seconds and produces significantly better results."
-        },
-        {
-          "question": "Is this tool completely free?",
-          "answer": "Yes — fully free, with no account required, no usage limits, and no paywall at the final step. Generate and copy your hashtags at no cost, every time."
-        }
-      ],
-      "closing": {
-        "title": "The Difference Between Good Reach and Great Reach",
-        "paragraphs": [
-          "The difference between a post that reaches hundreds of people and one that reaches thousands often comes down to hashtag strategy — not the content itself.",
-          "Our free Hashtag Generator removes the guesswork from every post. Enter your topic, select your platform, and get a relevant, balanced, ready-to-use hashtag set in seconds. No more recycling the same stale tags. No more wasting time on manual research. No more missing your audience because of the wrong hashtags.",
-          "Generate your hashtags now — free, instant, and no signup required."
-        ]
-      },
-      "schemaFeatures": ["Platform-specific hashtags", "Niche-focused tags", "Mix of hashtag types", "One-click copy", "Unlimited generation", "Free - no signup", "Works on all devices", "Real-time results"]
-    }
+    "processorKey": "hashtags"
   },
   {
     "name": "Color Palette Generator",
     "slug": "color-palette-generator",
-    "description": "Generate balanced color palettes for design projects.",
+    "description": "Build a matching five-colour palette from one colour or word.",
     "category": "design",
     "inputFields": [
-      { "name": "seed", "label": "Seed Color (optional)", "type": "text", "required": false }
+      {
+        "name": "seed",
+        "label": "Colour name or hex (optional)",
+        "type": "text",
+        "required": false,
+        "placeholder": "#0F766E"
+      }
     ],
     "processorKey": "colorPalette"
   },
   {
     "name": "Color Picker Tool",
     "slug": "color-picker-tool",
-    "description": "Get HEX, RGB, and HSL values from a color name or hex input. Leave empty for a random color.",
+    "description": "Pick a colour and get HEX, RGB, HSL, shades, harmonies and CSS gradients.",
     "category": "design",
     "inputFields": [
       { "name": "color", "label": "Base Color Name or Hex (optional)", "type": "text", "required": false },
@@ -570,10 +162,16 @@
   {
     "name": "Business Name Generator",
     "slug": "business-name-generator",
-    "description": "Generate brandable business name ideas using AI based on your niche and style.",
+    "description": "Generate short, brandable business name ideas from your niche and style.",
     "category": "generator",
     "inputFields": [
-      { "name": "businessType", "label": "Business Type", "type": "text", "required": true },
+      {
+        "name": "businessType",
+        "label": "Business Type",
+        "type": "text",
+        "required": true,
+        "placeholder": "coffee shop"
+      },
       { "name": "keywords", "label": "Keywords (comma separated)", "type": "text", "required": false },
       {
         "name": "tone",
@@ -599,7 +197,7 @@
   {
     "name": "Article Rewriter",
     "slug": "article-rewriter",
-    "description": "Rewrite your content with improved flow and readability.",
+    "description": "Reword an article in a professional, casual, educational or persuasive tone.",
     "category": "seo",
     "inputFields": [
       { "name": "text", "label": "Original Article", "type": "textarea", "required": true },
@@ -611,157 +209,7 @@
         "options": ["professional", "casual", "educational", "persuasive"]
       }
     ],
-    "processorKey": "articleRewriter",
-    "seo": {
-      "metaTitle": "Article Rewriter — Free AI Article Rewriter Tool Online (2026)",
-      "metaDescription": "Rewrite any article instantly with our free AI article rewriter. Keep the original meaning while changing wording, sentence structure, and tone. No signup required.",
-      "primaryKeyword": "Article Rewriter",
-      "secondaryKeywords": [
-        "article rewriter",
-        "ai article rewriter",
-        "free article rewriter",
-        "text rewriter",
-        "content rewriter",
-        "paraphrasing tool",
-        "article spinner",
-        "rewrite article online",
-        "ai text rewriter",
-        "online article rewriter"
-      ],
-      "h1": "Article Rewriter — Rewrite Any Content Instantly, Free",
-      "intro": "Got existing content that needs a fresh version? Our free AI Article Rewriter takes your original text and produces a rewritten version that keeps the meaning intact while changing the wording, sentence structure, and phrasing. No synonym-swapping — the tool analyzes context and rewrites naturally. Paste your article, choose a tone, and get clean, readable output in seconds.",
-      "howTo": {
-        "title": "How to Rewrite an Article — 3 Simple Steps",
-        "steps": [
-          {
-            "title": "Paste your original article",
-            "description": "Copy and paste the text you want to rewrite into the input field — a full article, a paragraph, or a few sentences."
-          },
-          {
-            "title": "Choose a rewriting tone",
-            "description": "Select professional, casual, educational, or persuasive to match the output to your intended audience and platform."
-          },
-          {
-            "title": "Copy the rewritten version",
-            "description": "Get a fresh, readable version of your content instantly. Copy it with one click and review before publishing."
-          }
-        ]
-      },
-      "features": {
-        "title": "What Makes This Article Rewriter Different?",
-        "items": [
-          {
-            "title": "Context-Aware Rewriting",
-            "description": "The tool analyzes meaning at the sentence level — subject, verb, tone, and intent — not just individual words. The output reads naturally, not like a spun article."
-          },
-          {
-            "title": "Multiple Tones",
-            "description": "Switch between professional, casual, educational, and persuasive tones so the rewritten content matches your platform and audience."
-          },
-          {
-            "title": "Keeps Original Meaning",
-            "description": "Core ideas, key facts, and structure are preserved through the rewrite — only the wording and phrasing change."
-          },
-          {
-            "title": "Readable Output",
-            "description": "The result goes through grammar and flow checks so you get clean, coherent sentences rather than awkward word substitutions."
-          },
-          {
-            "title": "Works on Any Content Length",
-            "description": "Rewrite a single sentence, a paragraph, or a full blog post. The tool handles short and long-form content equally well."
-          },
-          {
-            "title": "No Signup Required",
-            "description": "Paste your text and rewrite. No account, no email, no subscription — completely free."
-          }
-        ]
-      },
-      "useCases": {
-        "title": "Who Uses an Article Rewriter?",
-        "items": [
-          {
-            "title": "Bloggers & Content Creators",
-            "description": "Refresh old posts, update outdated content, or adapt one article into multiple versions for different platforms without starting from scratch."
-          },
-          {
-            "title": "SEO Professionals",
-            "description": "Avoid duplicate content penalties by producing unique versions of the same core content across multiple pages or client sites."
-          },
-          {
-            "title": "Marketers & Copywriters",
-            "description": "Quickly test variations of ad copy, product descriptions, or email content without rewriting every word manually."
-          },
-          {
-            "title": "Students & Researchers",
-            "description": "Restate research material in different words while studying or drafting — always alongside proper citation, not as a substitute."
-          },
-          {
-            "title": "Teachers & Trainers",
-            "description": "Explain the same concept in different words for different audiences or class levels without rewriting each version manually."
-          }
-        ]
-      },
-      "comparison": {
-        "title": "Article Rewriter vs Paraphrasing Tool vs Article Spinner",
-        "paragraphs": [
-          "An article rewriter is built for longer content — full articles or blog posts — and produces a complete, publishable rewrite. A paraphrasing tool usually targets smaller chunks like sentences or paragraphs and is more common in academic settings.",
-          "An article spinner is the older generation of this technology, associated with synonym-swapping rather than true contextual rewriting. Most modern tools have moved well beyond this approach because search engines became far better at detecting it.",
-          "Our tool uses contextual rewriting — analyzing the whole sentence before generating output — so the result reads naturally and won't be flagged as spun content by readers or plagiarism detection software."
-        ]
-      },
-      "faqs": [
-        {
-          "question": "What is an article rewriter?",
-          "answer": "An article rewriter is a tool that takes existing text and generates a new version with different wording and sentence structure while keeping the original meaning intact. Modern tools analyze context — ideas, tone, and intent — before producing the rewrite, making the output far more natural than old-style spinners that simply replaced words with synonyms."
-        },
-        {
-          "question": "Can AI rewrite an article?",
-          "answer": "Yes. AI-powered rewriters use language models and natural language processing to read content, understand its meaning, and generate a fresh version with new phrasing. The result should always be reviewed by a human before publishing, as AI can occasionally misread context or repeat a phrase awkwardly."
-        },
-        {
-          "question": "Is the rewritten content plagiarism-free?",
-          "answer": "Our rewriter produces new phrasing that differs structurally from the original. However, always run a plagiarism check on important content before publishing, as very short or highly specific source material may still produce overlapping phrases."
-        },
-        {
-          "question": "What's the difference between rewriting and paraphrasing?",
-          "answer": "Rewriting typically applies to full articles and produces a complete, publishable alternative version. Paraphrasing usually applies to shorter sections — a sentence or paragraph — and is more focused on restating an idea in different words."
-        },
-        {
-          "question": "Can I rewrite an article without AI?",
-          "answer": "Yes, but it's slower and more effort-intensive. Manual rewriting gives you full creative control over tone and voice, which is valuable for highly technical or niche content. For most content types, an AI rewriter handles the heavy lifting so you can focus on reviewing and refining the output."
-        },
-        {
-          "question": "Is this article rewriter completely free?",
-          "answer": "Yes — no account, no subscription, no usage limits. Paste your text and rewrite as many times as you need, for free."
-        },
-        {
-          "question": "Should I edit the output before publishing?",
-          "answer": "Always. Even the best AI rewriter can produce occasional phrasing that sounds slightly off or misses subtle context. Read through the output, fact-check any claims, and make sure it sounds like you before it goes live."
-        }
-      ],
-      "tips": [
-        "Always review and edit the rewritten output before publishing — AI gets you 80% of the way, the last 20% is yours.",
-        "Use the 'professional' tone for business and SEO content; 'casual' for social and blog; 'educational' for guides and tutorials.",
-        "Run the rewritten content through a plagiarism checker for high-stakes publishing.",
-        "Fact-check statistics and specific claims — the rewriter changes wording, not facts.",
-        "For long articles, rewrite section by section for better control over output quality."
-      ],
-      "closing": {
-        "title": "Rewrite Smarter, Not Harder",
-        "paragraphs": [
-          "Whether you're fighting writer's block, repurposing old content, or keeping multiple pages of a site free of duplication, a good article rewriter speeds up your workflow without sacrificing quality.",
-          "Paste your content, choose your tone, and get a clean rewritten version in seconds — free, no signup required."
-        ]
-      },
-      "schemaFeatures": [
-        "AI-powered contextual rewriting",
-        "Multiple tones: professional, casual, educational, persuasive",
-        "Keeps original meaning intact",
-        "Readable, grammar-checked output",
-        "Works on any content length",
-        "Free and no signup required"
-      ]
-    }
+    "processorKey": "articleRewriter"
   },
   {
     "name": "Keyword Density Checker",
@@ -777,7 +225,7 @@
   {
     "name": "Meta Tag Generator",
     "slug": "meta-tag-generator",
-    "description": "Generate SEO-ready meta tags for your page.",
+    "description": "Create title, description, canonical and Open Graph tags for a page.",
     "category": "seo",
     "inputFields": [
       { "name": "title", "label": "Page Title", "type": "text", "required": true },
@@ -790,7 +238,7 @@
   {
     "name": "Meta Tag Analyzer",
     "slug": "meta-tag-analyzer",
-    "description": "Analyze meta tags and detect missing SEO fields.",
+    "description": "Paste a page's HTML to see which important meta tags are missing.",
     "category": "seo",
     "inputFields": [
       { "name": "html", "label": "HTML / Meta Tags", "type": "textarea", "required": true }
@@ -837,7 +285,7 @@
   {
     "name": "Grammar Checker",
     "slug": "grammar-checker",
-    "description": "Fix grammar and punctuation issues in your text.",
+    "description": "Clean up punctuation, spacing and capital letters in your text.",
     "category": "seo",
     "inputFields": [
       { "name": "text", "label": "Text", "type": "textarea", "required": true }
@@ -864,7 +312,7 @@
   {
     "name": "SEO Title Generator",
     "slug": "seo-title-generator",
-    "description": "Generate high-CTR SEO titles for target keywords.",
+    "description": "Get title ideas for a page or article from a target keyword.",
     "category": "seo",
     "inputFields": [
       { "name": "keyword", "label": "Target Keyword", "type": "text", "required": true },
@@ -934,8 +382,14 @@
     "description": "Test regex patterns with flags and view matched results instantly.",
     "category": "developer",
     "inputFields": [
-      { "name": "pattern", "label": "Regex Pattern", "type": "text", "required": true },
-      { "name": "flags", "label": "Flags (e.g. gi)", "type": "text", "required": false },
+      {
+        "name": "pattern",
+        "label": "Regex pattern (without slashes)",
+        "type": "text",
+        "required": true,
+        "placeholder": "\\d{4}"
+      },
+      { "name": "flags", "label": "Flags (e.g. gi)", "type": "text", "required": false, "placeholder": "gi" },
       { "name": "text", "label": "Test Text", "type": "textarea", "required": true }
     ],
     "processorKey": "regexTester"
@@ -943,242 +397,74 @@
   {
     "name": "Markdown to HTML Converter",
     "slug": "markdown-to-html-converter",
-    "description": "Convert Markdown to clean, semantic HTML instantly in your browser.",
+    "description": "Convert Markdown, including tables, into clean HTML.",
     "category": "developer",
     "inputFields": [
       { "name": "markdown", "label": "Markdown Input", "type": "textarea", "required": true },
-      { "name": "gfm", "label": "Enable GFM (tables, task lists)", "type": "select", "required": false, "options": ["yes","no"] },
-      { "name": "download", "label": "Download as .html", "type": "select", "required": false, "options": ["yes","no"] }
+      {
+        "name": "gfm",
+        "label": "Enable GFM (tables, task lists)",
+        "type": "select",
+        "required": false,
+        "options": ["yes", "no"]
+      }
     ],
-    "processorKey": "markdownToHtml",
-    "seo": {
-      "metaTitle": "Markdown to HTML Converter — Free Online Tool, Clean Output (2026)",
-      "metaDescription": "Convert Markdown to clean, semantic HTML instantly. Supports GFM tables, code blocks, headings, lists, and task lists. Free, no signup, works in your browser.",
-      "primaryKeyword": "Markdown to HTML Converter",
-      "secondaryKeywords": ["markdown to html", "markdown converter", "gfm to html", "markdown html converter"],
-      "h1": "Markdown to HTML Converter — Convert Markdown Instantly, Clean Code Every Time",
-      "intro": "Paste your Markdown on the left and get clean, semantic HTML on the right instantly. Everything runs in your browser — no backend, no upload, no account.",
-      "howTo": {
-        "title": "How to Convert Markdown to HTML — 3 Simple Steps",
-        "steps": [
-          { "title": "Paste your Markdown", "description": "Type or paste your Markdown content into the input panel." },
-          { "title": "See the live preview", "description": "HTML output and rendered preview appear instantly as you type." },
-          { "title": "Copy or download the HTML", "description": "Copy the generated HTML code with one click or download it as an .html file." }
-        ]
-      },
-      "features": {
-        "title": "Key Features",
-        "items": [
-          { "title": "Real-Time Live Preview", "description": "See rendered HTML update as you type without clicking Convert." },
-          { "title": "Clean, Semantic HTML", "description": "Produces minimal, properly structured HTML with no inline styles or extra wrappers." },
-          { "title": "GFM Support", "description": "Supports GitHub Flavored Markdown features like tables, task lists, and fenced code blocks." },
-          { "title": "Syntax Highlighting", "description": "Fenced code blocks render with syntax highlighting in the preview pane." },
-          { "title": "Download & Copy", "description": "Copy the HTML to clipboard or download a complete .html file." },
-          { "title": "Runs Locally in Browser", "description": "No data is sent to a server; everything processes on your device for privacy." }
-        ]
-      },
-      "useCases": {
-        "title": "Who Uses a Markdown to HTML Converter?",
-        "items": [
-          { "title": "Developers & Engineers", "description": "Convert README or docs Markdown into HTML for websites and apps." },
-          { "title": "Technical Writers", "description": "Validate HTML output for documentation and static site generators." },
-          { "title": "Bloggers & Content Creators", "description": "Generate HTML to paste into CMS editors that require HTML input." },
-          { "title": "Students & Researchers", "description": "Convert Markdown notes into HTML files for submission or sharing." }
-        ]
-      },
-      "comparison": {
-        "title": "Markdown vs HTML — What's the Difference?",
-        "paragraphs": [
-          "Markdown is fast and human-readable; HTML is the browser-native format.",
-          "Write in Markdown, publish in HTML — this tool converts quickly and accurately."
-        ]
-      },
-      "faqs": [
-        { "question": "Does this support GFM?", "answer": "Yes — tables, task lists, fenced code blocks, and autolinks are supported." },
-        { "question": "Is the output minimal and semantic?", "answer": "Yes — the converter outputs clean HTML with proper heading hierarchy and semantic tags." },
-        { "question": "Does conversion happen locally?", "answer": "Yes. All processing runs in your browser; nothing is uploaded to a server." },
-        { "question": "Can I download the result as a file?", "answer": "Yes — download the converted content as a complete .html file." }
-      ],
-      "closing": {
-        "title": "Convert Markdown to Clean HTML Instantly",
-        "paragraphs": ["Use this converter to produce clean, paste-ready HTML for websites, email templates, docs, and more — all in your browser and for free."]
-      },
-      "schemaFeatures": ["Real-time preview", "GFM support", "Clean semantic HTML", "Downloadable .html", "Browser-only processing"]
-    }
+    "processorKey": "markdownToHtml"
   },
   {
     "name": "Image Compressor",
     "slug": "image-compressor",
-    "description": "Compress JPG, PNG, and WebP images online while keeping them clear and usable.",
+    "description": "Make JPG, PNG and WebP images smaller with a quality setting.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true, "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp" },
-      { "name": "quality", "label": "Quality (30-95)", "type": "number", "required": false }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
+      {
+        "name": "quality",
+        "label": "Quality (30-95)",
+        "type": "number",
+        "required": false,
+        "placeholder": "70"
+      }
     ],
-    "processorKey": "imageCompressor",
-    "seo": {
-      "metaTitle": "Image Compressor - Compress JPG, PNG & WebP Online Free",
-      "metaDescription": "Compress images online for free. Reduce JPG, PNG, JPEG, and WebP file size while keeping images clear for websites, products, blogs, and social media.",
-      "primaryKeyword": "Image Compressor",
-      "secondaryKeywords": ["compress images", "image compressor online", "compress jpg", "compress png", "compress webp", "reduce image size", "free image compressor"],
-      "h1": "Image Compressor",
-      "intro": "Compress images online and reduce file size while keeping your pictures clear and usable. This Image Compressor helps optimize JPG, JPEG, PNG, and WebP files for websites, product pages, blogs, social media, email, presentations, and everyday sharing. Upload your image, choose a quality level, and download a smaller image directly from your browser.",
-      "howTo": {
-        "title": "How to Compress Images Online",
-        "steps": [
-          { "title": "Upload Your Image", "description": "Choose a JPG, JPEG, PNG, or WebP image from your device." },
-          { "title": "Choose Image Quality", "description": "Set the compression quality to balance smaller file size with clear image detail." },
-          { "title": "Download the Compressed Image", "description": "Save the optimized image and use it on your website, store, blog, portfolio, or social profile." }
-        ]
-      },
-      "features": {
-        "title": "Why Use This Image Compressor?",
-        "items": [
-          { "title": "Compress Images Without Losing Quality", "description": "Low-quality compressors can make images blurry. This tool reduces file size while protecting important image details, so product images, website banners, logos, profile pictures, portfolio photos, blog thumbnails, and business graphics stay clear and useful." },
-          { "title": "Improve Website Speed with Smaller Images", "description": "Large images are one of the biggest reasons websites load slowly. Smaller image files can help pages open faster on desktop and mobile devices, improve user experience, reduce bandwidth usage, and support better website performance." },
-          { "title": "Works on Mobile and Desktop", "description": "Use the Image Compressor on Windows, Mac, Android, iPhone, Linux, tablets, and Chromebooks. No software installation is needed because everything works directly in your browser." },
-          { "title": "Supports Popular Image Formats", "description": "Compress common formats including JPG, JPEG, PNG, and WebP images for web pages, stores, portfolios, documents, and social media." },
-          { "title": "Flexible Quality Control", "description": "Choose a quality value that fits your goal. Use higher quality for photos and product images, or stronger compression when you need the smallest possible file size." },
-          { "title": "Safe and Secure Image Compression", "description": "Privacy matters when uploading personal or business images online. Reliable image tools should handle files securely and delete temporary uploaded images automatically after a while." }
-        ]
-      },
-      "useCases": {
-        "title": "Best Uses for an Image Compressor",
-        "items": [
-          { "title": "Product Photos", "description": "Make e-commerce product images smaller so store pages load faster while keeping items easy to inspect." },
-          { "title": "Website Graphics and Banners", "description": "Optimize banners, page graphics, and marketing images for faster loading on desktop and mobile." },
-          { "title": "Blog Images and Thumbnails", "description": "Reduce blog image and thumbnail file sizes before publishing to improve page speed and reading experience." },
-          { "title": "Social Media Pictures", "description": "Compress profile pictures, post images, and promotional graphics before uploading or sharing." },
-          { "title": "Email and Presentation Images", "description": "Create smaller images that are easier to attach, upload, insert into slides, and send to clients or classmates." },
-          { "title": "Portfolio and Business Files", "description": "Prepare portfolio photos, logos, business graphics, and client visuals without sending unnecessarily large files." }
-        ]
-      },
-      "comparison": {
-        "title": "JPG vs PNG vs WebP",
-        "paragraphs": [
-          "JPG or JPEG is best for photos and general images. It usually creates small files and is widely supported across websites, apps, and devices.",
-          "PNG is best for transparent graphics, logos, icons, and images that need crisp edges. PNG files are usually larger than JPG files, especially for detailed photos.",
-          "WebP is best for modern web images. It can produce very small files while keeping good visual quality, making it useful for faster websites and mobile loading.",
-          "For photos, JPG is often a practical choice. For transparent logos or graphics, PNG is usually better. For modern website performance, WebP often gives the smallest file size."
-        ]
-      },
-      "faqs": [
-        { "question": "Is this Image Compressor free?", "answer": "Yes, you can compress images online for free." },
-        { "question": "Which image formats are supported?", "answer": "This tool supports JPG, JPEG, PNG, and WebP images." },
-        { "question": "Will image quality decrease?", "answer": "The compressor is designed to reduce file size while keeping the image clear and usable." },
-        { "question": "Can I compress images for websites?", "answer": "Yes, compressed images are better for websites because they load faster." },
-        { "question": "Does this tool work on mobile?", "answer": "Yes, you can compress images on Android, iPhone, tablets, and desktops." },
-        { "question": "Why should I compress images?", "answer": "Compressed images use less storage, upload faster, and improve website speed." },
-        { "question": "Is online image compression safe?", "answer": "Use reliable image tools that keep your uploaded files safe. They should also delete temporary files on their own." }
-      ],
-      "closing": {
-        "title": "Compress Images Online for Faster Sharing and Websites",
-        "paragraphs": [
-          "This Image Compressor helps students, designers, bloggers, developers, freelancers, e-commerce stores, photographers, and social media users reduce image file size quickly.",
-          "Compress product photos, website graphics, blog images, thumbnails, social media pictures, email images, presentation images, and portfolio files from any modern device."
-        ]
-      },
-      "schemaFeatures": ["Free image compression", "Supports JPG, JPEG, PNG, and WebP", "Quality control", "Smaller image file sizes", "Useful for websites and mobile loading", "Works on desktop and mobile", "No software installation", "Helpful for products, blogs, thumbnails, portfolios, and social media"]
-    }
+    "processorKey": "imageCompressor"
   },
   {
     "name": "Image Resizer",
     "slug": "image-resizer",
-    "description": "Resize base64 image by width and height.",
+    "description": "Shrink an image to fit a maximum width and height without distortion.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true },
-      { "name": "width", "label": "Width", "type": "number", "required": true },
-      { "name": "height", "label": "Height", "type": "number", "required": true }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
+      { "name": "width", "label": "Maximum width (px)", "type": "number", "required": true },
+      { "name": "height", "label": "Maximum height (px)", "type": "number", "required": true }
     ],
-    "processorKey": "imageResizer",
-    "seo": {
-      "metaTitle": "Image Resizer — Free Online Tool to Resize Images in Seconds (2026)",
-      "metaDescription": "Resize images online for free — no signup, no watermark, no quality loss. Change image dimensions in pixels, percentage, or preset sizes instantly. Works on JPG, PNG, WebP, and more.",
-      "primaryKeyword": "Image Resizer",
-      "secondaryKeywords": ["resize image", "image resizer online", "resize jpg", "resize png", "resize webp", "image dimensions", "free image resizer"],
-      "h1": "Image Resizer — Resize Any Image Online, Free & Without Quality Loss",
-      "intro": "Our free online Image Resizer lets you change the dimensions of any image in seconds — directly from your browser. Set exact pixel dimensions, resize by percentage, or choose from preset sizes for popular platforms like Instagram, Facebook, Twitter, and YouTube.",
-      "howTo": {
-        "title": "How to Resize an Image — 3 Simple Steps",
-        "steps": [
-          { "title": "Upload your image", "description": "Drag and drop or click to select your JPG, PNG, WebP, or other image file." },
-          { "title": "Set your dimensions", "description": "Enter a custom width and height in pixels, choose a percentage, or pick a preset size." },
-          { "title": "Download the resized image", "description": "Your resized image is ready instantly. Download it with one click." }
-        ]
-      },
-      "features": {
-        "title": "Key Features",
-        "items": [
-          { "title": "Free with No Limits", "description": "Resize as many images as you want with no signup and no watermark." },
-          { "title": "No Quality Loss", "description": "High-quality resampling algorithms preserve sharpness and clarity when resizing." },
-          { "title": "Maintain Aspect Ratio", "description": "Lock the width-to-height ratio so your image never stretches or distorts." },
-          { "title": "Preset Sizes", "description": "Choose ready-made dimensions for social media, web, print, and more." },
-          { "title": "Wide Format Support", "description": "Supports JPG, JPEG, PNG, WebP, GIF, BMP, and TIFF." }
-        ]
-      },
-      "commonSizes": {
-        "title": "Common Image Sizes — Quick Reference",
-        "items": [
-          { "label": "Instagram Post (Square)", "size": "1080 × 1080 px" },
-          { "label": "Instagram Story", "size": "1080 × 1920 px" },
-          { "label": "Facebook Cover Photo", "size": "851 × 315 px" },
-          { "label": "Twitter / X Header", "size": "1500 × 500 px" },
-          { "label": "YouTube Thumbnail", "size": "1280 × 720 px" },
-          { "label": "LinkedIn Banner", "size": "1584 × 396 px" },
-          { "label": "Website Full Width", "size": "1920 × 1080 px" },
-          { "label": "Email Header", "size": "600 × 200 px" },
-          { "label": "Standard Print (A4)", "size": "2480 × 3508 px" },
-          { "label": "Profile Picture (General)", "size": "400 × 400 px" }
-        ]
-      },
-      "useCases": {
-        "title": "Who Needs an Image Resizer?",
-        "items": [
-          { "title": "Bloggers & Content Creators", "description": "Resize images to match content width before uploading to save bandwidth and speed up pages." },
-          { "title": "Social Media Managers", "description": "Quickly pick preset sizes for each platform to avoid cropping or stretching." },
-          { "title": "Web Developers & Designers", "description": "Get pixel-perfect images for UI components, banners, and layouts." },
-          { "title": "E-commerce Store Owners", "description": "Keep product images consistent and fast-loading to improve conversions." },
-          { "title": "Photographers", "description": "Prepare web-ready or client-ready images without heavy desktop software." }
-        ]
-      },
-      "comparison": {
-        "title": "Resize vs Compress — What's the Difference?",
-        "paragraphs": [
-          "Resize changes image dimensions (width × height).",
-          "Compress reduces file size without changing dimensions.",
-          "For best results, resize first to the correct dimensions, then compress if file size is still too large." 
-        ]
-      },
-      "faqs": [
-        { "question": "Does resizing an image reduce its quality?", "answer": "Scaling down generally has no visible impact when done correctly. Scaling up may soften or pixelate the image." },
-        { "question": "What formats are supported?", "answer": "JPG, JPEG, PNG, WebP, GIF, BMP, and TIFF." },
-        { "question": "Can I keep the aspect ratio?", "answer": "Yes. Enable the aspect ratio lock so height adjusts automatically when changing width." },
-        { "question": "Is there a maximum file size?", "answer": "There are no file size restrictions." },
-        { "question": "Can I resize multiple images at once?", "answer": "This tool resizes one image at a time for maximum quality control." },
-        { "question": "Will the resized image have a watermark?", "answer": "No. Downloads are clean with no watermarks or branding." },
-        { "question": "Is it mobile-friendly?", "answer": "Yes. The resizer works on iPhone, Android, and desktop browsers." }
-      ],
-      "tips": [
-        "Always resize before uploading to your website.",
-        "Match dimensions to display size — avoid uploading oversized photos.",
-        "Use WebP when possible for best file size and quality.",
-        "Keep original files backed up before resizing."
-      ],
-      "closing": {
-        "title": "Resize Images Fast — No Signup Required",
-        "paragraphs": ["Resize your images quickly and download them without watermarks or limits. Use the Image Resizer for social, web, email, and print needs."]
-      },
-      "schemaFeatures": ["Free image resizing", "Supports JPG, PNG, WebP, GIF, BMP, TIFF", "Maintain aspect ratio", "Preset sizes for social platforms", "No watermark", "Mobile-friendly"]
-    }
+    "processorKey": "imageResizer"
   },
   {
     "name": "Image Cropper",
     "slug": "image-cropper",
-    "description": "Crop base64 image with X, Y, width, and height.",
+    "description": "Drag a box on your image and keep only that part.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true },
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
       { "name": "x", "label": "X", "type": "number", "required": false },
       { "name": "y", "label": "Y", "type": "number", "required": false },
       { "name": "width", "label": "Crop Width", "type": "number", "required": true },
@@ -1189,38 +475,62 @@
   {
     "name": "JPG to PNG Converter",
     "slug": "jpg-to-png-converter",
-    "description": "Convert JPG image (base64 data URL) into PNG format.",
+    "description": "Convert a JPG or JPEG image to PNG.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload JPG Image", "type": "file", "required": true }
+      {
+        "name": "imageData",
+        "label": "Upload JPG Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,.jpg,.jpeg"
+      }
     ],
     "processorKey": "jpgToPngConverter"
   },
   {
     "name": "PNG to JPG Converter",
     "slug": "png-to-jpg-converter",
-    "description": "Convert PNG image (base64 data URL) into JPG format.",
+    "description": "Convert a PNG image to a smaller JPG with a quality setting.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload PNG Image", "type": "file", "required": true },
-      { "name": "quality", "label": "Quality (40-95)", "type": "number", "required": false }
+      {
+        "name": "imageData",
+        "label": "Upload PNG Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/png,.png"
+      },
+      {
+        "name": "quality",
+        "label": "Quality (40-95)",
+        "type": "number",
+        "required": false,
+        "placeholder": "90"
+      }
     ],
     "processorKey": "pngToJpgConverter"
   },
   {
     "name": "Image to Base64 Converter",
     "slug": "image-to-base64-converter",
-    "description": "Extract pure base64 string from image data URL.",
+    "description": "Turn an image into a Base64 string for HTML, CSS or JSON.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp,image/gif,.gif,image/svg+xml,.svg"
+      }
     ],
     "processorKey": "imageToBase64Converter"
   },
   {
     "name": "Base64 to Image Converter",
     "slug": "base64-to-image-converter",
-    "description": "Convert base64 content into image data URL.",
+    "description": "Turn a Base64 string back into an image you can view and download.",
     "category": "utility",
     "inputFields": [
       { "name": "base64Text", "label": "Base64 Content", "type": "textarea", "required": true },
@@ -1237,21 +547,39 @@
   {
     "name": "Favicon Generator",
     "slug": "favicon-generator",
-    "description": "Generate favicon PNG from image data URL.",
+    "description": "Make a square PNG favicon from any logo or image.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true },
-      { "name": "size", "label": "Favicon Size (16-256)", "type": "number", "required": false }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
+      {
+        "name": "size",
+        "label": "Favicon Size (16-256)",
+        "type": "number",
+        "required": false,
+        "placeholder": "64"
+      }
     ],
     "processorKey": "faviconGenerator"
   },
   {
     "name": "Image Color Picker",
     "slug": "image-color-picker",
-    "description": "Pick the exact color from uploaded image at X and Y position.",
+    "description": "Click any point in an image to read its HEX, RGB and HSL colour.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true, "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp" },
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
       { "name": "x", "label": "X Position", "type": "number", "required": false },
       { "name": "y", "label": "Y Position", "type": "number", "required": false }
     ],
@@ -1260,17 +588,23 @@
   {
     "name": "Image Background Remover",
     "slug": "image-background-remover",
-    "description": "Remove plain background and return transparent PNG output.",
+    "description": "Cut out the subject of a photo and download a transparent PNG.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true, "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp" }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      }
     ],
     "processorKey": "imageBackgroundRemover"
   },
   {
     "name": "Random Number Generator",
     "slug": "random-number-generator",
-    "description": "Generate realistic random numbers with integer/decimal and uniqueness controls.",
+    "description": "Generate random whole or decimal numbers in any range, with an option for no repeats.",
     "category": "generator",
     "inputFields": [
       { "name": "min", "label": "Minimum Value", "type": "number", "required": false },
@@ -1283,7 +617,12 @@
         "required": false,
         "options": ["integer", "decimal"]
       },
-      { "name": "decimals", "label": "Decimal Places (for decimal mode)", "type": "number", "required": false },
+      {
+        "name": "decimals",
+        "label": "Decimal Places (for decimal mode)",
+        "type": "number",
+        "required": false
+      },
       {
         "name": "unique",
         "label": "Unique Values",
@@ -1322,7 +661,7 @@
   {
     "name": "Text to Speech",
     "slug": "text-to-speech",
-    "description": "Convert text into natural speech audio with voice and speed controls.",
+    "description": "Turn short text into spoken audio.",
     "category": "utility",
     "inputFields": [
       { "name": "text", "label": "Text", "type": "textarea", "required": true },
@@ -1346,7 +685,7 @@
   {
     "name": "Fake Email Generator",
     "slug": "fake-email-generator",
-    "description": "Generate realistic-looking fake email addresses for QA/testing.",
+    "description": "Generate sample email addresses for testing forms and databases.",
     "category": "generator",
     "inputFields": [
       { "name": "name", "label": "Name (optional)", "type": "text", "required": false },
@@ -1364,7 +703,7 @@
   {
     "name": "Instagram Caption Generator",
     "slug": "instagram-caption-generator",
-    "description": "Generate engaging Instagram captions using AI for your content and audience.",
+    "description": "Get an Instagram caption with a call to action and hashtags.",
     "category": "social",
     "inputFields": [
       { "name": "topic", "label": "Post Topic", "type": "text", "required": true },
@@ -1389,7 +728,7 @@
   {
     "name": "Instagram Hashtag Generator",
     "slug": "instagram-hashtag-generator",
-    "description": "Generate niche-focused Instagram hashtags with AI for better reach.",
+    "description": "Generate 5 to 30 Instagram hashtags for your keyword and niche.",
     "category": "social",
     "inputFields": [
       { "name": "keyword", "label": "Primary Keyword", "type": "text", "required": true },
@@ -1401,7 +740,7 @@
   {
     "name": "Instagram Bio Generator",
     "slug": "instagram-bio-generator",
-    "description": "Create short, high-converting Instagram bio ideas using AI.",
+    "description": "Get a short Instagram bio from your niche, tone and call to action.",
     "category": "social",
     "inputFields": [
       { "name": "name", "label": "Name (optional)", "type": "text", "required": false },
@@ -1421,198 +760,7 @@
         "options": ["dm for collab", "book now", "follow for tips", "shop now", "watch latest reel"]
       }
     ],
-    "processorKey": "instagramBio",
-    "seo": {
-      "metaTitle": "Instagram Bio Generator — AI Bio Generator for Boys, Girls, Attitude & Aesthetic (2026)",
-      "metaDescription": "Generate the perfect Instagram bio instantly with our free AI bio generator. Get bios for boys, girls, attitude, professional, funny, cute, aesthetic, and VIP styles — no signup required.",
-      "primaryKeyword": "Instagram Bio Generator",
-      "secondaryKeywords": [
-        "instagram bio generator",
-        "ai bio generator",
-        "instagram bio for boys",
-        "instagram bio for girls",
-        "attitude bio for instagram",
-        "aesthetic instagram bio",
-        "professional instagram bio",
-        "funny instagram bio",
-        "cute instagram bio",
-        "short instagram bio",
-        "instagram vip bio",
-        "social media bio generator"
-      ],
-      "h1": "Instagram Bio Generator — Create the Perfect Bio Instantly",
-      "intro": "Your Instagram bio is the first impression every visitor gets — and you have just 150 characters to make it count. Our free AI-powered Instagram Bio Generator takes your name, niche, and tone and produces a high-converting bio in seconds. Whether you want bold and confident, soft and aesthetic, professional, or funny — enter your details, choose your style, and copy your perfect bio instantly.",
-      "howTo": {
-        "title": "How to Generate Your Instagram Bio — 3 Simple Steps",
-        "steps": [
-          {
-            "title": "Enter your niche or profession",
-            "description": "Type what you do — photographer, fitness coach, travel blogger, entrepreneur, student, or anything else."
-          },
-          {
-            "title": "Choose your tone and CTA",
-            "description": "Select the vibe that fits you: professional, bold, friendly, minimal, or creator. Then pick your call to action."
-          },
-          {
-            "title": "Copy your bio",
-            "description": "The generator produces a ready-to-use Instagram bio under 150 characters. Click Copy and update your profile instantly."
-          }
-        ]
-      },
-      "features": {
-        "title": "What Makes This Bio Generator Different?",
-        "items": [
-          {
-            "title": "AI-Powered Output",
-            "description": "Our tool uses AI to produce natural, human-sounding bios — not generic templates that look copy-pasted."
-          },
-          {
-            "title": "Every Style Covered",
-            "description": "Boys, girls, attitude, professional, funny, cute, aesthetic, minimal, bold, VIP — every tone and personality is supported."
-          },
-          {
-            "title": "150-Character Limit Respected",
-            "description": "Every bio is generated within Instagram's character limit so you can paste it directly without editing."
-          },
-          {
-            "title": "One-Click Copy",
-            "description": "Copy your generated bio to the clipboard with a single click and update your Instagram profile immediately."
-          },
-          {
-            "title": "Built-In Call to Action",
-            "description": "Add a CTA — DM for collab, book now, shop now, follow for tips — to turn profile visitors into followers or customers."
-          },
-          {
-            "title": "No Login Required",
-            "description": "Open the tool and generate. No account, no email, no payment — ever."
-          }
-        ]
-      },
-      "categories": {
-        "title": "Instagram Bio Styles You Can Generate",
-        "items": [
-          {
-            "title": "Instagram Bio for Boys",
-            "description": "Bold, confident, and mysterious bios that capture personality in a few punchy words — built for guys who want their profile to make a statement."
-          },
-          {
-            "title": "Instagram Bio for Girls",
-            "description": "Soft yet confident bios with a warm, expressive tone — from cute and aesthetic to bold and empowering."
-          },
-          {
-            "title": "Attitude Bio for Instagram",
-            "description": "A little savage, a lot confident, and completely unapologetic. Attitude bios make it clear you're not here to be average."
-          },
-          {
-            "title": "Professional Instagram Bio",
-            "description": "Clean, credible, and value-driven. Essential for freelancers, business owners, and personal brands building trust with new visitors."
-          },
-          {
-            "title": "Funny Instagram Bio",
-            "description": "Lighthearted and humorous bios that make profile visitors smile and instantly want to follow."
-          },
-          {
-            "title": "Cute & Aesthetic Instagram Bio",
-            "description": "Soft, warm, and visually cohesive bios with minimal symbols and clean spacing — ideal for curated, aesthetic profiles."
-          },
-          {
-            "title": "Short Instagram Bio",
-            "description": "One-line or ultra-compact bios that say everything without wasting a character. Less is more."
-          },
-          {
-            "title": "Instagram VIP Bio",
-            "description": "Premium, exclusive-feeling bios built around luxury, elite status, and a high-end personal brand."
-          }
-        ]
-      },
-      "useCases": {
-        "title": "Who Should Use an Instagram Bio Generator?",
-        "items": [
-          {
-            "title": "Content Creators & Influencers",
-            "description": "Your bio is your pitch to every new visitor. An AI-generated bio that clearly communicates your niche and value converts profile visits into follows."
-          },
-          {
-            "title": "Small Business Owners",
-            "description": "A professional Instagram bio builds instant credibility. Tell visitors who you are, what you offer, and how to contact you — in 150 characters."
-          },
-          {
-            "title": "Freelancers & Personal Brands",
-            "description": "Position yourself clearly in your niche with a bio that communicates expertise, personality, and a direct CTA all at once."
-          },
-          {
-            "title": "Students & Everyday Users",
-            "description": "Even personal profiles benefit from a great bio — it tells people who you are and why they should follow."
-          },
-          {
-            "title": "Social Media Managers",
-            "description": "Managing multiple accounts means writing dozens of bios. Our generator speeds up the process without sacrificing quality."
-          }
-        ]
-      },
-      "comparison": {
-        "title": "Why Use a Generator Instead of Writing Your Bio Manually?",
-        "paragraphs": [
-          "Writing a bio manually means staring at a blank text box trying to compress your entire personality into 150 characters. Most people either overthink it or end up with something generic.",
-          "A bio generator removes the blank-page problem entirely. Enter your details, get multiple options, and pick the one that fits — in seconds instead of hours.",
-          "AI-generated bios produce natural, human-sounding lines that feel written specifically for you — not like they were lifted from a list of generic templates.",
-          "You can regenerate as many times as you like with different tones, CTAs, or niches until you find exactly what you're looking for."
-        ]
-      },
-      "faqs": [
-        {
-          "question": "Can I use the same bio across every platform?",
-          "answer": "Technically yes, but each platform has its own tone. Instagram bios are casual and identity-focused. LinkedIn bios should be more formal and professional. We recommend generating platform-specific bios for best results."
-        },
-        {
-          "question": "Is this Instagram bio generator free?",
-          "answer": "Yes — fully free, no account required, no usage limits. Enter your details and copy your bio at no cost, every time."
-        },
-        {
-          "question": "Do I need to add emojis to my bio?",
-          "answer": "Not necessarily, but 2–4 relevant emojis make your bio more expressive and easier to scan. The AI includes emojis naturally based on your selected tone."
-        },
-        {
-          "question": "How long should my Instagram bio be?",
-          "answer": "Instagram allows up to 150 characters. The best bios use most of that space efficiently — not too short to be meaningless, not padded with filler words. Our generator always stays within the limit."
-        },
-        {
-          "question": "Can I generate a bio for a business account?",
-          "answer": "Yes. Choose the 'professional' tone and enter your business type or niche. The generator will produce a clear, credibility-building bio with an appropriate call to action."
-        },
-        {
-          "question": "What should I include in my Instagram bio?",
-          "answer": "A strong Instagram bio includes: who you are or what you do, a personality signal, and a clear call to action. Our generator handles all three automatically based on your inputs."
-        },
-        {
-          "question": "How often should I update my Instagram bio?",
-          "answer": "Update your bio whenever your focus, offering, or goals change. Even small refreshes — a new CTA, a new achievement, a seasonal phrase — keep your profile feeling current."
-        }
-      ],
-      "tips": [
-        "Be specific about your niche — 'fitness coach for busy moms' produces a better bio than just 'fitness'.",
-        "Test multiple tones — generate the same niche in professional, bold, and minimal to see which feels most like you.",
-        "Change your CTA based on your current goal: 'book now' when you're launching, 'follow for tips' when you're growing.",
-        "Update your bio every few months to keep it fresh and aligned with where your brand is heading.",
-        "Use 2–4 emojis maximum — any more starts to look cluttered and unprofessional."
-      ],
-      "closing": {
-        "title": "Your Perfect Bio Is One Click Away",
-        "paragraphs": [
-          "Your Instagram bio is working for you 24 hours a day — making first impressions on every profile visitor, converting curious clicks into followers, and communicating your value before anyone reads a single post.",
-          "Stop settling for a blank bio or something you wrote years ago. Enter your niche, pick your tone, and generate a bio that actually represents who you are today — free, instant, and no signup required."
-        ]
-      },
-      "schemaFeatures": [
-        "AI-powered bio generation",
-        "All styles: professional, funny, cute, attitude, aesthetic, VIP",
-        "150-character limit respected",
-        "One-click copy",
-        "Built-in call to action",
-        "Free and no signup required",
-        "Works on any device"
-      ]
-    }
+    "processorKey": "instagramBio"
   },
   {
     "name": "Age Calculator",
@@ -1683,152 +831,31 @@
     "description": "Find public IP details including location, ISP, and timezone.",
     "category": "utility",
     "inputFields": [
-      { "name": "ip", "label": "IP Address (optional)", "type": "text", "required": false }
+      {
+        "name": "ip",
+        "label": "IP address (leave empty for your own)",
+        "type": "text",
+        "required": false,
+        "placeholder": "8.8.8.8"
+      }
     ],
     "processorKey": "ipAddressFinder"
   },
   {
     "name": "Website Uptime Checker",
     "slug": "website-uptime-checker",
-    "description": "Instantly check if any website is up or down, with live HTTP status, response time, and reachability details.",
+    "description": "Check whether a website responds, with its HTTP status and response time.",
     "category": "utility",
     "inputFields": [
-      { "name": "url", "label": "Website URL", "type": "text", "required": true }
-    ],
-    "processorKey": "websiteUptimeChecker",
-    "seo": {
-      "metaTitle": "Website Uptime Checker — Free Online Tool to Check Website Status (2026)",
-      "metaDescription": "Is a website down for everyone or just you? Use our free Website Uptime Checker to check any site's live status instantly, HTTP response code, and server response time. No signup needed.",
-      "primaryKeyword": "Website Uptime Checker",
-      "secondaryKeywords": [
-        "website status checker",
-        "site uptime checker",
-        "check website online",
-        "website availability test",
-        "HTTP status code checker"
-      ],
-      "h1": "Website Uptime Checker",
-      "intro": "Nothing is more frustrating than trying to open a website that refuses to load. Our free Website Uptime Checker shows you if a site is online or offline. It also gives you response time and HTTP status details.",
-      "howTo": {
-        "title": "How to Use the Website Uptime Checker — 3 Simple Steps",
-        "steps": [
-          {
-            "title": "Enter the URL",
-            "description": "Type or paste the full website address (e.g., https://example.com) into the input field."
-          },
-          {
-            "title": "Click Check",
-            "description": "Our tool sends a live HTTP request directly to that server in real time."
-          },
-          {
-            "title": "Read the Result",
-            "description": "Instantly see the live status, HTTP status code, response time, and whether the site is reachable."
-          }
-        ]
-      },
-      "features": {
-        "title": "What Does Our Website Uptime Checker Test?",
-        "items": [
-          {
-            "title": "Live Status",
-            "description": "Is the website up (online) or down (offline) right now?"
-          },
-          {
-            "title": "HTTP Status Code",
-            "description": "The exact response code returned by the server (200, 301, 403, 404, 500, etc.)."
-          },
-          {
-            "title": "Response Time",
-            "description": "How fast the server responded, measured in milliseconds."
-          },
-          {
-            "title": "Server Reachability",
-            "description": "Whether the server itself is accessible and accepting connections."
-          },
-          {
-            "title": "DNS Resolution",
-            "description": "Whether the domain name resolves correctly to a server IP address."
-          }
-        ]
-      },
-      "useCases": {
-        "title": "Who Should Use This Tool?",
-        "items": [
-          {
-            "title": "Website Owners & Bloggers",
-            "description": "Quickly confirm your site is live and accessible, especially after updates or deployments."
-          },
-          {
-            "title": "Web Developers & DevOps Engineers",
-            "description": "Diagnose hosting, server, or deployment issues instantly without manual cURL commands."
-          },
-          {
-            "title": "Freelancers & Agencies",
-            "description": "Check client websites on demand and verify a site launch before reporting back."
-          },
-          {
-            "title": "E-commerce Store Owners",
-            "description": "Make sure your online store is accessible so customers can complete orders without interruption."
-          },
-          {
-            "title": "Regular Users",
-            "description": "Verify whether a website is down for everyone or just on your connection."
-          }
-        ]
-      },
-      "comparison": {
-        "title": "Website Uptime Checker vs. Continuous Monitoring — What's the Difference?",
-        "paragraphs": [
-          "This tool is perfect for instant, one-time checks when you need a quick answer right now.",
-          "Continuous monitoring services perform automated checks 24/7, send downtime alerts, and store historical uptime reports.",
-          "Our checker is always free with no setup required, while dedicated monitoring services often require a paid plan.",
-          "Use this tool for on-demand status checks, and add a dedicated monitoring service if you need round-the-clock alerts and reporting."
-        ]
-      },
-      "faqs": [
-        {
-          "question": "What is website uptime?",
-          "answer": "Uptime refers to the percentage of time a website is online and accessible to users. A site with 99.9% uptime is down for less than 9 hours per year."
-        },
-        {
-          "question": "Why is my website showing as down?",
-          "answer": "Common causes include server crashes, hosting outages, expired domain names, misconfigured DNS, SSL certificate issues, or traffic overloads. The HTTP status code returned by our tool helps identify the exact issue."
-        },
-        {
-          "question": "Is the website down for everyone or me?",
-          "answer": "Our checker sends a request from our servers. If our tool shows the site is up but you can't access it, the issue is on your end. If it shows the site is down, it is genuinely offline for everyone."
-        },
-        {
-          "question": "What does a 200 status code mean?",
-          "answer": "HTTP 200 means the server succeeded and the website is fully accessible. It's the best result you can get."
-        },
-        {
-          "question": "What does a 500 status code mean?",
-          "answer": "A 500 Internal Server Error means the server is reachable but has hit a serious problem. This often comes from a broken script, database failure, or misconfigured application."
-        },
-        {
-          "question": "Can I check any website—not my own?",
-          "answer": "Yes, you can check the uptime status of any publicly accessible URL on the internet."
-        },
-        {
-          "question": "How accurate is this tool?",
-          "answer": "Our checker sends a live HTTP request straight to the target server with no caching. The result reflects the current status of that website at the exact moment you check it."
-        },
-        {
-          "question": "Is this tool completely free?",
-          "answer": "Yes. No account, no subscription, no usage limits. Completely free to use as often as you need."
-        }
-      ],
-      "closing": {
-        "title": "Why Use the Website Uptime Checker?",
-        "paragraphs": [
-          "Website downtime is inevitable, but you can avoid being caught off guard by it.",
-          "Our free Website Uptime Checker provides quick, accurate results whenever you need them.",
-          "If your site isn't loading, a client's website is down, or you want to check if a page is live, this tool gives quick results with no setup or account required.",
-          "Save this tool and use it anytime. You will always know whether a website is truly down."
-        ]
+      {
+        "name": "url",
+        "label": "Website URL",
+        "type": "text",
+        "required": true,
+        "placeholder": "example.com"
       }
-    }
+    ],
+    "processorKey": "websiteUptimeChecker"
   },
   {
     "name": "HTTP Header Checker",
@@ -1836,14 +863,20 @@
     "description": "Fetch and inspect HTTP response headers for any public URL.",
     "category": "utility",
     "inputFields": [
-      { "name": "url", "label": "Website URL", "type": "text", "required": true }
+      {
+        "name": "url",
+        "label": "Website URL",
+        "type": "text",
+        "required": true,
+        "placeholder": "example.com"
+      }
     ],
     "processorKey": "httpHeaderChecker"
   },
   {
     "name": "Password Strength Checker",
     "slug": "password-strength-checker",
-    "description": "Analyze password strength with score, level, and suggestions.",
+    "description": "Score a password and see how to make it stronger, without sending it anywhere.",
     "category": "security",
     "inputFields": [
       { "name": "password", "label": "Password", "type": "text", "required": true }
@@ -1853,7 +886,7 @@
   {
     "name": "SHA256 Hash Generator",
     "slug": "sha256-hash-generator",
-    "description": "Generate SHA-256 hash for any text input.",
+    "description": "Create the SHA-256 hash of any text in your browser.",
     "category": "security",
     "inputFields": [
       { "name": "text", "label": "Text", "type": "textarea", "required": true }
@@ -1877,7 +910,7 @@
     "category": "security",
     "inputFields": [
       { "name": "text", "label": "Text / Password", "type": "text", "required": true },
-      { "name": "rounds", "label": "Rounds (4-14)", "type": "number", "required": false }
+      { "name": "rounds", "label": "Rounds (4-14)", "type": "number", "required": false, "placeholder": "10" }
     ],
     "processorKey": "bcryptGenerator"
   },
@@ -1887,7 +920,13 @@
     "description": "Check SSL certificate issuer, validity dates, and remaining days.",
     "category": "security",
     "inputFields": [
-      { "name": "host", "label": "Domain or URL", "type": "text", "required": true }
+      {
+        "name": "host",
+        "label": "Domain or URL",
+        "type": "text",
+        "required": true,
+        "placeholder": "example.com"
+      }
     ],
     "processorKey": "sslChecker"
   },
@@ -1897,249 +936,88 @@
     "description": "Lookup common DNS records such as A, AAAA, MX, NS, TXT, and CNAME.",
     "category": "security",
     "inputFields": [
-      { "name": "domain", "label": "Domain", "type": "text", "required": true }
+      { "name": "domain", "label": "Domain", "type": "text", "required": true, "placeholder": "example.com" }
     ],
     "processorKey": "dnsLookupTool"
   },
   {
     "name": "PDF to Word Converter",
     "slug": "pdf-to-word-converter",
-    "description": "Convert PDF content into downloadable DOCX format.",
+    "description": "Convert a PDF into an editable Word (DOCX) file.",
     "category": "utility",
     "inputFields": [
-      { "name": "pdfData", "label": "Upload PDF", "type": "file", "required": true, "accept": ".pdf,application/pdf" }
+      {
+        "name": "pdfData",
+        "label": "Upload PDF",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      }
     ],
     "processorKey": "pdfToWordConverter"
   },
   {
     "name": "Word to PDF Converter",
     "slug": "word-to-pdf-converter",
-    "description": "Convert DOC and DOCX files into clean, high-quality PDF documents online for free.",
+    "description": "Convert DOC and DOCX files to PDF.",
     "category": "utility",
     "inputFields": [
-      { "name": "wordData", "label": "Upload Word File", "type": "file", "required": true, "accept": ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
+      {
+        "name": "wordData",
+        "label": "Upload Word File",
+        "type": "file",
+        "required": true,
+        "accept": ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      }
     ],
-    "processorKey": "wordToPdfConverter",
-    "seo": {
-      "metaTitle": "Word to PDF Converter - Free DOC & DOCX to PDF Tool",
-      "metaDescription": "Convert Word to PDF online for free. Change DOC and DOCX files into high-quality PDF documents without losing formatting, images, fonts, or layout.",
-      "primaryKeyword": "Word to PDF Converter",
-      "secondaryKeywords": ["word to pdf", "convert word to pdf", "doc to pdf", "docx to pdf", "free word to pdf converter", "convert docx to pdf online", "word document to pdf"],
-      "h1": "Word to PDF Converter",
-      "intro": "Convert your Word document into a clean PDF file in seconds. Our Word to PDF Converter lets you change DOC and DOCX files into PDF format with minimal effort while preserving your layout, text, images, tables, and page order. You do not need to install software or have technical skills. Upload your Word file, convert it, and download your PDF.",
-      "howTo": {
-        "title": "How to Convert Word to PDF",
-        "steps": [
-          { "title": "Upload Your Word File", "description": "Choose a DOC or DOCX file from your device." },
-          { "title": "Convert to PDF", "description": "Wait while the file is converted into a PDF document." },
-          { "title": "Download Your PDF", "description": "Save your new PDF file and open it to check the layout before sharing." }
-        ]
-      },
-      "features": {
-        "title": "Why Use This Word to PDF Converter?",
-        "items": [
-          { "title": "Convert DOC and DOCX Files", "description": "Upload both older DOC files and modern DOCX documents without changing the file first." },
-          { "title": "Keep Original Formatting", "description": "The converter is designed to preserve fonts, images, tables, spacing, margins, bullet points, numbered lists, and page breaks." },
-          { "title": "High-Quality PDF Output", "description": "Create a PDF that opens clearly on mobile, laptop, tablet, and desktop devices." },
-          { "title": "Easy Sharing and Printing", "description": "Turn editable Word files into fixed-layout PDF documents that are easier to email, print, submit, and archive." },
-          { "title": "Works in Your Browser", "description": "Use the tool on Windows, Mac, Android, iPhone, Linux, and Chromebook without downloading an app." },
-          { "title": "Safe File Conversion", "description": "A trusted converter should use secure file handling and avoid storing user files longer than needed, especially for contracts, invoices, business papers, and ID-related forms." }
-        ]
-      },
-      "useCases": {
-        "title": "When Should You Convert Word to PDF?",
-        "items": [
-          { "title": "Resumes and CVs", "description": "Send a polished resume that keeps the same layout when recruiters open it." },
-          { "title": "Reports and Assignments", "description": "Share school work, business reports, and research documents without layout changes." },
-          { "title": "Invoices and Proposals", "description": "Prepare professional documents for email, client approval, and record keeping." },
-          { "title": "Contracts and Official Documents", "description": "Lock the layout of important files before sending, printing, or submitting them." },
-          { "title": "Letters, Forms, and Business Files", "description": "Convert common Word documents into PDFs that are easier to read on mobile and desktop." }
-        ]
-      },
-      "comparison": {
-        "title": "Word vs PDF",
-        "paragraphs": [
-          "A Word file is best when you need to edit text, images, tables, and layout. A PDF is better when you need to share, print, submit, or archive a final document.",
-          "Word files can look different depending on the app, device, fonts, and settings used to open them. PDF files keep the layout fixed, which makes them more reliable for final documents.",
-          "PDF is usually the better choice for resumes, reports, invoices, contracts, assignments, business letters, forms, proposals, and official documents."
-        ]
-      },
-      "faqs": [
-        { "question": "Is this Word to PDF Converter free?", "answer": "Yes, you can convert Word files to PDF online for free." },
-        { "question": "Can I convert DOCX to PDF?", "answer": "Yes, you can convert DOCX files to PDF." },
-        { "question": "Can I convert DOC to PDF?", "answer": "Yes, this tool supports DOC files too." },
-        { "question": "Will my formatting stay the same?", "answer": "Yes, the converter is made to keep your text, images, tables, spacing, and layout as close to the original Word file as possible." },
-        { "question": "Do I need Microsoft Word installed?", "answer": "No, you do not need Microsoft Word installed. You only need your Word file and a browser." },
-        { "question": "Can I use it on mobile?", "answer": "Yes, you can use it on Android, iPhone, tablet, laptop, or desktop." },
-        { "question": "Why should I convert Word to PDF?", "answer": "PDF files are easier to share, print, and open without layout changes." },
-        { "question": "Is online Word to PDF conversion safe?", "answer": "Use trusted tools only. Avoid unknown converter sites, because fake file converter websites have been used to spread malware." }
-      ],
-      "closing": {
-        "title": "Convert Word to PDF Online for Free",
-        "paragraphs": [
-          "This Word to PDF Converter is useful for students, office workers, freelancers, teachers, business owners, lawyers, HR teams, and anyone who works with documents.",
-          "Upload a DOC or DOCX file, convert it in your browser, and download a clean PDF that is ready to share, print, email, or submit."
-        ]
-      },
-      "schemaFeatures": ["Free Word to PDF conversion", "DOC and DOCX support", "Preserves formatting", "Keeps images and tables", "No software installation", "Works on mobile and desktop", "Browser-based conversion", "Useful for resumes, reports, invoices, contracts, assignments, and official documents"]
-    }
+    "processorKey": "wordToPdfConverter"
   },
   {
     "name": "PDF to JPG Converter",
     "slug": "pdf-to-jpg-converter",
-    "description": "Convert PDF into JPG preview image output.",
+    "description": "Save the first page of a PDF as a 300 DPI JPG image.",
     "category": "utility",
     "inputFields": [
-      { "name": "pdfData", "label": "Upload PDF", "type": "file", "required": true, "accept": ".pdf,application/pdf" }
+      {
+        "name": "pdfData",
+        "label": "Upload PDF",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      }
     ],
-    "processorKey": "pdfToJpgConverter",
-    "seo": {
-      "metaTitle": "Free PDF to JPG Converter Online - No Email, No Limit, High Quality",
-      "metaDescription": "Convert PDF to JPG online for free. No signup, no email, no watermark. Get high-resolution JPG images from any PDF in seconds - unlimited pages, zero restrictions.",
-      "primaryKeyword": "PDF to JPG Converter",
-      "secondaryKeywords": ["free pdf to jpg converter", "pdf to jpg no email", "pdf to jpg no limit", "convert pdf to jpg online", "best free pdf to jpg converter", "adobe pdf to jpg converter alternative", "pdf to jpg high quality"],
-      "h1": "Free PDF to JPG Converter - Convert Any PDF to Image Instantly",
-      "intro": "Convert each page of your PDF to sharp, high-res JPG images. It's free, no email needed, and there's no limit on pages or files. Upload your document, pick your image quality, and download your JPG files in seconds. No software installation. No account creation. No hidden restrictions.",
-      "howTo": {
-        "title": "How to Convert PDF to JPG - 3 Simple Steps",
-        "steps": [
-          { "title": "Upload Your PDF File", "description": "Click the Choose File button or drag and drop your PDF into the upload area. You can also import files from Google Drive or Dropbox. We support files up to 100 MB." },
-          { "title": "Select Image Quality", "description": "Choose your output resolution. You may also select specific pages or convert the entire document at once.", "bullets": ["Standard (150 DPI) for general use", "High Quality (300 DPI) for print-ready images"] },
-          { "title": "Download Your JPG Images", "description": "You can download all images as a single ZIP file or save each page as a separate file. Your files are ready within seconds." }
-        ]
-      },
-      "features": {
-        "title": "Why Choose Our PDF to JPG Converter?",
-        "items": [
-          { "title": "No Email or Signup Required", "description": "We do not ask for your email address, phone number, or account credentials. Open the tool, upload your PDF, and convert - it is that straightforward. You should not spend your time filling out registration forms." },
-          { "title": "Completely Free with No Page Limits", "description": "Every page is free to process, whether it's a single-page invoice or a 400-page annual report. You can use all features without daily conversion caps, file limits, or a premium tier." },
-          { "title": "High-Resolution JPG Output", "description": "You choose the resolution for rendering each PDF page. Choose 300 DPI for print-quality images or 150 DPI for a smaller file size suitable for web and email. The process preserves output quality without introducing unnecessary compression artifacts." },
-          { "title": "No Watermarks on Any Output", "description": "Every JPG image you download is clean and watermark-free. Your converted files are ready. You can use them in presentations, reports, social media, or any professional setting. No one needs to do extra editing." },
-          { "title": "Works on All Devices and Operating Systems", "description": "The converter operates completely within your browser. You don't need to install anything on Windows, macOS, Linux, iOS, or Android. Any device with a modern browser and an internet connection can use this tool." },
-          { "title": "Batch Conversion Support", "description": "Upload and convert many PDF files in a single session. You can download all converted images in a ZIP file. This saves you time when handling many documents." },
-          { "title": "Secure and Private File Handling", "description": "All uploaded files use encrypted HTTPS connections. We delete them from our servers within 60 minutes of conversion. We do not read, store, or share your documents under any circumstances." },
-          { "title": "No Software Download Needed", "description": "Our online converter is different from desktop apps. It needs no installation, no license key, and no system checks. It is always up to date and accessible from any location." }
-        ]
-      },
-      "useCases": {
-        "title": "Who Uses a PDF to JPG Converter?",
-        "items": [
-          { "title": "Students and Educators", "description": "Extract diagrams, charts, and slides from PDF textbooks or lecture notes. You can use them in study materials, digital notebooks, or classroom presentations." },
-          { "title": "Business Professionals", "description": "Convert signed contracts, financial reports, or compliance documents to JPG format. You can easily attach them in emails, messaging apps, or document management systems." },
-          { "title": "Graphic Designers and Creatives", "description": "Convert PDF mockups, brand guidelines, and print-ready artwork into image files. These files work with Photoshop, Canva, Figma, and other design apps." },
-          { "title": "Content Creators and Marketers", "description": "Convert PDF infographics, eBooks, and white papers into shareable images. Make them perfect for Instagram, LinkedIn, Pinterest, and more social media platforms." },
-          { "title": "Developers and IT Professionals", "description": "Integrate PDF-to-image conversion into workflows. This will enhance document processing.", "bullets": ["OCR pipelines", "Archival systems", "Web rendering", "Automated reporting tools"] }
-        ]
-      },
-      "comparison": {
-        "title": "PDF to JPG vs PDF to PNG - What Is the Difference?",
-        "paragraphs": [
-          "Both formats pull visual content from your PDF. They serve different purposes based on how you plan to use them.",
-          "JPG uses lossy compression. This makes file sizes smaller. So, it's great for web publishing, social sharing, and email. It's the image format that works best on all platforms, devices, and apps.",
-          "PNG uses lossless compression and supports transparent backgrounds. This makes it a top choice for logos, icons, and graphics that need to keep their background clear. PNG files are larger than equal JPG files.",
-          "JPG is often the best format for sharing documents, presentations, social media, and images. If your PDF has graphics with transparency, our tool can convert it to PNG."
-        ]
-      },
-      "faqs": [
-        { "question": "Is this PDF to JPG converter completely free?", "answer": "Yes. All conversions are free with no hidden charges. You do not need a subscription, a premium account, or a credit card to convert unlimited pages." },
-        { "question": "Do I need to provide my email address to download files?", "answer": "No. We do not require an email address or any personal information. Converted files are available for immediate download without any form of registration." },
-        { "question": "What is the maximum file size supported?", "answer": "Our converter accepts PDF files up to 100 MB per upload. For files larger than 100 MB, we recommend using our PDF Splitter tool first to divide the document into smaller sections before converting." },
-        { "question": "Can I choose which pages to convert?", "answer": "Yes. You may select all pages, a specific page range, or individual pages before initiating conversion. This is useful when you only need image output from certain sections of a document." },
-        { "question": "Will the text in my PDF remain readable in the JPG output?", "answer": "Yes, provided you select an appropriate resolution. For documents with standard body text, 150 DPI delivers clear, readable output. For documents with small fonts or fine detail, 300 DPI is recommended." },
-        { "question": "Can I convert a scanned PDF to JPG?", "answer": "Yes. Scanned PDFs are image-based documents. Our tool converts each scanned page into a JPG image just as it would any other PDF, preserving the original scan appearance." },
-        { "question": "Is it safe to upload confidential documents?", "answer": "Yes. All file transfers are secured with HTTPS encryption. Uploaded files are processed on isolated servers and automatically and permanently deleted within 60 minutes. We maintain a strict no-logging policy for user documents." },
-        { "question": "Does this tool work on mobile devices?", "answer": "Yes. The converter is fully compatible with all modern mobile browsers, including Safari on iOS and Chrome on Android. No app download is required." },
-        { "question": "Can I convert multiple PDFs at the same time?", "answer": "Yes. Our batch conversion feature allows you to upload and process multiple PDF files simultaneously. All output images are delivered in a single ZIP archive." },
-        { "question": "Is there a difference between JPG and JPEG?", "answer": "No. JPG and JPEG are the same image format. The difference is only in the filename extension - JPEG was shortened to JPG due to older operating system limitations on extension length. Both produce identical image files." }
-      ],
-      "closing": {
-        "title": "Trusted by Users Worldwide for Fast, Reliable PDF Conversion",
-        "paragraphs": [
-          "We designed our PDF to JPG converter with three principles at its core: speed, quality, and privacy. We process every file on secure infrastructure with zero data retention. We deliver every output at the quality level you select. Every conversion is free. There are no fake limits to nudge users into a paid plan.",
-          "This tool provides reliable, professional results. The converter handles any volume, from single pages to large documents."
-        ]
-      },
-      "schemaFeatures": ["No email or signup required", "No watermark on output", "Unlimited page conversion", "High-resolution 300 DPI output", "Batch PDF to JPG conversion", "Secure HTTPS file transfer", "Auto file deletion within 60 minutes", "Works on all devices and browsers"]
-    }
+    "processorKey": "pdfToJpgConverter"
   },
   {
     "name": "JPG to PDF Converter",
     "slug": "jpg-to-pdf-converter",
-    "description": "Convert JPG images to clean, high-quality PDF documents online for free.",
+    "description": "Combine JPG, PNG and WebP images into one PDF.",
     "category": "utility",
     "inputFields": [
-      { "name": "imageData", "label": "Upload Image", "type": "file", "required": true, "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp", "multiple": true }
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+        "multiple": true
+      }
     ],
-    "processorKey": "jpgToPdfConverter",
-    "seo": {
-      "metaTitle": "JPG to PDF Converter - Free Online Tool, No Watermark (2026)",
-      "metaDescription": "Convert JPG to PDF online for free. No signup, no watermark, no quality loss. Upload your image and download your PDF in seconds.",
-      "primaryKeyword": "JPG to PDF Converter",
-      "secondaryKeywords": ["jpg to pdf", "jpeg to pdf", "convert jpg to pdf online", "free jpg to pdf converter", "jpg to pdf no watermark", "image to pdf converter", "jpeg to pdf converter"],
-      "h1": "JPG to PDF Converter - Free, Fast & No Watermark",
-      "intro": "Need to convert a JPG image to PDF? You're in the right place. PDF is the format that every institution accepts. Whether you're applying for a job, uploading visa documents, or sharing a scanned image, PDF works best. Our free JPG to PDF converter lets you do this in seconds, directly from your browser. No signup. No watermark. No quality loss. Just upload your image and download a clean, professional PDF - done.",
-      "howTo": {
-        "title": "Convert JPG to PDF in 3 Simple Steps",
-        "steps": [
-          { "title": "Upload Your JPG or JPEG File", "description": "Drag and drop your image into the upload area or click to browse from your device." },
-          { "title": "Convert Instantly", "description": "Our tool processes your image right away and turns it into a PDF document." },
-          { "title": "Download Your PDF", "description": "Save a clean, high-quality PDF with no watermark and no account required." }
-        ]
-      },
-      "features": {
-        "title": "Why Use Our JPG to PDF Converter?",
-        "items": [
-          { "title": "100% Free", "description": "No hidden fees and no premium plan required. Convert your image to PDF without paying anything." },
-          { "title": "No Watermarks", "description": "Your PDF stays completely clean and professional, with no logo or watermark added." },
-          { "title": "No Quality Loss", "description": "We use lossless conversion so your image looks exactly the same inside the PDF." },
-          { "title": "Multiple Images Supported", "description": "Combine several JPG images into one single PDF document when you need a complete file." },
-          { "title": "Privacy Protected", "description": "Files are transmitted securely and deleted from our servers automatically after conversion." },
-          { "title": "Works Everywhere", "description": "Use it on desktop, mobile, or tablet. It works on Windows, Mac, iOS, Android, and any modern browser." }
-        ]
-      },
-      "useCases": {
-        "title": "When Do You Need to Convert JPG to PDF?",
-        "items": [
-          { "title": "Job Applications and CV Submissions", "description": "Turn scanned documents, certificates, and supporting images into PDFs accepted by recruiters and portals." },
-          { "title": "Visa and Passport Document Uploads", "description": "Convert ID photos, scanned pages, and required images into PDF format for official submissions." },
-          { "title": "University Admissions and Transcripts", "description": "Prepare academic records, mark sheets, and scanned forms as a single professional PDF." },
-          { "title": "Scanned Receipts and Invoices", "description": "Save receipts, bills, and invoice images as PDFs for accounting, reimbursement, and records." },
-          { "title": "Photo Portfolios", "description": "Package images into a PDF that is easy to send, preview, and archive." },
-          { "title": "Government and Legal Form Submissions", "description": "Convert JPG scans into PDFs for portals and offices that require document-format uploads." }
-        ]
-      },
-      "comparison": {
-        "title": "JPG vs PDF - Why Convert?",
-        "paragraphs": [
-          "JPG is great for photos. PDF is required for professional submissions.",
-          "PDF is the universally accepted document format for institutions, job portals, universities, government forms, and legal uploads.",
-          "Converting a JPG to PDF gives you a cleaner, more professional file that is easier to share, print, and submit."
-        ]
-      },
-      "faqs": [
-        { "question": "Does converting JPG to PDF reduce image quality?", "answer": "No. Our converter embeds your image at full resolution, so there is zero quality loss." },
-        { "question": "Can I convert many JPGs into one PDF?", "answer": "Yes. Upload many images, arrange the order, and we'll merge them into a single PDF." },
-        { "question": "Is there a file size limit?", "answer": "No. You can convert images of any size, completely free." },
-        { "question": "Is it safe to upload my photos?", "answer": "Yes. Files are transmitted securely and deleted automatically after download." },
-        { "question": "What's the difference between JPG and JPEG?", "answer": "Nothing. JPG and JPEG are the same format with different extensions. Both work identically." },
-        { "question": "Does it work on iPhone and Android?", "answer": "Yes. Open this page in your mobile browser and convert without any app download." }
-      ],
-      "closing": {
-        "title": "Convert JPG to PDF Online in Seconds",
-        "paragraphs": [
-          "No account needed. No software to install. Upload your JPG or JPEG image, convert it instantly, and download a clean PDF that is ready for professional use."
-        ]
-      },
-      "schemaFeatures": ["Free JPG to PDF conversion", "No signup required", "No watermark", "No quality loss", "Multiple images supported", "Privacy protected", "Works on desktop and mobile", "Supports JPG and JPEG files"]
-    }
+    "processorKey": "jpgToPdfConverter"
   },
   {
     "name": "PDF Compressor",
     "slug": "pdf-compressor",
-    "description": "Compress PDF structure and output optimized PDF.",
+    "description": "Reduce the file size of a PDF by shrinking the images inside it.",
     "category": "utility",
     "inputFields": [
-      { "name": "pdfData", "label": "Upload PDF", "type": "file", "required": true, "accept": ".pdf,application/pdf" }
+      {
+        "name": "pdfData",
+        "label": "Upload PDF",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      }
     ],
     "processorKey": "pdfCompressor"
   },
@@ -2149,52 +1027,100 @@
     "description": "Merge two or three PDF files into a single downloadable PDF.",
     "category": "utility",
     "inputFields": [
-      { "name": "pdfDataOne", "label": "Upload PDF 1", "type": "file", "required": true, "accept": ".pdf,application/pdf" },
-      { "name": "pdfDataTwo", "label": "Upload PDF 2", "type": "file", "required": true, "accept": ".pdf,application/pdf" },
-      { "name": "pdfDataThree", "label": "Upload PDF 3 (optional)", "type": "file", "required": false, "accept": ".pdf,application/pdf" }
+      {
+        "name": "pdfDataOne",
+        "label": "Upload PDF 1",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      },
+      {
+        "name": "pdfDataTwo",
+        "label": "Upload PDF 2",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      },
+      {
+        "name": "pdfDataThree",
+        "label": "Upload PDF 3 (optional)",
+        "type": "file",
+        "required": false,
+        "accept": ".pdf,application/pdf"
+      }
     ],
     "processorKey": "mergePdf"
   },
   {
     "name": "Online PDF Editor",
     "slug": "online-pdf-editor",
-    "description": "Edit PDF pages online with interactive tools for extracting, deleting pages, and adding text.",
+    "description": "Change the text in a PDF in your browser, then download it as PDF or Word.",
     "category": "utility",
     "inputFields": [
-      { "name": "pdfData", "label": "Upload PDF", "type": "file", "required": true, "accept": ".pdf,application/pdf" }
+      {
+        "name": "pdfData",
+        "label": "Upload PDF",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      }
     ],
     "processorKey": "onlinePdfEditor"
   },
   {
     "name": "Excel to PDF Converter",
     "slug": "excel-to-pdf-converter",
-    "description": "Convert Excel sheet data into a readable PDF document.",
+    "description": "Convert XLS and XLSX spreadsheets to PDF.",
     "category": "utility",
     "inputFields": [
-      { "name": "excelData", "label": "Upload Excel File", "type": "file", "required": true, "accept": ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+      {
+        "name": "excelData",
+        "label": "Upload Excel File",
+        "type": "file",
+        "required": true,
+        "accept": ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      }
     ],
     "processorKey": "excelToPdfConverter"
   },
   {
     "name": "PowerPoint to PDF Converter",
     "slug": "powerpoint-to-pdf-converter",
-    "description": "Convert PowerPoint slide text into PDF summary output.",
+    "description": "Convert PPT and PPTX presentations to PDF, one slide per page.",
     "category": "utility",
     "inputFields": [
-      { "name": "pptData", "label": "Upload PowerPoint File", "type": "file", "required": true, "accept": ".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" }
+      {
+        "name": "pptData",
+        "label": "Upload PowerPoint File",
+        "type": "file",
+        "required": true,
+        "accept": ".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      }
     ],
     "processorKey": "powerPointToPdfConverter"
   },
   {
     "name": "XML Sitemap Generator",
     "slug": "xml-sitemap-generator",
-    "description": "Generate XML sitemap from domain and optional URL list.",
+    "description": "Build an XML sitemap from your domain and a list of page paths.",
     "category": "seo",
     "inputFields": [
-      { "name": "domain", "label": "Domain (e.g., example.com)", "type": "text", "required": true },
-      { "name": "urls", "label": "Additional URLs (optional, one per line)", "type": "textarea", "required": false },
+      { "name": "domain", "label": "Domain", "type": "text", "required": true, "placeholder": "example.com" },
+      {
+        "name": "urls",
+        "label": "Page paths (optional, one per line)",
+        "type": "textarea",
+        "required": false,
+        "placeholder": "/about\n/blog/my-post"
+      },
       { "name": "priority", "label": "Default Priority (0.0-1.0)", "type": "number", "required": false },
-      { "name": "changefreq", "label": "Change Frequency", "type": "select", "required": false, "options": ["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"] }
+      {
+        "name": "changefreq",
+        "label": "Change Frequency",
+        "type": "select",
+        "required": false,
+        "options": ["always", "hourly", "daily", "weekly", "monthly", "yearly", "never"]
+      }
     ],
     "processorKey": "xmlSitemapGenerator"
   },
@@ -2217,8 +1143,167 @@
     "inputFields": [
       { "name": "domain", "label": "Domain", "type": "text", "required": true },
       { "name": "keyword", "label": "Target Keyword", "type": "text", "required": true },
-      { "name": "searchEngine", "label": "Search Engine", "type": "select", "required": false, "options": ["google", "bing", "duckduckgo"] }
+      {
+        "name": "searchEngine",
+        "label": "Search Engine",
+        "type": "select",
+        "required": false,
+        "options": ["google", "bing", "duckduckgo"]
+      }
     ],
     "processorKey": "keywordRankChecker"
+  },
+  {
+    "name": "Compress Image to KB",
+    "slug": "compress-image-to-kb",
+    "description": "Shrink a photo or signature to fit under an exact KB limit such as 20 KB, 50 KB or 100 KB.",
+    "category": "utility",
+    "inputFields": [
+      {
+        "name": "imageData",
+        "label": "Upload Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
+      {
+        "name": "targetKb",
+        "label": "Maximum size in KB",
+        "type": "number",
+        "required": true,
+        "placeholder": "50"
+      }
+    ],
+    "processorKey": "browser"
+  },
+  {
+    "name": "Photo and Signature Resizer",
+    "slug": "photo-signature-resizer",
+    "description": "Resize a photo or signature to exact pixels, cm, mm or inches with a DPI and KB limit.",
+    "category": "utility",
+    "inputFields": [
+      {
+        "name": "imageData",
+        "label": "Upload Photo or Signature",
+        "type": "file",
+        "required": true,
+        "accept": "image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+      },
+      { "name": "width", "label": "Width", "type": "number", "required": true, "placeholder": "3.5" },
+      { "name": "height", "label": "Height", "type": "number", "required": true, "placeholder": "4.5" },
+      {
+        "name": "unit",
+        "label": "Unit (default px)",
+        "type": "select",
+        "required": false,
+        "options": ["px", "cm", "mm", "inch"]
+      },
+      {
+        "name": "dpi",
+        "label": "DPI (default 300, used for cm, mm and inch)",
+        "type": "number",
+        "required": false,
+        "placeholder": "300"
+      },
+      {
+        "name": "fit",
+        "label": "If the shape does not match (default crop to fill)",
+        "type": "select",
+        "required": false,
+        "options": ["crop to fill", "add white border"]
+      },
+      {
+        "name": "minKb",
+        "label": "Minimum size in KB (optional)",
+        "type": "number",
+        "required": false,
+        "placeholder": "20"
+      },
+      {
+        "name": "maxKb",
+        "label": "Maximum size in KB (optional)",
+        "type": "number",
+        "required": false,
+        "placeholder": "50"
+      }
+    ],
+    "processorKey": "browser"
+  },
+  {
+    "name": "WebP to JPG Converter",
+    "slug": "webp-to-jpg-converter",
+    "description": "Convert WebP images to JPG or PNG in your browser.",
+    "category": "utility",
+    "inputFields": [
+      {
+        "name": "imageData",
+        "label": "Upload WebP Image",
+        "type": "file",
+        "required": true,
+        "accept": "image/webp,.webp"
+      },
+      {
+        "name": "format",
+        "label": "Convert to (default JPG)",
+        "type": "select",
+        "required": false,
+        "options": ["JPG", "PNG"]
+      },
+      {
+        "name": "quality",
+        "label": "JPG quality (40-100, default 90)",
+        "type": "number",
+        "required": false,
+        "placeholder": "90"
+      }
+    ],
+    "processorKey": "browser"
+  },
+  {
+    "name": "Split PDF",
+    "slug": "split-pdf",
+    "description": "Extract pages from a PDF or remove the ones you do not need, without uploading it.",
+    "category": "utility",
+    "inputFields": [
+      {
+        "name": "pdfData",
+        "label": "Upload PDF",
+        "type": "file",
+        "required": true,
+        "accept": ".pdf,application/pdf"
+      },
+      { "name": "pages", "label": "Pages", "type": "text", "required": true, "placeholder": "1-3, 7" },
+      {
+        "name": "mode",
+        "label": "What to do (default keep only these pages)",
+        "type": "select",
+        "required": false,
+        "options": ["keep only these pages", "remove these pages"]
+      }
+    ],
+    "processorKey": "browser"
+  },
+  {
+    "name": "JSON to CSV Converter",
+    "slug": "json-to-csv-converter",
+    "description": "Turn a JSON array into a CSV file for Excel or Google Sheets.",
+    "category": "developer",
+    "inputFields": [
+      {
+        "name": "json",
+        "label": "JSON",
+        "type": "textarea",
+        "required": true,
+        "placeholder": "[{\"name\":\"Ana\",\"city\":\"Leeds\"}]"
+      },
+      {
+        "name": "delimiter",
+        "label": "Separator (default comma)",
+        "type": "select",
+        "required": false,
+        "options": ["comma", "semicolon", "tab"]
+      }
+    ],
+    "processorKey": "browser"
   }
 ]

@@ -5,7 +5,7 @@ import { Download, RotateCcw, Share2 } from "lucide-react";
 import CopyButton from "./CopyButton";
 
 type Props = {
-  title?: string;
+  slug: string;
   value: string;
   onStartOver?: () => void;
 };
@@ -25,7 +25,31 @@ function parseHexPalette(text: string): string[] | null {
   }
 }
 
-export default function ResultPanel({ title = "Your file is ready!", value, onStartOver }: Props) {
+const textFormats: Record<string, { extension: string; mime: string }> = {
+  "json-formatter": { extension: "json", mime: "application/json" },
+  "json-to-csv-converter": { extension: "csv", mime: "text/csv" },
+  "markdown-to-html-converter": { extension: "html", mime: "text/html" },
+  "html-minifier": { extension: "html", mime: "text/html" },
+  "meta-tag-generator": { extension: "html", mime: "text/html" },
+  "css-minifier": { extension: "css", mime: "text/css" },
+  "javascript-minifier": { extension: "js", mime: "text/javascript" },
+  "xml-sitemap-generator": { extension: "xml", mime: "application/xml" }
+};
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(bytes < 100_000 ? 1 : 0)} KB`;
+  return `${(bytes / 1_000_000).toFixed(2)} MB`;
+}
+
+/** Size of the decoded file inside a base64 data URL. */
+function dataUrlBytes(dataUrl: string) {
+  const length = dataUrl.length - dataUrl.indexOf(",") - 1;
+  const padding = dataUrl.endsWith("==") ? 2 : dataUrl.endsWith("=") ? 1 : 0;
+  return Math.floor((length * 3) / 4) - padding;
+}
+
+export default function ResultPanel({ slug, value, onStartOver }: Props) {
+  const [dimensions, setDimensions] = useState("");
   const [shareStatus, setShareStatus] = useState("");
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState("");
   const isDataUrl = /^data:[^;]+;base64,/.test(value);
@@ -38,6 +62,7 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
     /(speech\?|translate_tts|\.mp3(\?|$)|\.wav(\?|$)|\.ogg(\?|$))/i.test(value);
   const isAudioResult = isAudioDataUrl || isAudioUrl;
   const hexPalette = parseHexPalette(value);
+  const title = slug === "qr-code-generator" ? "Your QR code is ready!" : isDataUrl ? "Your file is ready!" : "Your result is ready!";
 
   useEffect(() => {
     if (!isPdfDataUrl) {
@@ -86,14 +111,14 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
             : "img";
       const blob = dataUrlToBlob(value);
       if (!blob) return;
-      downloadBlob(blob, `tool-result.${extension}`);
+      downloadBlob(blob, `${slug}.${extension}`);
       return;
     }
 
     if (isAudioResult) {
       const anchor = document.createElement("a");
       anchor.href = value;
-      anchor.download = "tool-result.mp3";
+      anchor.download = "text-to-speech.mp3";
       anchor.click();
       return;
     }
@@ -111,28 +136,31 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
       const extension = extensionMap[dataUrlMime] || "bin";
       const blob = dataUrlToBlob(value);
       if (!blob) return;
-      downloadBlob(blob, `tool-result.${extension}`);
+      downloadBlob(blob, `${slug}.${extension}`);
       return;
     }
 
-    const blob = new Blob([value], { type: "text/plain;charset=utf-8" });
-    downloadBlob(blob, "tool-result.txt");
+    const format = textFormats[slug] || { extension: "txt", mime: "text/plain" };
+    // Excel needs the byte order mark to read accented letters in a CSV file.
+    const text = format.extension === "csv" ? `\uFEFF${value}` : value;
+    const fileName = slug === "xml-sitemap-generator" ? "sitemap" : slug;
+    downloadBlob(new Blob([text], { type: `${format.mime};charset=utf-8` }), `${fileName}.${format.extension}`);
   }
 
   async function shareResult() {
-    const sharePayload = {
-      title: "Tool result",
-      text: "Your generated file is ready."
-    };
-
     try {
-      if (navigator.share) {
-        await navigator.share(sharePayload);
+      const blob = isDataUrl ? dataUrlToBlob(value) : null;
+      const file = blob ? new File([blob], `${slug}.${blob.type.split("/")[1]?.replace("jpeg", "jpg") || "bin"}`, { type: blob.type }) : null;
+
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        setShareStatus("Shared");
+      } else if (!file && navigator.share) {
+        await navigator.share({ text: value.slice(0, 8000) });
         setShareStatus("Shared");
       } else {
-        const fallbackText = isDataUrl ? window.location.href : value.slice(0, 8000);
-        await navigator.clipboard.writeText(fallbackText);
-        setShareStatus("Copied");
+        await navigator.clipboard.writeText(isDataUrl ? window.location.href : value.slice(0, 8000));
+        setShareStatus(isDataUrl ? "Page link copied" : "Copied");
       }
     } catch {
       setShareStatus("Unable to share");
@@ -146,14 +174,26 @@ export default function ResultPanel({ title = "Your file is ready!", value, onSt
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-          <p className="mt-1 text-sm text-slate-600">Preview your result, then download, share, or start over.</p>
+          {isDataUrl ? (
+            <p className="mt-1 text-sm text-slate-600">
+              File size: <strong>{formatFileSize(dataUrlBytes(value))}</strong>
+              {isImageDataUrl && dimensions ? `, ${dimensions} px` : ""}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-slate-600">Check the result, then copy or download it.</p>
+          )}
         </div>
-        <CopyButton text={value} label={isDataUrl ? "Copy link" : "Copy"} />
+        {!isDataUrl && !isAudioResult ? <CopyButton text={value} label="Copy" /> : null}
       </div>
 
       <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
         {isImageDataUrl ? (
-          <img src={value} alt="Generated result" className="mx-auto h-auto max-h-[420px] w-full rounded-lg border border-slate-200 bg-white object-contain" />
+          <img
+            src={value}
+            alt="Preview of your result"
+            onLoad={(event) => setDimensions(`${event.currentTarget.naturalWidth} x ${event.currentTarget.naturalHeight}`)}
+            className="mx-auto h-auto max-h-[420px] w-full rounded-lg border border-slate-200 bg-white object-contain"
+          />
         ) : isPdfDataUrl ? (
           <iframe src={pdfPreviewUrl || value} title="PDF preview" className="h-[520px] w-full rounded-lg border border-slate-200 bg-white" />
         ) : isAudioResult ? (

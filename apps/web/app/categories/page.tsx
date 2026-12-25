@@ -8,7 +8,7 @@ import { getCategories, getToolsByCategory } from "@/lib/tools";
 export const metadata: Metadata = buildPageMetadata({
   title: "All Tool Categories - PDF, Image, AI & More | SmallDevTool",
   description:
-    "Browse every SmallDevTool category: PDF, image, AI, converters, text, developer and video tools. Pick a category and find the right free tool fast.",
+    "Browse all free SmallDevTool tools by category: PDF, image, calculators, security and network, text, developer, AI, video tools and converters.",
   path: "/categories",
   imageAlt: "SmallDevTool tool categories"
 });

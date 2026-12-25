@@ -17,7 +17,7 @@ const inter = Inter({
 
 const defaultTitle = "SmallDevTool - Free Online PDF, Image, AI & Developer Tools";
 const defaultDescription =
-  "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, fast results and secure handling on any device.";
+  "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, clear limits, and many run fully in your browser.";
 
 export const viewport: Viewport = {
   width: "device-width",

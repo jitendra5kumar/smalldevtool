@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getCategories, getCategoryBySlug, getToolsByCategory } from "@/lib/tools";
-import { absoluteUrl, breadcrumbSchema, buildPageMetadata, fitDescription, pickTitle, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, breadcrumbSchema, buildPageMetadata, pickTitle, SITE_NAME } from "@/lib/seo";
+import { categoryContent } from "@/lib/categoryContent";
 import JsonLd from "@/components/JsonLd";
 import ToolGrid from "@/components/ToolGrid";
 import ToolLayout from "@/components/ToolLayout";
@@ -27,23 +28,13 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 
   const count = getToolsByCategory(params.slug).length;
-  const lower = category.title.toLowerCase();
 
   return buildPageMetadata({
     title: pickTitle([
-      `Free ${category.title} Online - ${count} Tools, No Signup | ${SITE_NAME}`,
       `Free ${category.title} Online - ${count} Tools | ${SITE_NAME}`,
       `Free ${category.title} Online | ${SITE_NAME}`
     ]),
-    description: fitDescription([
-      `Browse ${count} free ${lower} online. ${category.description}`,
-      "No sign-up needed, fast results and secure handling on any device.",
-      `Every ${lower.replace(/ tools$/, "")} tool opens right in your browser.`,
-      "Open a tool, add your input and get a result in seconds.",
-      "Free to use with no watermark, registration or software to install.",
-      "No sign-up needed.",
-      "Free and fast."
-    ]),
+    description: categoryContent[category.slug].description,
     path: `/category/${params.slug}`,
     imageAlt: `${category.title} - free online tools`
   });
@@ -57,12 +48,12 @@ export default function CategoryPage({ params }: Props) {
   const toolList = getToolsByCategory(params.slug);
   if (!toolList.length) notFound();
   const otherCategories = getCategories().filter((item) => item.slug !== category.slug);
-  const lower = category.title.toLowerCase();
+  const content = categoryContent[category.slug];
 
   return (
     <ToolLayout
       title={category.title}
-      description={category.description}
+      description={content.intro}
       badge="Category"
       breadcrumbs={[
         { label: "Home", href: "/" },
@@ -101,26 +92,43 @@ export default function CategoryPage({ params }: Props) {
 
       <section aria-labelledby="category-tools-heading">
         <h2 id="category-tools-heading" className="mb-4 text-2xl font-semibold text-slate-900">
-          All {lower} ({toolList.length})
+          All {category.title} ({toolList.length})
         </h2>
         <ToolGrid tools={toolList} />
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-900">About our {lower}</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
-          {category.description} Every tool in this category is free, works in your browser and does not require an
-          account. Pick the tool that matches your task, add your input and get the result in a few seconds. You can
-          also read our{" "}
-          <Link href="/blog" className="font-semibold text-primary hover:text-teal-700">
-            guides and tutorials
-          </Link>{" "}
-          to learn best practices, or use the{" "}
-          <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">
-            tool finder
-          </Link>{" "}
-          to search by keyword.
-        </p>
+        <h2 className="text-xl font-semibold text-slate-900">Which tool do you need?</h2>
+        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          {content.tasks.map((item) => (
+            <li key={item.slug} className="rounded-lg border border-slate-200 p-4 text-sm leading-6 text-slate-600">
+              {item.task}:{" "}
+              <Link href={`/tools/${item.slug}`} className="font-semibold text-primary hover:text-teal-700">
+                {item.anchor}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
+        <h2 className="text-xl font-semibold text-slate-900">{content.advice.title}</h2>
+        <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+          {content.advice.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p>
+            Not sure where to look? Use the{" "}
+            <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">
+              tool finder
+            </Link>{" "}
+            or read our{" "}
+            <Link href="/blog" className="font-semibold text-primary hover:text-teal-700">
+              guides
+            </Link>
+            .
+          </p>
+        </div>
       </section>
 
       <nav aria-label="Other categories">

@@ -136,7 +136,7 @@ export function buildPageMetadata(input: PageMetaInput): Metadata {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Tool pages: title / description                                           */
+/*  Tool pages: copy, title and description                                   */
 /* -------------------------------------------------------------------------- */
 
 /** Applies hand-written SEO copy (if any) to a tool. Server-side only - do not pass the result to client components. */
@@ -148,278 +148,13 @@ export function withSeoOverrides(tool: ToolConfig): ToolConfig {
 
 export function getToolMetaTitle(tool: ToolConfig) {
   const manual = tool.seo?.metaTitle ? cleanWhitespace(tool.seo.metaTitle) : "";
-  if (manual && manual.length >= 50 && manual.length <= 60) return manual;
+  if (manual && manual.length <= 60) return manual;
 
-  const name = tool.name;
-  return pickTitle([
-    `Free ${name} Online - Fast, Secure & No Signup | ${SITE_NAME}`,
-    `Free ${name} Online - Fast & Secure | ${SITE_NAME}`,
-    `${name} - Free Online Tool, No Signup | ${SITE_NAME}`,
-    `${name} - Free Online Tool | ${SITE_NAME}`,
-    `${name} Online - Free | ${SITE_NAME}`,
-    `Free ${name} Online | ${SITE_NAME}`,
-    `${name} Online | ${SITE_NAME}`
-  ]);
+  return pickTitle([`${tool.name} - Free Online Tool | ${SITE_NAME}`, `${tool.name} Online | ${SITE_NAME}`, `${tool.name} | ${SITE_NAME}`]);
 }
 
 export function getToolMetaDescription(tool: ToolConfig) {
-  const name = tool.name;
-  const lower = name.toLowerCase();
-  const manual = tool.seo?.metaDescription ? ensureSentence(tool.seo.metaDescription) : "";
-  const fillers = [
-    `Use the free online ${lower} - no sign-up needed.`,
-    "Fast, secure and works on any device.",
-    "Get results in seconds.",
-    "Free to use, with no registration or watermark.",
-    "Results appear in seconds.",
-    "Nothing to install - open the page and start.",
-    "Try it now."
-  ];
-
-  if (manual) {
-    if (manual.length >= 140 && manual.length <= 160) return manual;
-    return fitDescription([manual, ...fillers]);
-  }
-
-  return fitDescription([tool.description, ...fillers]);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Tool pages: on-page SEO content                                           */
-/* -------------------------------------------------------------------------- */
-
-export type ToolSeoContent = {
-  about?: { title: string; paragraphs: string[] };
-  howTo: NonNullable<NonNullable<ToolConfig["seo"]>["howTo"]>;
-  features?: NonNullable<ToolConfig["seo"]>["features"];
-  useCases?: NonNullable<ToolConfig["seo"]>["useCases"];
-  comparison?: NonNullable<ToolConfig["seo"]>["comparison"];
-  faqs: NonNullable<NonNullable<ToolConfig["seo"]>["faqs"]>;
-  closing?: NonNullable<ToolConfig["seo"]>["closing"];
-};
-
-type Bucket = ToolCategoryKey | "calculator" | "security" | "network";
-
-function getBucket(tool: ToolConfig): Bucket {
-  const source = `${tool.slug} ${tool.name}`.toLowerCase();
-  if (/calculator/.test(source)) return "calculator";
-  if (tool.category === "security" && !/dns|ssl/.test(source)) return "security";
-  if (/dns|ssl|ip-address|http-header|uptime/.test(source)) return "network";
-  return getPrimaryCategoryForTool(tool);
-}
-
-const bucketIntro: Record<Bucket, string> = {
-  "pdf-tools":
-    "PDF is the standard format for contracts, invoices, study material and forms, yet reshaping a PDF usually needs paid desktop software. This tool does the job online, so you can finish the task from any device without installing anything.",
-  "image-tools":
-    "Images drive websites, social posts, documents and online stores, and they often need to be resized, converted or cleaned up before they can be used. This tool handles that step online so you can move on quickly.",
-  "ai-tools":
-    "Starting from a blank page is slow. This tool gives you a set of ready-to-use ideas based on your input, which you can use as they are or edit to match your own voice.",
-  "developer-tools":
-    "Small coding chores such as formatting, encoding or testing add up over a day. This tool keeps them one click away so you can stay focused on the actual project.",
-  converters:
-    "Different apps and platforms expect different formats, and converting between them by hand is tedious and error-prone. This tool converts your content online and returns a clean result.",
-  "text-tools":
-    "Writers, marketers and students regularly need to check, clean up or reshape text. This tool takes care of that routine work so you can spend your time on the content itself.",
-  "video-tools":
-    "Creators spend a lot of time on titles, tags and metadata around each video. This tool speeds up that part of the workflow so more of your time goes into making content.",
-  calculator:
-    "Everyday maths such as dates, percentages and repayments is easy to get wrong when done by hand. This calculator gives you a quick, clear answer you can double-check at a glance.",
-  security:
-    "Good security habits start with strong, correctly generated values. This tool produces or checks them for you so you can apply them in your own accounts and projects.",
-  network:
-    "When a website or server misbehaves, the first step is to look at what is publicly visible. This tool fetches that information for you and presents it in a readable way."
-};
-
-const bucketUseCases: Record<Bucket, Array<{ title: string; description: string }>> = {
-  "pdf-tools": [
-    { title: "Work and business documents", description: "Prepare reports, invoices and contracts so they can be shared or submitted without format issues." },
-    { title: "Students and teachers", description: "Handle assignments, notes and study material when a portal asks for a specific file type or size." },
-    { title: "Online forms and applications", description: "Get documents ready for job, visa or college applications that enforce strict upload requirements." }
-  ],
-  "image-tools": [
-    { title: "Websites and blogs", description: "Prepare lighter, correctly sized images that help pages load faster." },
-    { title: "Social media and marketing", description: "Adjust pictures to the dimensions and formats that each platform expects." },
-    { title: "Online stores", description: "Keep product photos consistent and tidy before uploading them to a catalogue." }
-  ],
-  "ai-tools": [
-    { title: "Content creators", description: "Get fresh angles and wording when you are short on ideas for a new post or video." },
-    { title: "Small businesses and freelancers", description: "Draft names, bios and short copy quickly, then refine the best options." },
-    { title: "Marketers", description: "Generate several variations to test, instead of writing each one from scratch." }
-  ],
-  "developer-tools": [
-    { title: "Debugging and testing", description: "Check a value or snippet quickly without opening a full editor or writing a script." },
-    { title: "Code reviews and documentation", description: "Clean up data and markup before pasting it into pull requests or docs." },
-    { title: "Learning and teaching", description: "See how a format or encoding behaves by trying small examples in real time." }
-  ],
-  converters: [
-    { title: "Sharing across platforms", description: "Convert content into the format a colleague, client or website actually accepts." },
-    { title: "Web projects", description: "Prepare assets and snippets in the form your site or app needs." },
-    { title: "One-off tasks", description: "Finish a quick conversion without installing software you will rarely use." }
-  ],
-  "text-tools": [
-    { title: "Blogging and SEO", description: "Review and polish copy so titles, descriptions and body text read well and stay within limits." },
-    { title: "Academic and professional writing", description: "Check drafts and tidy up text before you submit or publish it." },
-    { title: "Social and marketing copy", description: "Adjust wording and formatting to suit different channels and audiences." }
-  ],
-  "video-tools": [
-    { title: "YouTube creators", description: "Prepare titles and tags that describe each upload clearly and match what viewers search for." },
-    { title: "Social video teams", description: "Keep metadata consistent across many videos and channels." },
-    { title: "Agencies and freelancers", description: "Speed up repeat work for clients who publish video regularly." }
-  ],
-  calculator: [
-    { title: "Personal planning", description: "Check dates, discounts or repayments before making a decision." },
-    { title: "Work and study", description: "Get a fast answer for reports, assignments or quick estimates." },
-    { title: "Double-checking figures", description: "Confirm a number you calculated elsewhere without opening a spreadsheet." }
-  ],
-  security: [
-    { title: "Account setup", description: "Create or check values before using them for a new account or service." },
-    { title: "Development and testing", description: "Generate sample hashes or credentials for staging environments and demos." },
-    { title: "Security awareness", description: "See how strong or weak a value is so you can improve your habits." }
-  ],
-  network: [
-    { title: "Website owners", description: "Verify that a domain, certificate or server responds the way you expect." },
-    { title: "Developers and sysadmins", description: "Troubleshoot configuration issues without opening a terminal." },
-    { title: "SEO and marketing teams", description: "Check technical basics that can affect crawling, speed and trust." }
-  ]
-};
-
-const fileBuckets = new Set<Bucket>(["pdf-tools", "image-tools"]);
-
-function describeFields(tool: ToolConfig) {
-  const labels = tool.inputFields
-    .filter((field) => field.type !== "file")
-    .map((field) => field.label.replace(/\s*\(.*?\)\s*/g, " ").trim().toLowerCase())
-    .filter(Boolean)
-    .slice(0, 3);
-  if (!labels.length) return "";
-  if (labels.length === 1) return labels[0];
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-}
-
-function acceptsFiles(tool: ToolConfig) {
-  return tool.inputFields.some((field) => field.type === "file");
-}
-
-export function getToolSeoContent(tool: ToolConfig): ToolSeoContent {
-  const seo = tool.seo;
-  const bucket = getBucket(tool);
-  const name = tool.name;
-  const lower = name.toLowerCase();
-  const fileTool = acceptsFiles(tool) || fileBuckets.has(bucket);
-  const fields = describeFields(tool);
-  const category = getCategoryBySlug(getPrimaryCategoryForTool(tool));
-
-  const generatedHowTo = {
-    title: `How to use the ${name}`,
-    steps: [
-      fileTool
-        ? {
-            title: "Add your file",
-            description: "Upload the file you want to work with by selecting it or dragging it into the upload box. Check the accepted formats shown on the form."
-          }
-        : {
-            title: "Enter your details",
-            description: fields
-              ? `Fill in the form - for example ${fields}. Only the fields marked as required must be completed.`
-              : "Fill in the form with your input. Only the fields marked as required must be completed."
-          },
-      {
-        title: "Run the tool",
-        description: `Click the run button. The ${lower} processes your request and shows its progress, which usually takes just a few seconds.`
-      },
-      {
-        title: "Review and use the result",
-        description: fileTool
-          ? "Preview the output, then download it or share it. If it is not quite right, start over with different settings."
-          : "Check the output, then copy it or download it. If you want a different outcome, adjust your input and run it again."
-      }
-    ]
-  };
-
-  const generatedFeatures = {
-    title: `Why use this ${lower}`,
-    items: [
-      { title: "Free to use", description: "There is no payment step and no hidden limit on basic usage." },
-      { title: "No account needed", description: "Open the page, use the tool and leave - there is nothing to register." },
-      { title: "Works on any device", description: "The interface adapts to phones, tablets and desktops in any modern browser." },
-      {
-        title: "Handled with care",
-        description: fileTool
-          ? "Files are sent over HTTPS and temporary copies are removed automatically after processing."
-          : "Your input is sent over HTTPS and used only to produce your result."
-      }
-    ]
-  };
-
-  const generatedFaqs = [
-    {
-      question: `How does the ${lower} work?`,
-      answer: fileTool
-        ? "Upload your file, start the tool and wait a few seconds. The processed result appears in the result panel, ready to preview or download."
-        : "Fill in the form, start the tool and the result appears below the form within moments. You can copy it, download it or run it again with different input."
-    },
-    {
-      question: `Is this ${lower} really free?`,
-      answer: "Yes. You can use it as often as you need without paying or creating an account."
-    },
-    {
-      question: "Do I need to sign up or install anything?",
-      answer: "No. You use the tool from a web page, so there is no software to install and no registration step."
-    },
-    {
-      question: fileTool ? "Is it safe to upload my files?" : "Is my input kept private?",
-      answer: fileTool
-        ? "Files are transferred over an encrypted HTTPS connection and temporary copies are deleted automatically after processing. As with any online tool, avoid uploading documents that contain highly sensitive information."
-        : "Your input travels over an encrypted HTTPS connection and is used only to generate your result. As with any online tool, avoid entering passwords or other secrets you would not want to share."
-    },
-    {
-      question: "Which devices and browsers are supported?",
-      answer: "Any modern browser on desktop, tablet or mobile works, including current versions of Chrome, Edge, Firefox and Safari."
-    }
-  ];
-
-  const generatedAbout = {
-    title: `About the ${name}`,
-    paragraphs: [
-      `${ensureSentence(tool.description)} You use it through a simple web form, so you can get a usable result in a few seconds without creating an account or installing software.`,
-      bucketIntro[bucket]
-    ]
-  };
-
-  const content: ToolSeoContent = {
-    howTo: seo?.howTo || generatedHowTo,
-    features: seo?.features || generatedFeatures,
-    useCases: seo?.useCases || {
-      title: `Common uses for the ${lower}`,
-      items: bucketUseCases[bucket]
-    },
-    comparison: seo?.comparison,
-    faqs: seo?.faqs?.length ? seo.faqs : generatedFaqs,
-    closing: seo?.closing
-  };
-
-  // Hand-written SEO copy is used as-is. A short "About" section is only added when the page
-  // would otherwise have fewer than ~300 words of supporting content.
-  if (!seo || contentWordCount(content) < 300) content.about = generatedAbout;
-
-  return content;
-}
-
-export function contentWordCount(content: ToolSeoContent) {
-  const text = [
-    ...(content.about?.paragraphs || []),
-    content.howTo.title,
-    ...content.howTo.steps.flatMap((step) => [step.title, step.description, ...(step.bullets || [])]),
-    content.features?.title || "",
-    ...(content.features?.items.flatMap((item) => [item.title, item.description]) || []),
-    content.useCases?.title || "",
-    ...(content.useCases?.items.flatMap((item) => [item.title, item.description, ...(item.bullets || [])]) || []),
-    ...(content.comparison?.paragraphs || []),
-    ...content.faqs.flatMap((faq) => [faq.question, faq.answer]),
-    ...(content.closing?.paragraphs || [])
-  ].join(" ");
-  return countWords(text);
+  return fitDescription([tool.seo?.metaDescription || tool.description, tool.description], 110);
 }
 
 export function getToolCategoryLabel(tool: ToolConfig) {
@@ -493,17 +228,16 @@ export function faqSchema(faqs: Array<{ question: string; answer: string }>) {
   };
 }
 
-const applicationCategoryByBucket: Record<Bucket, string> = {
+const applicationCategories: Record<ToolCategoryKey, string> = {
   "pdf-tools": "BusinessApplication",
   "image-tools": "MultimediaApplication",
   "ai-tools": "UtilitiesApplication",
   "developer-tools": "DeveloperApplication",
+  calculators: "UtilitiesApplication",
+  "security-network-tools": "SecurityApplication",
   converters: "UtilitiesApplication",
   "text-tools": "UtilitiesApplication",
-  "video-tools": "MultimediaApplication",
-  calculator: "UtilitiesApplication",
-  security: "SecurityApplication",
-  network: "DeveloperApplication"
+  "video-tools": "MultimediaApplication"
 };
 
 export function toolSchema(tool: ToolConfig, description: string) {
@@ -514,7 +248,7 @@ export function toolSchema(tool: ToolConfig, description: string) {
     name: tool.name,
     url: absoluteUrl(`/tools/${tool.slug}`),
     description,
-    applicationCategory: applicationCategoryByBucket[getBucket(tool)],
+    applicationCategory: applicationCategories[getPrimaryCategoryForTool(tool)],
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript. Works in all modern browsers.",
     isAccessibleForFree: true,

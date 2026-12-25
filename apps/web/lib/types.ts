@@ -6,6 +6,7 @@ export type ToolInputField = {
   options?: string[];
   accept?: string;
   multiple?: boolean;
+  placeholder?: string;
 };
 
 export type ToolConfig = {
@@ -58,6 +59,12 @@ export type ToolConfig = {
       paragraphs: string[];
     };
     schemaFeatures?: string[];
+    /** Real input and output of the tool. */
+    example?: { input: string; output: string; note?: string };
+    limits?: string[];
+    troubleshooting?: Array<{ problem: string; fix: string }>;
+    /** Slugs of the tools that fit best next to this one. */
+    related?: string[];
   };
 };
 

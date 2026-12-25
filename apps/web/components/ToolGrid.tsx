@@ -1,8 +1,8 @@
-import { ToolConfig } from "@/lib/types";
+import { ToolSummary } from "@/lib/categories";
 import ToolCard from "./ToolCard";
 
 type Props = {
-  tools: ToolConfig[];
+  tools: ToolSummary[];
 };
 
 export default function ToolGrid({ tools }: Props) {

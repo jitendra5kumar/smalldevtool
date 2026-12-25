@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import CategoryToolFinder from "@/components/CategoryToolFinder";
 import { buildPageMetadata } from "@/lib/seo";
-import { getCategories, tools } from "@/lib/tools";
+import { getCategories, getToolSummaries } from "@/lib/tools";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Find the Right Online Tool by Category | SmallDevTool",
@@ -24,7 +24,7 @@ export default function CategoryFinderPage() {
         </p>
       </section>
 
-      <CategoryToolFinder tools={tools} categories={categories} />
+      <CategoryToolFinder tools={getToolSummaries()} categories={categories} />
     </main>
   );
 }

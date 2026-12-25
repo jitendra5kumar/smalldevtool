@@ -272,7 +272,7 @@ export default function PdfInteractiveEditor({ pdfDataUrl, fileName }: Props) {
       </div>
 
       <p className="mb-3 text-xs text-slate-500">
-        Document me directly click karke same line me text edit karein, phir Download Edited PDF karein.
+        Click on the text below and type to edit it, then choose Download Edited PDF. "Download Word" gives you the converted original without your edits.
       </p>
 
       <div

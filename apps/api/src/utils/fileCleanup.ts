@@ -50,7 +50,7 @@ export async function cleanupOldTempFiles(tempDirArg?: string, olderThanMs = 60 
         const full = path.join(tempDir, name);
         const st = await fs.promises.stat(full);
         if (now - st.mtimeMs > olderThanMs) {
-          await fs.promises.rm(full, { force: true }).catch(() => {});
+          await fs.promises.rm(full, { recursive: true, force: true }).catch(() => {});
         }
       } catch {
         // ignore

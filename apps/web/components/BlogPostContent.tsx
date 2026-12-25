@@ -50,6 +50,7 @@ export default function BlogPostContent({ post, contentHtml }: { post: BlogPost;
             <p className="text-sm text-slate-500">
               <time dateTime={new Date(post.date).toISOString()}>
                 {new Date(post.date).toLocaleDateString("en-US", {
+                  timeZone: "UTC",
                   year: "numeric",
                   month: "long",
                   day: "numeric"
@@ -95,7 +96,10 @@ export default function BlogPostContent({ post, contentHtml }: { post: BlogPost;
 
       {/* Content */}
       <div className="prose prose-lg max-w-none dark:prose-invert">
-        <style>{`
+        <style
+          // Raw CSS: as a text child, React escapes its quotes on the server and hydration fails.
+          dangerouslySetInnerHTML={{
+            __html: `
           .prose {
             --tw-prose-body: #475569;
             --tw-prose-headings: #1e293b;
@@ -258,7 +262,9 @@ export default function BlogPostContent({ post, contentHtml }: { post: BlogPost;
             border-top: 1px solid #e2e8f0;
             margin: 2rem 0;
           }
-        `}</style>
+        `
+          }}
+        />
         <div className="prose-html" dangerouslySetInnerHTML={{ __html: contentHtml }} />
       </div>
 

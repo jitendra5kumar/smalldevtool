@@ -8,7 +8,7 @@ import {
   Type,
   Video
 } from "lucide-react";
-import type { ToolCategoryKey } from "@/lib/tools";
+import type { ToolCategoryKey } from "@/lib/categories";
 
 type Props = {
   slug: string;

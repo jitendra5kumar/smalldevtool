@@ -1,10 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ToolConfig } from "@/lib/types";
-import { getAudienceCategory } from "@/lib/tools";
+import { ToolSummary, getAudienceCategory } from "@/lib/categories";
 import ToolGlyph from "./ToolGlyph";
 
-export default function ToolCard({ tool }: { tool: ToolConfig }) {
+export default function ToolCard({ tool }: { tool: ToolSummary }) {
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-panel sm:p-6">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/80 via-secondary/80 to-accent/80 opacity-70" />
@@ -26,6 +25,7 @@ export default function ToolCard({ tool }: { tool: ToolConfig }) {
         className="relative mt-6 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-900 hover:text-white"
       >
         Open Tool
+        <span className="sr-only">: {tool.name}</span>
         <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </Link>
     </article>
