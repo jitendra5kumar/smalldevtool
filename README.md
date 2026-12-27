@@ -13,3 +13,5 @@ Untitled API Key (2026-04-05 14:45:34)
 
 docker compose down
 docker compose up -d --build
+
+good
