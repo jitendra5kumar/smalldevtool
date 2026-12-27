@@ -3,13 +3,17 @@ import CategoryToolFinder from "@/components/CategoryToolFinder";
 import { buildPageMetadata } from "@/lib/seo";
 import { getCategories, getToolSummaries } from "@/lib/tools";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Find the Right Online Tool by Category | SmallDevTool",
-  description:
-    "Pick a category, type a keyword and jump straight to the free online tool you need. Search PDF, image, AI, text, converter and developer tools in seconds.",
-  path: "/categories/find",
-  imageAlt: "Find tools by category"
-});
+export const metadata: Metadata = {
+  ...buildPageMetadata({
+    title: "Find the Right Online Tool by Category | SmallDevTool",
+    description:
+      "Pick a category, type a keyword and jump straight to the free online tool you need. Search PDF, image, AI, text, converter and developer tools in seconds.",
+    path: "/categories/find",
+    imageAlt: "Find tools by category"
+  }),
+  // Search UI that repeats the homepage tool list: keep it out of the index, but let crawlers follow its links.
+  robots: { index: false, follow: true }
+};
 
 export default function CategoryFinderPage() {
   const categories = getCategories();

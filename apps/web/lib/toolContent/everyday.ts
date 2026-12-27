@@ -180,7 +180,7 @@ export const everydayContent: Record<string, ToolSeo> = {
     keywords: ["random address generator", "sample us address", "test address for forms", "dummy address"],
     howTo: "How to generate a sample address",
     steps: [
-      ["Enter a country code", "US, UK, IN or CA. Leave it empty for the US."],
+      ["Enter a country", "US, UK, India or Canada, as a name or a code such as IN. Leave it empty for the US."],
       ["Run the tool", "You get one address on a single line."],
       ["Repeat for more", "Run it again for each address you need."]
     ],
@@ -190,7 +190,7 @@ export const everydayContent: Record<string, ToolSeo> = {
       ["Demos and screenshots", "Show a product without a customer's data."],
       ["Database samples", "Fill a development database with neutral records."]
     ],
-    limits: ["Street and postal code are random and do not match the city.", "No state, province or phone number.", "Other country codes give a US-style address.", "Street names are English for every country."],
+    limits: ["Street and postal code are random and do not match the city.", "No state, province or phone number.", "Other countries give a US-style address.", "Street names are English for every country."],
     fixes: [
       ["A shop or map rejects the address", "It checks that addresses exist, and this one does not. For payment tests, use the test addresses in your provider's documentation."],
       ["The form wants a state", "Add one yourself. The generator does not include it."],
@@ -206,12 +206,12 @@ export const everydayContent: Record<string, ToolSeo> = {
     related: ["random-name-generator", "fake-email-generator", "random-number-generator", "json-to-csv-converter"]
   }),
   "fake-email-generator": defineContent({
-    title: "Fake Email Generator - Sample Addresses for Testing",
-    description: "Generate up to 30 sample email addresses for testing forms and databases. Learn why example.com is the safest domain for tests.",
-    h1: "Fake Email Generator for Test Data",
-    intro: "Create a list of realistic email addresses to test sign-up forms, imports and databases. This tool makes addresses only. It does not provide an inbox.",
+    title: "Fake Email Generator - Random Email Addresses for Tests",
+    description: "Free random email generator: create up to 30 fake email addresses to test forms and databases. Addresses only, no inbox. Copy the list in one click.",
+    h1: "Fake Email Generator - Random Email Addresses for Testing",
+    intro: "Generate a list of random, realistic email addresses to test sign-up forms, imports and databases. This tool makes addresses only. It does not provide an inbox.",
     keyword: "fake email generator",
-    keywords: ["sample email addresses", "test email generator", "dummy email list", "random email generator"],
+    keywords: ["random email generator", "email address generator", "email username generator", "dummy email addresses for testing", "test email generator"],
     howTo: "How to generate test email addresses",
     steps: [
       ["Add a name if you like", "It is used as the first part of every address."],
@@ -231,6 +231,7 @@ export const everydayContent: Record<string, ToolSeo> = {
       ["I got fewer addresses than I asked for", "With a fixed name there are fewer combinations. Run it again or leave the name empty."]
     ],
     faqs: [
+      ["How do I generate an email address from a name?", "Type the name in the first field. It becomes the part before the @ sign, with random numbers added to most addresses so that they differ. Leave it empty to get random first and last names."],
       ["Can I receive email at these addresses?", "No. This tool only writes addresses. It does not create mailboxes."],
       ["Why should I use example.com?", "It is reserved for documentation and testing (RFC 2606), so your test mail cannot reach a real person."],
       ["Is it safe to use mailinator.com addresses?", "Anyone can read a public Mailinator inbox. Never use one for an account that matters."],

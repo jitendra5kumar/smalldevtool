@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { fixGrammar, rewordText } from "./textFallbacks.js";
 
 let hasLoggedOpenAiError = false;
 
@@ -128,11 +129,7 @@ export const seoContentProcessors: Record<string, (input: Record<string, any>) =
     );
     if (ai) return ai;
 
-    return source
-      .replace(/\s+/g, " ")
-      .replace(/\bvery\b/gi, "highly")
-      .replace(/\bimportant\b/gi, "essential")
-      .replace(/\bgood\b/gi, "effective");
+    return rewordText(source, String(tone));
   },
 
   keywordDensityChecker: ({ text = "", keyword = "" }) => {
@@ -268,10 +265,7 @@ export const seoContentProcessors: Record<string, (input: Record<string, any>) =
     );
     if (ai) return ai;
 
-    return source
-      .replace(/\s+/g, " ")
-      .replace(/\s([,.!?])/g, "$1")
-      .replace(/(^|[.!?]\s+)([a-z])/g, (_m, p1, p2) => `${p1}${p2.toUpperCase()}`);
+    return fixGrammar(source);
   },
 
   paraphrasingTool: async ({ text = "", mode = "standard" }) => {
@@ -284,11 +278,7 @@ export const seoContentProcessors: Record<string, (input: Record<string, any>) =
     );
     if (ai) return ai;
 
-    return source
-      .replace(/\bimportant\b/gi, "crucial")
-      .replace(/\bshow\b/gi, "demonstrate")
-      .replace(/\bhelp\b/gi, "assist")
-      .replace(/\buse\b/gi, "utilize");
+    return rewordText(source, String(mode));
   },
 
   seoTitleGenerator: async ({ keyword = "", intent = "informational" }) => {

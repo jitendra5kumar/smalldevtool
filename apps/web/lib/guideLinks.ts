@@ -15,7 +15,8 @@ const toolSlugsByPost: Record<string, string[]> = {
   "text-tools-productivity-hacks": ["word-counter", "text-case-converter", "plagiarism-checker"],
   "color-theory-web-design": ["color-picker-tool", "color-palette-generator", "image-color-picker"],
   "seo-tools-ranking-optimization": ["meta-tag-analyzer", "xml-sitemap-generator", "keyword-density-checker"],
-  "password-generator-security-best-practices": ["password-generator", "password-strength-checker", "bcrypt-generator"]
+  "password-generator-security-best-practices": ["password-generator", "password-strength-checker", "bcrypt-generator"],
+  "video-compression-streaming-guide": ["youtube-title-generator", "youtube-tag-generator"]
 };
 
 export function getToolSlugsForPost(postSlug: string) {

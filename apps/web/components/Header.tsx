@@ -1,10 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown, Menu, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronDown, Menu, Search, Sparkles, X } from "lucide-react";
 import type { ToolCategoryKey } from "@/lib/categories";
 import ToolGlyph from "./ToolGlyph";
+
+const ToolSearchDialog = dynamic(() => import("./ToolSearchDialog"), { ssr: false });
 
 type NavTool = { slug: string; name: string; description: string };
 type NavSection = { label: string; href: string; category: ToolCategoryKey; tools: NavTool[] };
@@ -17,6 +20,22 @@ function shortDescription(text: string, max = 70) {
 
 export default function Header({ sections, categories }: { sections: NavSection[]; categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  // Press "/" anywhere outside a text field to search.
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = target?.closest?.("input, textarea, select, [contenteditable='true'], dialog");
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || typing) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+
   const mainSections = sections.filter((section) => section.label !== "Converters");
   const quickToolLinks = [
     { label: "DNS Lookup Tool", href: "/tools/dns-lookup-tool" },
@@ -120,12 +139,6 @@ export default function Header({ sections, categories }: { sections: NavSection[
             ))}
 
             <Link
-              href="/categories/find"
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
-            >
-              Find Tool
-            </Link>
-            <Link
               href="/blog"
               className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
             >
@@ -133,15 +146,33 @@ export default function Header({ sections, categories }: { sections: NavSection[
             </Link>
           </nav>
 
-          <button
-            type="button"
-            aria-label="Toggle mobile menu"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((state) => !state)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/85 text-slate-700 transition hover:border-slate-300 hover:bg-white lg:hidden"
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+          <div className="flex items-center gap-2">
+            {/* A real link, so search also works before JavaScript has loaded. */}
+            <Link
+              href="/categories/find"
+              aria-label="Search tools"
+              title="Search tools (press /)"
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                setMobileOpen(false);
+                setSearchOpen(true);
+              }}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white/85 px-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-white"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+            </Link>
+            <button
+              type="button"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((state) => !state)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/85 text-slate-700 transition hover:border-slate-300 hover:bg-white lg:hidden"
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
@@ -226,6 +257,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
           </nav>
         )}
       </div>
+      {searchOpen && <ToolSearchDialog onClose={closeSearch} />}
     </header>
   );
 }

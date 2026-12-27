@@ -4,16 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronDown } from "lucide-react";
 import { ToolCategory, ToolSummary, isToolInCategory } from "@/lib/categories";
+import { searchTools } from "@/lib/toolSearch";
 import ToolGrid from "./ToolGrid";
 
 type Props = {
   tools: ToolSummary[];
   categories: ToolCategory[];
 };
-
-function normalize(value: string) {
-  return value.toLowerCase().trim().replace(/\s+/g, " ");
-}
 
 export default function CategoryToolFinder({ tools, categories }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -24,16 +21,14 @@ export default function CategoryToolFinder({ tools, categories }: Props) {
     if (initialQuery) setQuery(initialQuery);
   }, []);
 
-  const filteredTools = useMemo(() => {
-    const normalizedQuery = normalize(query);
-
-    return tools.filter((tool) => {
-      const matchesCategory = selectedCategory === "all" || isToolInCategory(tool, selectedCategory);
-      const searchableText = normalize(`${tool.name} ${tool.description} ${tool.slug}`);
-      const matchesQuery = normalizedQuery.split(" ").every((word) => searchableText.includes(word));
-      return matchesCategory && matchesQuery;
-    });
-  }, [query, selectedCategory, tools]);
+  const { results: filteredTools, exact } = useMemo(
+    () =>
+      searchTools(
+        tools.filter((tool) => selectedCategory === "all" || isToolInCategory(tool, selectedCategory)),
+        query
+      ),
+    [query, selectedCategory, tools]
+  );
 
   return (
     <section className="space-y-6">
@@ -109,6 +104,10 @@ export default function CategoryToolFinder({ tools, categories }: Props) {
           </Link>
         ) : null}
       </div>
+
+      {!exact && filteredTools.length > 0 && (
+        <p className="text-sm text-slate-600">No tool matches every word. These are the closest ones.</p>
+      )}
 
       {filteredTools.length ? (
         <ToolGrid tools={filteredTools} />

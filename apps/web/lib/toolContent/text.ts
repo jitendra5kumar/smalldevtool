@@ -19,7 +19,7 @@ export const textContent: Record<string, ToolSeo> = {
       ["Change the audience", "Turn a formal report into a friendlier newsletter."],
       ["Get unstuck", "See another way to phrase a paragraph you are not happy with."]
     ],
-    limits: ["Rewriting is done by an AI service. When it is not available, only a few common words are replaced.", "Long texts may be cut off, so work in sections.", "It does not add sources or check facts."],
+    limits: ["Rewriting is done by an AI service. When it is not available, a basic word list swaps common words and phrases, and the tool tells you if nothing changed.", "Long texts may be cut off, so work in sections.", "It does not add sources or check facts."],
     fixes: [
       ["Only one or two words changed", "The AI service was not available for that run. Try again later."],
       ["The ending is missing", "The text was too long for one run. Split it into shorter sections."],
@@ -52,7 +52,7 @@ export const textContent: Record<string, ToolSeo> = {
       ["Simplify", "Try a clearer version of a complicated sentence."],
       ["Language learning", "See how the same idea can be expressed differently."]
     ],
-    limits: ["Rephrasing is done by an AI service. When it is not available, only a few words are swapped for synonyms.", "It does not add citations.", "Technical and legal wording may lose precision."],
+    limits: ["Rephrasing is done by an AI service. When it is not available, a basic word list swaps common words and phrases, and the tool tells you if nothing changed.", "It does not add citations.", "Technical and legal wording may lose precision."],
     fixes: [
       ["The text barely changed", "The AI service was not available, or the text was very short. Try again later, or paste a full sentence."],
       ["A technical term was replaced", "Put it back by hand. Terms should stay the same throughout a document."],
@@ -86,9 +86,9 @@ export const textContent: Record<string, ToolSeo> = {
       ["Copied text", "Fix the double spaces and lost capitals that come from PDFs."],
       ["Second language", "Get a cleaner version of a sentence you are unsure about."]
     ],
-    limits: ["Full grammar correction uses an AI service. When it is not available, only spacing, punctuation gaps and capital letters are fixed.", "Changes are not marked or explained.", "Paragraph breaks may be removed."],
+    limits: ["Full grammar correction uses an AI service. When it is not available, a basic clean-up fixes spacing, capitals, missing apostrophes, common misspellings and a few simple mistakes.", "Changes are not marked or explained.", "Paragraph breaks may be removed."],
     fixes: [
-      ["A clear mistake was not corrected", "The AI service was not available for that run, so only spacing and capitals were fixed. Try again later."],
+      ["A clear mistake was not corrected", "The AI service was not available for that run, so only the basic clean-up ran. Try again later."],
       ["My paragraphs were joined", "Check one paragraph at a time."],
       ["It changed a name or term", "Keep your version. Automatic tools do not know your product names."]
     ],
@@ -97,7 +97,7 @@ export const textContent: Record<string, ToolSeo> = {
       ["Does it support British and American English?", "There is no setting for it. Results follow the style of your text in most cases, so check words such as colour and color."],
       ["Does it show why something was changed?", "No. It returns the corrected text only."],
       ["Can I use it for a thesis or contract?", "Use it for a first clean-up only. Important documents need a careful human reader."],
-      ["Does it check spelling?", "The AI service corrects spelling as part of the text. The basic clean-up does not, so use the spell checker in your browser or word processor too."]
+      ["Does it check spelling?", "The AI service corrects spelling as part of the text. The basic clean-up knows only a short list of common misspellings, so use the spell checker in your browser or word processor too."]
     ],
     related: ["paraphrasing-tool", "word-counter", "text-to-speech", "article-rewriter"]
   }),

@@ -105,12 +105,12 @@ export const imageContent: Record<string, ToolSeo> = {
     related: ["png-to-jpg-converter", "jpg-to-png-converter", "image-compressor", "compress-image-to-kb"]
   }),
   "image-compressor": defineContent({
-    title: "Image Compressor - Compress JPG, PNG & WebP Online",
-    description: "Reduce the file size of JPG, PNG and WebP images with a quality slider value from 30 to 95. See what to choose for websites, email and forms.",
-    h1: "Image Compressor for JPG, PNG and WebP",
+    title: "Compress JPG, PNG & WebP Online Free - Image Compressor",
+    description: "Reduce JPG, PNG and WebP file size online for free. Choose a quality from 30 to 95, compare the preview and download a smaller JPG. No sign-up.",
+    h1: "Image Compressor - Reduce JPG, PNG and WebP Size Online",
     intro: "Make an image file smaller while its width and height stay the same. Choose a quality from 30 to 95. The result is a JPG, which every website, app and form accepts.",
     keyword: "image compressor",
-    keywords: ["compress jpg", "compress png", "reduce image size", "compress image online", "compress webp"],
+    keywords: ["reduce jpg online", "compress jpg online", "compress image online", "image compressor free online", "compress png", "webp compressor"],
     howTo: "How to compress an image",
     steps: [
       ["Upload an image", "JPG, PNG and WebP are accepted, up to 50 MB."],
@@ -129,6 +129,7 @@ export const imageContent: Record<string, ToolSeo> = {
       ["I need an exact size such as 50 KB", "Use Compress Image to KB, which searches for the right quality for you."]
     ],
     faqs: [
+      ["How do I compress a JPG file for free?", "Upload the JPG, leave the quality empty for 70 and run the tool. If the file is still too large, start again from the original with a value of 50 to 60."],
       ["What quality should I use for a website?", "75 to 85 suits most photos. Below 60, smooth areas such as sky start to show blocks."],
       ["Why did my PNG become a JPG?", "JPG gives much smaller photo files. If your image is a logo or needs transparency, keep the PNG."],
       ["What is the difference between compressing and resizing?", "Compressing stores the same pixels with less detail. Resizing reduces the number of pixels. For large photos, doing both saves the most."],

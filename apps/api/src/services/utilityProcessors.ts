@@ -866,7 +866,14 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
         return `${randomFrom(prefixes)}${safeKeyword}${randomFrom(suffixes)}${Math.floor(Math.random() * 99)}`;
       }
 
-      return `${randomFrom(prefixes)}${safeKeyword}${number}`;
+      // Names without digits are easier to remember, so numbers are only one of several patterns.
+      return randomFrom([
+        `${randomFrom(prefixes)}${safeKeyword}`,
+        `${safeKeyword}${randomFrom(suffixes)}`,
+        `${randomFrom(prefixes)}.${safeKeyword}`,
+        `${safeKeyword}_${randomFrom(suffixes)}`,
+        `${safeKeyword}${number}`
+      ]);
     })
       .map((item) => sanitizeHandle(item))
       .map((item) => item.slice(0, maxLen))

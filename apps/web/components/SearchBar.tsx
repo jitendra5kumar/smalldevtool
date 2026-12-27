@@ -9,7 +9,7 @@ type Props = {
   placeholder?: string;
 };
 
-export default function SearchBar({ value, onChange, placeholder = "Search tools, categories, and use-cases" }: Props) {
+export default function SearchBar({ value, onChange, placeholder = "What do you want to do? e.g. compress photo" }: Props) {
   const [localValue, setLocalValue] = useState(value);
 
   useEffect(() => {
@@ -34,7 +34,8 @@ export default function SearchBar({ value, onChange, placeholder = "Search tools
   />
 
   <input
-    type="text"
+    type="search"
+    aria-label="Search tools"
     autoComplete="off"
     value={localValue}
     onChange={(event) => handleValue(event.target.value)}

@@ -3,6 +3,7 @@ import { env } from "../config/env.js";
 import { seoContentProcessors } from "./seoContentProcessors.js";
 import { utilityProcessors } from "./utilityProcessors.js";
 import { imageProcessors } from "./imageProcessors.js";
+import { buildInstagramBio, buildInstagramCaption } from "./textFallbacks.js";
 
 function randomFrom<T>(items: T[]) {
   return items[Math.floor(Math.random() * items.length)];
@@ -559,7 +560,12 @@ export const processors: Record<string, (input: Record<string, any>) => Promise<
       CA: ["Toronto", "Vancouver", "Calgary", "Ottawa", "Montreal", "Edmonton"]
     };
 
-    const normalizedCountry = String(country || "US").trim().toUpperCase();
+    const countryNames: Record<string, string> = {
+      USA: "US", "UNITED STATES": "US", AMERICA: "US", INDIA: "IN", BHARAT: "IN", CANADA: "CA",
+      GB: "UK", "UNITED KINGDOM": "UK", ENGLAND: "UK", BRITAIN: "UK", "GREAT BRITAIN": "UK"
+    };
+    const typedCountry = String(country || "US").trim().toUpperCase();
+    const normalizedCountry = countryNames[typedCountry] || typedCountry;
     const cities = citiesByCountry[normalizedCountry] || ["Springfield", "Riverton", "Greenville", "Fairview"];
     const digit = () => String(Math.floor(Math.random() * 10));
     const letter = () => randomFrom("ABCEGHJKLMNPRSTVXY".split(""));
@@ -669,20 +675,7 @@ export const processors: Record<string, (input: Record<string, any>) => Promise<
       if (cleaned.length >= 30) return cleaned;
     }
 
-    const fallbackHashtags = Array.from(new Set([
-      `#${safeTopic.replace(/[^a-z0-9]/gi, "").toLowerCase() || "content"}`,
-      "#instagood",
-      "#contentcreator"
-    ])).join(" ");
-
-    const fallbackLines = [
-      `Here is your ${safeTone} take on ${safeTopic}.`,
-      safeAudience ? `Made for ${safeAudience}.` : "Made for your audience.",
-      `${capitalize(safeCta)}.`,
-      fallbackHashtags
-    ];
-
-    return fallbackLines.join("\n");
+    return buildInstagramCaption(safeTopic, safeTone, safeAudience, safeCta);
   },
   instagramHashtags: async ({ keyword, niche = "", count = 20 }) => {
     const safeKeyword = String(keyword || "").trim();
@@ -761,8 +754,7 @@ export const processors: Record<string, (input: Record<string, any>) => Promise<
       if (cleaned.length >= 20) return cleaned;
     }
 
-    const prefix = safeName ? `${safeName} | ` : "";
-    return `${prefix}${safeNiche}\nHelping people with better ${safeNiche.toLowerCase()}\n${capitalize(safeCta)}`;
+    return buildInstagramBio(safeName, safeNiche, safeTone, safeCta);
   },
   businessName: async ({ businessType, keywords = "", tone = "modern" }) => {
     const safeBusinessType = String(businessType || "").trim();

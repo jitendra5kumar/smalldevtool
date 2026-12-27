@@ -152,9 +152,9 @@ export const socialContent: Record<string, ToolSeo> = {
       ["Creators", "Write the caption for a Reel in less time."],
       ["Planning", "Draft a week of captions in one session."]
     ],
-    limits: ["One caption per run.", "Captions come from an AI service. When it is not available, you get a very simple template that needs rewriting.", "It cannot see your photo or video."],
+    limits: ["One caption per run.", "Captions come from an AI service. When it is not available, you get a simple template in your chosen tone.", "It cannot see your photo or video."],
     fixes: [
-      ["The caption says \"Here is your ... take on\"", "That is the simple template. Rewrite the first line, or try again later."],
+      ["The caption sounds general", "It may be the simple template. Add a detail to the first line, or try again later."],
       ["It sounds like an advert", "Choose the casual tone and delete adjectives such as amazing."],
       ["Line breaks disappear", "Paste the caption directly into the Instagram app, and do not leave a space at the end of a line."]
     ],
@@ -168,25 +168,25 @@ export const socialContent: Record<string, ToolSeo> = {
     related: ["instagram-hashtag-generator", "instagram-bio-generator", "hashtag-generator", "word-counter"]
   }),
   "instagram-bio-generator": defineContent({
-    title: "Instagram Bio Generator - Short Bios Under 150",
-    description: "Create an Instagram bio from your niche, tone and call to action. Includes bio examples for business, creators and personal accounts.",
-    h1: "Instagram Bio Generator",
+    title: "Free Instagram Bio Generator - IG Bio Maker & Examples",
+    description: "Free Instagram bio generator: enter your niche, tone and call to action to get an IG bio you can edit. With examples for business, creators and personal use.",
+    h1: "Instagram Bio Generator - Create an IG Bio for Free",
     intro: "Tell visitors who you are, what they get and what to do next. Enter your niche and a call to action, then trim the result to fit Instagram's 150 characters.",
     keyword: "instagram bio generator",
-    keywords: ["instagram bio ideas", "bio for instagram", "professional instagram bio", "aesthetic instagram bio", "short instagram bio"],
+    keywords: ["ig bio generator", "instagram bio maker", "bio generator for instagram", "instagram bio creator", "aesthetic instagram bio", "short instagram bio"],
     howTo: "How to write an Instagram bio",
     steps: [
       ["Enter your niche or profession", "\"Wedding photographer in Austin\" says more than \"photographer\"."],
       ["Choose a tone and call to action", "Your name is optional."],
       ["Shorten and paste", "Check the length with the word counter if you are close to 150 characters."]
     ],
-    example: { input: "Name: Lena, niche: Vegan baking, call to action: follow for tips", output: "Lena | Vegan baking\nHelping people with better vegan baking\nFollow for tips", note: "Edited version: Lena | Vegan baking without weird ingredients. New recipe every Friday." },
+    example: { input: "Name: Lena, niche: Vegan baking, call to action: follow for tips", output: "Lena | Vegan baking\nGlad you stopped by!\nFollow for tips", note: "Edited version: Lena | Vegan baking without weird ingredients. New recipe every Friday." },
     uses: [
       ["Business profiles", "Say what you sell, where, and how to book."],
       ["Creators", "Explain in one line why someone should follow."],
       ["A new direction", "Update your bio when your topic changes."]
     ],
-    limits: ["One bio per run.", "Bios come from an AI service. When it is not available, a three-line template is filled with your words.", "The template does not check the 150-character limit."],
+    limits: ["One bio per run.", "Bios come from an AI service. When it is not available, a short template in your chosen tone is filled with your words.", "The AI aims for 150 characters but can go over, so check the length."],
     fixes: [
       ["The bio is too long", "Remove the name line, because your name already appears above the bio."],
       ["It sounds the same as others", "Replace general words with a fact: a number, a place or a result."],
@@ -194,6 +194,7 @@ export const socialContent: Record<string, ToolSeo> = {
     ],
     faqs: [
       ["What should an Instagram bio include?", "Who you are, what people get from following you, and one action such as book, shop or follow."],
+      ["Can you show me IG bio examples?", "Photographer: Weddings in Austin / Booking 2027 / Dates in the link. Shop: Handmade candles / Shipped every Friday / Shop below. Personal: Coffee, trail runs and bad puns / Pune."],
       ["How do I write an aesthetic bio?", "Keep it short, use lowercase and line breaks, and choose one symbol or emoji. For example: slow mornings / film photos / lisbon."],
       ["What is a good attitude bio?", "One confident line in your own words works better than a copied quote. For example: Busy building what I used to daydream about."],
       ["Do keywords in the bio help people find me?", "The name field matters most for search. Put your profession there, for example \"Lena | Vegan Baker\"."],
@@ -202,12 +203,12 @@ export const socialContent: Record<string, ToolSeo> = {
     related: ["instagram-caption-generator", "username-generator", "instagram-hashtag-generator", "word-counter"]
   }),
   "username-generator": defineContent({
-    title: "Username Generator for Instagram, Gaming & GitHub",
-    description: "Generate up to 30 username ideas from a keyword in clean, gaming, pro or creator style, within the length limit of each platform.",
-    h1: "Username Generator",
+    title: "Username Generator Using Keywords - Social & Gaming",
+    description: "Generate up to 30 usernames from your name or a keyword. Pick a clean, gaming, pro or creator style for Instagram, TikTok, X, YouTube or GitHub. Free.",
+    h1: "Username Generator Using Your Name or Keywords",
     intro: "Enter a word you like, choose a style and platform, and get a list of username ideas within that platform's length limit. Then check in the app if your favourite is free.",
     keyword: "username generator",
-    keywords: ["username ideas", "instagram username generator", "gaming username generator", "unique username", "gamertag generator"],
+    keywords: ["username generator using keywords", "username generator based on keywords", "social media username generator", "instagram username generator", "gaming username generator", "generate username"],
     howTo: "How to generate a username",
     steps: [
       ["Enter a keyword", "Your name, a hobby or a word you like. Leave it empty for general ideas."],
@@ -226,6 +227,7 @@ export const socialContent: Record<string, ToolSeo> = {
       ["The name is cut off", "Your keyword is long for that platform. Use a shorter one."]
     ],
     faqs: [
+      ["How do I generate a username using keywords?", "Enter one word that describes you, such as your name, hobby or job, and run the tool. Two short words also work and are joined into one. Try a second keyword if the first list does not suit you."],
       ["What makes a good username?", "Short, easy to say and easy to spell. If you have to explain it, choose another."],
       ["Is it safe to use my real name?", "For professional accounts, yes. For games and forums, a name without your birth year or city protects your privacy better."],
       ["What if my name is taken everywhere?", "Add a word that says what you do, such as studio, writes or codes, instead of random numbers."],

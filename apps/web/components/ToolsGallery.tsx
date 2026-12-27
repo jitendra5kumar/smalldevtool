@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolCategory, ToolSummary, getAudienceCategory, isToolInCategory } from "@/lib/categories";
+import { ToolCategory, ToolSummary, isToolInCategory } from "@/lib/categories";
+import { searchTools } from "@/lib/toolSearch";
 import SearchBar from "./SearchBar";
 import ToolGrid from "./ToolGrid";
 
@@ -15,16 +16,11 @@ export default function ToolsGallery({
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  function normalize(value: string) {
-    return value.toLowerCase().trim().replace(/\s+/g, " ");
-  }
-
-  const query = normalize(search);
-  const filteredTools = tools.filter((tool) => {
-    const searchable = normalize([tool.name, tool.description, tool.slug, getAudienceCategory(tool)].join(" "));
-    const matchesSearch = query.split(" ").every((word) => searchable.includes(word));
-    return matchesSearch && (selectedCategory === "all" || isToolInCategory(tool, selectedCategory));
-  });
+  const query = search.trim();
+  const { results: filteredTools, exact } = searchTools(
+    tools.filter((tool) => selectedCategory === "all" || isToolInCategory(tool, selectedCategory)),
+    query
+  );
 
   return (
     <div className="space-y-10">
@@ -44,7 +40,7 @@ export default function ToolsGallery({
 
           {query && (
             <p className="text-sm font-medium text-slate-500">
-              Showing results for <span className="font-semibold text-primary">{search}</span>
+              {exact ? "Best matches for" : "No exact match. Closest tools for"} <span className="font-semibold text-primary">{search}</span>
             </p>
           )}
 

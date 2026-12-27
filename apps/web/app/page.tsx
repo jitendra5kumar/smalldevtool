@@ -54,6 +54,7 @@ const popularSearches: Array<{ label: string; slug: string }> = [
   { label: "Compress image to 50 KB", slug: "compress-image-to-kb" },
   { label: "Photo and signature resizer", slug: "photo-signature-resizer" },
   { label: "Split PDF", slug: "split-pdf" },
+  { label: "Free online PDF editor", slug: "online-pdf-editor" },
   { label: "Compress image", slug: "image-compressor" },
   { label: "Resize image", slug: "image-resizer" },
   { label: "JPG to PNG", slug: "jpg-to-png-converter" },
@@ -68,7 +69,10 @@ const popularSearches: Array<{ label: string; slug: string }> = [
   { label: "Word counter", slug: "word-counter" },
   { label: "Text case converter", slug: "text-case-converter" },
   { label: "What is my IP address", slug: "ip-address-finder" },
-  { label: "YouTube title generator", slug: "youtube-title-generator" }
+  { label: "YouTube title generator", slug: "youtube-title-generator" },
+  { label: "Instagram bio generator", slug: "instagram-bio-generator" },
+  { label: "Username generator", slug: "username-generator" },
+  { label: "Fake email generator", slug: "fake-email-generator" }
 ];
 
 export default function HomePage() {

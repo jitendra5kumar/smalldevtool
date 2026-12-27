@@ -272,7 +272,7 @@ Not as a file, according to the two 2026 notices we checked. The application cap
     featured: true,
     image: "https://plus.unsplash.com/premium_photo-1772895218747-7ea2b3bb4354?q=80&w=1332&auto=format&fit=crop",
     keywords: ["pdf tools", "free pdf converter", "merge pdf", "split pdf", "compress pdf"],
-    seoTitle: "Best Free PDF Tools Online 2024 | SmallDevTool",
+    seoTitle: "Best Free PDF Tools Online: What to Use When",
     seoDescription: "Discover free PDF tools for merging, splitting, converting, and editing. No sign-up required. Try our premium collection of online PDF utilities.",
     content: `PDF files are essential for professional documents, but they can be tricky to work with. Whether you need to merge multiple PDFs, split a large document, compress file sizes, or convert to other formats, having the right tools makes all the difference.
 
@@ -2277,8 +2277,8 @@ Generate your unbreakable password today with our free, secure password generato
       "funny instagram bio",
       "social media bio generator"
     ],
-    seoTitle: "Instagram Bio Generator: Ultimate 2026 Guide -- Boys, Girls, Attitude and Aesthetic Bios",
-    seoDescription: "Use our free AI Instagram bio generator to create the perfect bio instantly. Covers boys, girls, attitude, professional, funny, cute, aesthetic, VIP, and one-line bios.",
+    seoTitle: "Instagram Bio Ideas: Boys, Girls, Attitude & Aesthetic",
+    seoDescription: "Instagram bio ideas for every style: boys, girls, attitude, professional, funny, cute, short and aesthetic, with tips for fitting the 150-character limit.",
     content: `Instagram is no longer just a photo-sharing app; it's become a digital identity. And the very first impression of that identity is your Instagram bio. This is exactly where a good Instagram bio generator comes in. In this guide, we'll show you how to use the best Instagram bio generator and share ready-made ideas for every category -- boys, girls, attitude, professional, funny, cute, short, aesthetic, and VIP.
 
 ## Why Is Your Instagram Bio So Important?

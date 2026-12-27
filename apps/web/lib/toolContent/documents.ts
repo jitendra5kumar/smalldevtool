@@ -137,12 +137,12 @@ export const documentContent: Record<string, ToolSeo> = {
     related: ["merge-pdf", "pdf-compressor", "compress-image-to-kb", "split-pdf"]
   }),
   "online-pdf-editor": defineContent({
-    title: "Online PDF Editor - Edit Text, Sign & Highlight Free",
-    description: "Edit a PDF in your browser: change text, add text and images, sign, highlight, white out and delete pages. No upload, sign-up or watermark.",
-    h1: "Online PDF Editor - Edit Text, Sign and Highlight",
+    title: "Free Online PDF Editor - Edit PDF Text, No Sign-Up",
+    description: "Edit PDF files online for free: change existing text, add text and images, sign, highlight and delete pages. No sign-up, no upload and no watermark.",
+    h1: "Free Online PDF Editor - Edit Text, Sign and Highlight",
     intro: "Open a PDF, click any line of text and type over it. You can also add new text, draw a signature, place an image, highlight, white out and delete pages. The original page layout stays as it is, and your file is not uploaded.",
     keyword: "online pdf editor",
-    keywords: ["edit pdf text online", "edit pdf free", "change text in pdf", "sign pdf online", "add text to pdf"],
+    keywords: ["pdf editor online free", "free pdf editor online", "online pdf text editor", "edit pdf pages online free", "change text in pdf", "sign pdf online"],
     howTo: "How to edit a PDF online",
     steps: [
       ["Open the PDF", "Choose a file. Its pages appear below the upload box."],
@@ -161,7 +161,9 @@ export const documentContent: Record<string, ToolSeo> = {
       ["The font looks different", "PDFs often contain only part of a font, so new text uses a standard one. Try another font, Bold or a slightly different size."]
     ],
     faqs: [
+      ["Is this PDF editor really free?", "Yes. Every editing tool on this page is free, you do not need an account, and no watermark is added to the PDF you download."],
       ["Is my PDF uploaded?", "No. The file is opened, edited and saved in your browser."],
+      ["Can I change text that is already in the PDF?", "Yes. Click a line of text and type over it. This works when the PDF contains real text, not a scanned picture of a page."],
       ["Can I edit a scanned PDF?", "You can add text, white out, highlight and sign on a scan. The scanned words are part of a picture, so they cannot be clicked and retyped."],
       ["Can I sign a PDF here?", "Yes, you can draw a signature or add a picture of one. This is a visible signature, not a certificate-based digital signature."],
       ["Can I type in Hindi or other languages?", "Yes. Scripts that the standard PDF fonts do not contain are saved as sharp pictures of the text, so they look right but cannot be searched or copied."],

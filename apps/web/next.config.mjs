@@ -21,7 +21,12 @@ const nextConfig = {
       { source: "/tools", destination: "/categories", permanent: true },
       { source: "/category", destination: "/categories", permanent: true },
       { source: "/blogs", destination: "/blog", permanent: true },
-      { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true }
+      { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true },
+      // Old post addresses that Google still shows.
+      { source: "/blog/best-free-pdf-tools-online-complete-guide", destination: "/blog/best-free-pdf-tools-online", permanent: true },
+      { source: "/blog/color-theory-in-web-design-complete-guide", destination: "/blog/color-theory-web-design", permanent: true },
+      { source: "/blog/document-converter-guide-convert-any-file-format", destination: "/blog/document-converter-guide-all-formats", permanent: true },
+      { source: "/blog/qr-code-generator-uses-benefits-best-practices", destination: "/blog/qr-code-generator-uses-benefits", permanent: true }
     ];
   }
 };
