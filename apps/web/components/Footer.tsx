@@ -22,22 +22,22 @@ export default function Footer() {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
-              <Link href="/about" className="hover:text-primary">About</Link>
+              <Link prefetch={false} href="/about" className="hover:text-primary">About</Link>
             </li>
             <li>
-              <Link href="/contact" className="hover:text-primary">Contact</Link>
+              <Link prefetch={false} href="/contact" className="hover:text-primary">Contact</Link>
             </li>
             <li>
-              <Link href="/blog" className="hover:text-primary">Blog</Link>
+              <Link prefetch={false} href="/blog" className="hover:text-primary">Blog</Link>
             </li>
             <li>
-              <Link href="/pricing" className="hover:text-primary">Pricing</Link>
+              <Link prefetch={false} href="/pricing" className="hover:text-primary">Pricing</Link>
             </li>
             <li>
-              <Link href="/categories" className="hover:text-primary">All Tools Directory</Link>
+              <Link prefetch={false} href="/categories" className="hover:text-primary">All Tools Directory</Link>
             </li>
             <li>
-              <Link href="/categories/find" className="hover:text-primary">Find a Tool</Link>
+              <Link prefetch={false} href="/categories/find" className="hover:text-primary">Find a Tool</Link>
             </li>
           </ul>
         </nav>
@@ -47,7 +47,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             {categories.map((category) => (
               <li key={category.slug}>
-                <Link href={`/category/${category.slug}`} className="hover:text-primary">
+                <Link prefetch={false} href={`/category/${category.slug}`} className="hover:text-primary">
                   {category.title}
                 </Link>
               </li>
@@ -60,7 +60,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             {popularTools.map((tool) => (
               <li key={tool.slug}>
-                <Link href={`/tools/${tool.slug}`} className="hover:text-primary">
+                <Link prefetch={false} href={`/tools/${tool.slug}`} className="hover:text-primary">
                   {tool.name}
                 </Link>
               </li>
@@ -72,16 +72,16 @@ export default function Footer() {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Legal</h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
-              <Link href="/privacy" className="hover:text-primary">Privacy Policy</Link>
+              <Link prefetch={false} href="/privacy" className="hover:text-primary">Privacy Policy</Link>
             </li>
             <li>
-              <Link href="/privacy#files" className="hover:text-primary">How files are handled</Link>
+              <Link prefetch={false} href="/privacy#files" className="hover:text-primary">How files are handled</Link>
             </li>
             <li>
-              <Link href="/terms" className="hover:text-primary">Terms of Use</Link>
+              <Link prefetch={false} href="/terms" className="hover:text-primary">Terms of Use</Link>
             </li>
             <li>
-              <Link href="/disclaimer" className="hover:text-primary">Disclaimer</Link>
+              <Link prefetch={false} href="/disclaimer" className="hover:text-primary">Disclaimer</Link>
             </li>
           </ul>
         </nav>

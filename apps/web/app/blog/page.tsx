@@ -3,10 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import BlogCard from "@/components/BlogCard";
 import JsonLd from "@/components/JsonLd";
-import { getBlogPosts } from "@/lib/blog";
+import { getBlogPosts, toBlogSummary } from "@/lib/blog";
 import { SITE_NAME, SITE_URL, SITE_LOGO_PATH, absoluteUrl, breadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "SmallDevTool Blog - Guides on PDF, Image & Online Tools",
@@ -24,7 +24,7 @@ const categoryLinks: Record<string, string> = {
 };
 
 export default async function BlogPage() {
-  const posts = await getBlogPosts();
+  const posts = (await getBlogPosts()).map(toBlogSummary);
 
   return (
     <main className="space-y-16 pb-12 sm:space-y-20 sm:pb-16">

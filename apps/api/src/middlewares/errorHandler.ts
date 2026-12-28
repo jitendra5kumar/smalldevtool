@@ -11,5 +11,6 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   const message = err instanceof Error ? err.message : "Internal server error";
-  res.status(500).json({ message });
+  const status = (err as { status?: number } | null)?.status === 503 ? 503 : 500;
+  res.status(status).json({ message });
 }

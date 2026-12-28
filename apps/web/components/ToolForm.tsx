@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, MouseEvent, PointerEvent } from "react";
 import { generateToolResult } from "@/lib/api";
-import { canRunClientSide, getProcessingNote, isBrowserOnly } from "@/lib/processing";
+import { getProcessingNote, isBrowserOnly } from "@/lib/processing";
 import { ToolConfig } from "@/lib/types";
 import { Info, ShieldCheck, WandSparkles } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
@@ -447,7 +447,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     }
 
     const handlesLargeFiles =
-      isBrowserOnly(tool.slug) || canRunClientSide(tool.slug) || tool.slug === "image-background-remover";
+      isBrowserOnly(tool.slug) || tool.slug === "image-background-remover";
     if (files.some((file) => file.size > (handlesLargeFiles ? 50 * 1024 * 1024 : SERVER_FILE_LIMIT_BYTES))) {
       setError(`Please choose a file smaller than ${handlesLargeFiles ? "50 MB" : "3.3 MB"} for this tool.`);
       return;

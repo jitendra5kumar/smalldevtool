@@ -3010,28 +3010,55 @@ The click starts with the title. Make it count.`
   }
 ];
 
+import { cache } from "react";
 import { API_URL } from "./api";
 
-// Blog data is cached for 5 minutes (ISR) instead of `no-store`, so blog pages and the
-// sitemap can be served statically/from the CDN while new admin posts still appear quickly.
-const BLOG_REVALIDATE_SECONDS = 300;
+// Every page that reads blog data is rebuilt at most once per this period (ISR). The shortest
+// period on a page wins, so a low value here also rebuilds all tool pages that often.
+const BLOG_REVALIDATE_SECONDS = 3600;
+const BLOG_TIMEOUT_MS = 10_000;
 
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+/** The part of a post that cards and links need. Keeps full articles out of the browser payload. */
+export type BlogPostSummary = Omit<BlogPost, "content">;
+
+export function toBlogSummary(post: BlogPost): BlogPostSummary {
+  const { slug, title, description, excerpt, author, date, readTime, category, featured, image, keywords, seoTitle, seoDescription } = post;
+  return { slug, title, description, excerpt, author, date, readTime, category, featured, image, keywords, seoTitle, seoDescription };
+}
+
+function fetchBlogApi(path: string) {
+  return fetch(`${API_URL}/api/blogs${path}`, {
+    next: { revalidate: BLOG_REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(BLOG_TIMEOUT_MS)
+  });
+}
+
+export const getBlogPostBySlug = cache(async (slug: string): Promise<BlogPost | undefined> => {
+  // The list already holds complete posts, so a request per article is only needed for older ones.
+  const { posts, remoteSlugs } = await loadBlogPosts();
+  const listed = posts.find((post) => post.slug === slug);
+  if (listed && remoteSlugs.has(slug)) return listed;
+
   try {
-    const res = await fetch(`${API_URL}/api/blogs/${slug}`, { next: { revalidate: BLOG_REVALIDATE_SECONDS } });
+    const res = await fetchBlogApi(`/${encodeURIComponent(slug)}`);
     if (res.ok) return (await res.json()) as BlogPost;
   } catch (e) {
     // ignore and fallback to built-in posts
   }
 
-  return blogPosts.find((post) => post.slug === slug);
-}
+  return listed;
+});
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
+  return (await loadBlogPosts()).posts;
+}
+
+// cache() shares one result between generateMetadata, the page and its helpers.
+const loadBlogPosts = cache(async (): Promise<{ posts: BlogPost[]; remoteSlugs: Set<string> }> => {
   let remote: BlogPost[] = [];
 
   try {
-    const res = await fetch(`${API_URL}/api/blogs?published=true`, { next: { revalidate: BLOG_REVALIDATE_SECONDS } });
+    const res = await fetchBlogApi("?published=true");
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json.items)) remote = json.items as BlogPost[];
@@ -3047,11 +3074,12 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   for (const post of blogPosts) bySlug.set(post.slug, post);
   for (const post of remote) bySlug.set(post.slug, post);
 
-  return Array.from(bySlug.values()).sort((a, b) => {
+  const posts = Array.from(bySlug.values()).sort((a, b) => {
     const diff = new Date(b.date).getTime() - new Date(a.date).getTime();
     return Number.isNaN(diff) ? 0 : diff;
   });
-}
+  return { posts, remoteSlugs: new Set(remote.map((post) => post.slug)) };
+});
 
 export async function getFeaturedBlogPosts(): Promise<BlogPost[]> {
   const posts = await getBlogPosts();

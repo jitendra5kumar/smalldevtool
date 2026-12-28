@@ -1,4 +1,4 @@
-import { canRunClientSide, isBrowserOnly } from "./processing";
+import { isBrowserOnly, isClientFileTool } from "./processing";
 import { ToolResponse } from "./types";
 
 // Set NEXT_PUBLIC_API_URL to use another API, for example http://localhost:8082 in development.
@@ -8,6 +8,11 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://backend.small
 const VERCEL_SAFE_BODY_BYTES = 3_200_000;
 
 export async function generateToolResult(slug: string, payload: Record<string, unknown>): Promise<ToolResponse> {
+  if (isClientFileTool(slug)) {
+    const { runClientFileTool } = await import("./clientFileTools");
+    return { tool: slug, result: await runClientFileTool(slug, payload) };
+  }
+
   if (isBrowserOnly(slug)) {
     const { runBrowserTool } = await import("./browserTools");
     return { tool: slug, result: await runBrowserTool(slug, payload) };
@@ -18,12 +23,6 @@ export async function generateToolResult(slug: string, payload: Record<string, u
   let serializedBody = JSON.stringify(effectivePayload);
 
   if (isBrowser && serializedBody.length > VERCEL_SAFE_BODY_BYTES) {
-    if (canRunClientSide(slug)) {
-      const { runClientFileTool } = await import("./clientFileTools");
-      const result = await runClientFileTool(slug, payload);
-      return { tool: slug, result };
-    }
-
     if (typeof payload.imageData === "string" && payload.imageData.startsWith("data:image/")) {
       const { shrinkImagePayloadForApi } = await import("./clientFileTools");
       effectivePayload = await shrinkImagePayloadForApi(payload, VERCEL_SAFE_BODY_BYTES);
@@ -45,11 +44,6 @@ export async function generateToolResult(slug: string, payload: Record<string, u
   });
 
   if (response.status === 413) {
-    if (isBrowser && canRunClientSide(slug)) {
-      const { runClientFileTool } = await import("./clientFileTools");
-      const result = await runClientFileTool(slug, payload);
-      return { tool: slug, result };
-    }
     throw new Error(
       "This file is too large for our server, which accepts files up to about 3.3 MB for this tool. Reduce the file size and try again."
     );

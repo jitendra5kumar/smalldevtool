@@ -2,6 +2,14 @@ import { Request, Response } from "express";
 import { isAdminRequest } from "../middlewares/adminAuth.js";
 import * as blogService from "../services/blogService.js";
 
+/** Lets the CDN answer repeated public reads. Admin responses can contain drafts and are never stored. */
+function setBlogCacheHeader(req: Request, res: Response) {
+  res.set(
+    "Cache-Control",
+    req.headers.authorization ? "private, no-store" : "public, max-age=0, s-maxage=300, stale-while-revalidate=3600"
+  );
+}
+
 export async function listBlogsHandler(req: Request, res: Response) {
   const page = Number(req.query.page || 1);
   const limit = Number(req.query.limit || 20);
@@ -10,6 +18,7 @@ export async function listBlogsHandler(req: Request, res: Response) {
   const publishedOnly = req.query.published === "true" || !isAdminRequest(req);
 
   const result = await blogService.listBlogs({ page, limit, tag, publishedOnly });
+  setBlogCacheHeader(req, res);
   return res.json(result);
 }
 
@@ -17,6 +26,7 @@ export async function getBlogHandler(req: Request, res: Response) {
   const { slug } = req.params as { slug: string };
   const blog = await blogService.getBlogBySlug(slug);
   if (!blog || (blog.published === false && !isAdminRequest(req))) return res.status(404).json({ message: "Blog post not found" });
+  setBlogCacheHeader(req, res);
   return res.json(blog);
 }
 

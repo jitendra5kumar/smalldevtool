@@ -40,7 +40,8 @@ export function generateMetadata({ params }: Props): Metadata {
   });
 }
 
-export const revalidate = 1800;
+// Built once per deployment: the content is part of the code. Unknown slugs get the static 404 page.
+export const dynamicParams = false;
 
 export default function CategoryPage({ params }: Props) {
   const category = getCategoryBySlug(params.slug);

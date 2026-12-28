@@ -230,6 +230,11 @@ export async function runClientFileTool(slug: string, payload: Record<string, un
       const raw = String(payload.base64Text || "").trim();
       if (!raw) throw new Error("Please provide base64 content.");
       const cleaned = raw.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+      try {
+        atob(cleaned);
+      } catch {
+        throw new Error("Invalid base64 input.");
+      }
       const mimeType = String(payload.mimeType || "image/png");
       return `data:${mimeType};base64,${cleaned}`;
     }

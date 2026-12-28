@@ -43,7 +43,7 @@ export const metadata: Metadata = buildPageMetadata({
   imageAlt: "SmallDevTool - free online tools"
 });
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 // Frequently searched tasks, linked with plain descriptive anchor text.
 const popularSearches: Array<{ label: string; slug: string }> = [

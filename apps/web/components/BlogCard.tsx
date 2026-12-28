@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { isOptimizableImage } from "@/lib/images";
-import { BlogPost } from "@/lib/blog";
+import type { BlogPostSummary } from "@/lib/blog";
 import { ArrowRight, Clock, Tag } from "lucide-react";
 
-export default function BlogCard({ post }: { post: BlogPost }) {
+export default function BlogCard({ post }: { post: BlogPostSummary }) {
   const [imgSrc, setImgSrc] = useState(post.image || "/opengraph-image");
 
   return (

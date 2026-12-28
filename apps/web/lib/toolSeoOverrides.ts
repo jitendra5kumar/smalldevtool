@@ -158,7 +158,7 @@ const popularToolContent: Record<string, ToolSeo> = {
       { question: "How many PDFs can I merge?", answer: "You can merge two or three PDF files per run. To combine more, merge in rounds - for example, merge three files, then merge the result with the next ones." },
       { question: "Can I change the page order?", answer: "The order follows the upload slots: PDF 1, then PDF 2, then PDF 3. Re-upload the files in the order you want." },
       { question: "What if a file is encrypted or damaged?", answer: "Password-protected or corrupted PDFs may be skipped or fail. Remove the password first and try again." },
-      { question: "Can I merge large PDF files?", answer: "Small files are merged on our server. When the combined upload is larger than about 2.4 MB, the merge runs in your browser instead, so bigger PDFs usually still work, though very large files can be slow on older devices." },
+      { question: "Can I merge large PDF files?", answer: "Yes. The merge runs in your browser and your files are not uploaded. Very large files can be slow on older devices." },
       { question: "Can I merge only some pages of a PDF?", answer: "Yes. Extract the pages you want with Split PDF, then merge the smaller files." },
       { question: "Can I add a photo to a PDF?", answer: "Convert the photo with JPG to PDF, then merge both files." }
     ],
@@ -648,7 +648,7 @@ const popularToolContent: Record<string, ToolSeo> = {
     features: {
       title: "Good to know",
       items: [
-        { title: "No extra quality loss", description: "PNG is lossless, so converting does not add compression artefacts. PNGs that would be larger than 3 MB are reduced to 256 colours or fewer on the server." },
+        { title: "No extra quality loss", description: "PNG is lossless, so converting does not add compression artefacts." },
         { title: "Larger file", description: "PNG files are typically bigger than JPGs of the same image." },
         { title: "No transparency added", description: "JPG has no transparent areas, so the PNG will look the same as your JPG." }
       ]
@@ -665,13 +665,12 @@ const popularToolContent: Record<string, ToolSeo> = {
       { question: "Will the PNG have a transparent background?", answer: "No. A JPG does not contain transparency, so converting it does not create any. To make a background transparent, use our background remover." },
       { question: "Why is the PNG bigger than my JPG?", answer: "PNG stores image data without lossy compression, which usually makes files larger for photos." },
       { question: "Can I convert several images at once?", answer: "This tool converts one image at a time." },
-      { question: "How large can the JPG be?", answer: "Images up to about 3 MB are converted on our server. Larger images are converted directly in your browser, so typical phone photos work fine." },
+      { question: "How large can the JPG be?", answer: "Images are converted directly in your browser, so typical phone photos work fine." },
       { question: "Is PNG better than JPG?", answer: "For screenshots, logos and drawings, yes. For photos, JPG looks almost the same and is much smaller." }
     ],
     limits: [
       "One JPG per run, up to 50 MB.",
       "Quality does not improve.",
-      "Very large results are reduced in colours on the server.",
       "Location and camera data are removed."
     ],
     troubleshooting: [

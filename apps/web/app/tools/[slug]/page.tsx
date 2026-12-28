@@ -61,6 +61,8 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export const revalidate = 3600;
+// Every tool is known at build time, so unknown slugs get the static 404 page without a server render.
+export const dynamicParams = false;
 
 export default async function ToolPage({ params }: Props) {
   const baseTool = getToolBySlug(params.slug);

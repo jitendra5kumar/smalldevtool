@@ -325,7 +325,7 @@ export const imageContent: Record<string, ToolSeo> = {
       ["Recover embedded images", "Save a picture stored inside HTML, CSS or an email."],
       ["Check test data", "View images stored as text in a database."]
     ],
-    limits: ["The type you choose sets the label and file extension. It does not convert between formats.", "Text up to roughly 3 MB is decoded on the server. Longer text is decoded in your browser."],
+    limits: ["The type you choose sets the label and file extension. It does not convert between formats.", "The text is decoded in your browser, so very long text can be slow on older devices."],
     fixes: [
       ["A broken image icon appears", "The string is incomplete or is not an image. Copy it again from the source, including any = at the end."],
       ["The download opens in some programs only", "The chosen type does not match the data. Strings that start with /9j/ are JPG, iVBORw0KGgo is PNG and UklGR is WebP."],

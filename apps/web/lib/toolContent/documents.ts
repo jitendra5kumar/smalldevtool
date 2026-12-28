@@ -132,7 +132,7 @@ export const documentContent: Record<string, ToolSeo> = {
       ["Does converting JPG to PDF reduce quality?", "No. JPG and PNG images are placed in the PDF without recompression. WebP images are first converted to high-quality JPG."],
       ["Can I make the pages A4?", "Not here. When you print, choose \"Fit to page\" and the images are scaled to A4 or Letter."],
       ["Can I add images to an existing PDF?", "Convert the images first, then join both files with Merge PDF."],
-      ["Are my images uploaded?", "Small batches are sent to our server and processed in memory. When the images are larger than about 2.4 MB in total, the PDF is built in your browser."]
+      ["Are my images uploaded?", "No. The PDF is built in your browser, so your images stay on your device."]
     ],
     related: ["merge-pdf", "pdf-compressor", "compress-image-to-kb", "split-pdf"]
   }),

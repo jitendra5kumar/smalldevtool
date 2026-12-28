@@ -11,4 +11,4 @@ with Image.open(input_path) as img:
         img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
     session = new_session("u2net")
     result = remove(img, session=session)
-    result.save(output_path, format="PNG", optimize=True)
+    result.save(output_path, format="PNG", compress_level=6)

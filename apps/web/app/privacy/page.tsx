@@ -61,10 +61,7 @@ export default function PrivacyPage() {
                   PDF and Office conversions, PDF compression and background removal: a temporary copy is written for the
                   run and deleted when the run ends, also when it fails.
                 </li>
-                <li>
-                  Other image tools, JPG to PDF and Merge PDF: small files are processed in the memory of our server and
-                  not written to storage. Larger files are processed in your browser.
-                </li>
+                <li>Other image tools, JPG to PDF and Merge PDF: your files are processed in your browser.</li>
               </ul>
               <p>
                 We do not keep a copy of your result, so download it before you close the page. We do not use your files

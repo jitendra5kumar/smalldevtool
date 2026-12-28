@@ -29,7 +29,7 @@ export async function getBlogById(id: string) {
 
 export async function listBlogs(options: ListOptions = {}) {
   const page = Math.max(1, options.page || 1);
-  const limit = Math.max(1, options.limit || 20);
+  const limit = Math.min(500, Math.max(1, options.limit || 20));
 
   const filter: Record<string, unknown> = {};
   if (options.publishedOnly) filter.published = true;

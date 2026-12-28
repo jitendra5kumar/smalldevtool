@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import BlogCard from "./BlogCard";
-import type { BlogPost } from "@/lib/blog";
+import type { BlogPostSummary } from "@/lib/blog";
 
-export default function BlogSidebar({ relatedPosts, currentPost }: { relatedPosts: BlogPost[]; currentPost: BlogPost }) {
+export default function BlogSidebar({ relatedPosts, currentPost }: { relatedPosts: BlogPostSummary[]; currentPost: BlogPostSummary }) {
   return (
     <aside className="space-y-6">
       {/* Related Posts Widget */}

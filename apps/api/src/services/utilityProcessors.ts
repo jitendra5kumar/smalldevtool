@@ -2,6 +2,7 @@ import { env } from "../config/env.js";
 import { createHash } from "node:crypto";
 import * as dns from "node:dns/promises";
 import tls from "node:tls";
+import vm from "node:vm";
 import bcrypt from "bcryptjs";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 
@@ -12,6 +13,7 @@ import path from "path";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { ensureTempDir } from "../utils/fileCleanup.js";
+import { runHeavyJob } from "../utils/heavyJobs.js";
 
 const execFileAsync = promisify(execFile);
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -48,10 +50,11 @@ async function convertFile(
   try {
     const inputPath = path.join(dir, inputName);
     await fs.promises.writeFile(inputPath, source);
-    const outputPath = await convert(inputPath, dir);
+    const outputPath = await runHeavyJob(() => convert(inputPath, dir));
     if (!fs.existsSync(outputPath)) throw new Error("no output file was created");
     return toDataUrl(outputMime, await fs.promises.readFile(outputPath));
   } catch (error) {
+    if ((error as { status?: number }).status === 503) throw error;
     console.error(`${label} failed`, error);
     // Thrown errors reach the user as an error message instead of a "result".
     throw new Error(`${label} failed. The file may be damaged or password-protected. Please check it and try again.`);
@@ -330,6 +333,7 @@ async function createOpenAiSpeechDataUrl(text: string, voice: string, speed: num
 
   try {
     const response = await fetch("https://api.openai.com/v1/audio/speech", {
+      signal: AbortSignal.timeout(30_000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -401,6 +405,7 @@ async function createAiUsernameIdeas(input: {
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      signal: AbortSignal.timeout(30_000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -723,7 +728,12 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     try {
       const regex = new RegExp(sourcePattern, sourceFlags);
       const globalRegex = sourceFlags.includes("g") ? regex : new RegExp(sourcePattern, `${sourceFlags}g`);
-      const matches = Array.from(sourceText.matchAll(globalRegex));
+      // Patterns such as (a+)+$ can run practically forever, so the match gets a hard time limit.
+      const matches = vm.runInNewContext(
+        "Array.from(text.matchAll(regex))",
+        { text: sourceText, regex: globalRegex },
+        { timeout: 500 }
+      ) as RegExpMatchArray[];
 
       const summary = [
         `Pattern: /${sourcePattern}/${sourceFlags}`,
@@ -741,7 +751,10 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       });
 
       return [...summary, ...lines].join("\n");
-    } catch {
+    } catch (error) {
+      if ((error as { code?: string }).code === "ERR_SCRIPT_EXECUTION_TIMEOUT") {
+        return "This pattern takes too long on this text. Avoid nested repeats such as (a+)+ and try again.";
+      }
       return "Invalid regex pattern or flags. Please check your input.";
     }
   },
@@ -1049,7 +1062,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       if (targetIp) {
         const endpoint = `http://ip-api.com/json/${encodeURIComponent(targetIp)}?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon`;
         
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, { signal: AbortSignal.timeout(10_000) });
         if (!response.ok) {
           return "Unable to fetch IP details right now.";
         }
@@ -1078,7 +1091,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       // For server-side calls without IP, use a proxy service
       const endpoint = "http://ip-api.com/json/?fields=status,message,query,country,regionName,city,zip,timezone,isp,org,as,lat,lon";
       
-      const response = await fetch(endpoint);
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) {
         return "Unable to fetch location details. Please provide an IP address.";
       }
@@ -1116,8 +1129,11 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       const start = Date.now();
       const response = await fetch(targetUrl, {
         method: "GET",
-        redirect: "follow"
+        redirect: "follow",
+        signal: AbortSignal.timeout(10_000)
       });
+      // Only the status and headers are needed, so stop the download of the page.
+      await response.body?.cancel();
       const end = Date.now();
       const latency = end - start;
 
@@ -1147,8 +1163,11 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     try {
       const response = await fetch(targetUrl, {
         method: "GET",
-        redirect: "follow"
+        redirect: "follow",
+        signal: AbortSignal.timeout(10_000)
       });
+      // Only the status and headers are needed, so stop the download of the page.
+      await response.body?.cancel();
 
       const headersToShow = [
         "content-type",
@@ -1373,7 +1392,7 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
       // Only page 1 is returned. -singlefile keeps the name predictable: without it pdftoppm
       // zero-pads the page number, which broke every PDF with 10 or more pages.
       const output = path.join(dir, "page");
-      await execFileAsync("pdftoppm", ["-jpeg", "-r", "300", "-f", "1", "-l", "1", "-singlefile", input, output]);
+      await execFileAsync("pdftoppm", ["-jpeg", "-r", "300", "-f", "1", "-l", "1", "-singlefile", input, output], { timeout: 120_000 });
       return `${output}.jpg`;
     });
   },
@@ -1449,7 +1468,7 @@ pdfToWordConverter: async ({ pdfData = "" }) => {
         "-dBATCH",
         `-sOutputFile=${output}`,
         input
-      ]);
+      ], { timeout: 120_000 });
       // An already optimised PDF can grow when it is rewritten, so return whichever is smaller.
       return fs.statSync(output).size < parsed.buffer.length ? output : input;
     });
@@ -1666,6 +1685,7 @@ return "PDF edit failed"
 
     try {
       const response = await fetch(`https://api.ahrefs.com/v3/backlinks?target=${encodeURIComponent(hostname)}&limit=${total}`, {
+        signal: AbortSignal.timeout(10_000),
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
@@ -1717,6 +1737,7 @@ return "PDF edit failed"
 
       try {
         const response = await fetch(searchUrl, {
+          signal: AbortSignal.timeout(10_000),
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
           }

@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { BlogPost } from "@/lib/blog";
+import type { BlogPostSummary } from "@/lib/blog";
 import { isOptimizableImage } from "@/lib/images";
 import { Clock, Tag, Share2, Copy } from "lucide-react";
 import { useState } from "react";
 
-export default function BlogPostContent({ post, contentHtml }: { post: BlogPost; contentHtml: string }) {
+export default function BlogPostContent({ post, contentHtml }: { post: BlogPostSummary; contentHtml: string }) {
   const [copied, setCopied] = useState(false);
   const [imgSrc, setImgSrc] = useState(post.image || "/opengraph-image");
 

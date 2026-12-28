@@ -46,7 +46,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
     <header className="sticky top-4 z-50 mb-10">
       <div className="glass-card rounded-2xl border border-white/80 px-4 py-3 sm:px-6">
         <div className="flex items-center justify-between gap-5">
-          <Link href="/" className="inline-flex items-center gap-3 text-base font-semibold text-slate-900">
+          <Link prefetch={false} href="/" className="inline-flex items-center gap-3 text-base font-semibold text-slate-900">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-950 to-slate-700 text-white shadow-soft">
               <Sparkles className="h-4 w-4" />
             </span>
@@ -60,6 +60,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
             {mainSections.map((section) => (
               <div key={section.label} className="group relative">
                 <Link
+                  prefetch={false}
                   href={section.href}
                   className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
                 >
@@ -70,13 +71,14 @@ export default function Header({ sections, categories }: { sections: NavSection[
                   <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-panel backdrop-blur">
                     <div className="mb-3 flex items-center justify-between">
                       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{section.label}</p>
-                      <Link href={section.href} className="text-xs font-semibold text-primary hover:text-teal-700">
+                      <Link prefetch={false} href={section.href} className="text-xs font-semibold text-primary hover:text-teal-700">
                         View all
                       </Link>
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {section.tools.map((tool) => (
                         <Link
+                          prefetch={false}
                           key={tool.slug}
                           href={`/tools/${tool.slug}`}
                           className="group/item flex items-start gap-3 rounded-xl border border-transparent bg-slate-50/75 p-3 transition hover:-translate-y-0.5 hover:border-slate-200 hover:bg-white hover:shadow-md"
@@ -98,6 +100,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
 
             <div className="group relative">
               <Link
+                prefetch={false}
                 href="/categories"
                 className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
               >
@@ -108,13 +111,14 @@ export default function Header({ sections, categories }: { sections: NavSection[
                 <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-panel backdrop-blur">
                   <div className="mb-3 flex items-center justify-between">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">All Categories</p>
-                    <Link href="/categories" className="text-xs font-semibold text-primary hover:text-teal-700">
+                    <Link prefetch={false} href="/categories" className="text-xs font-semibold text-primary hover:text-teal-700">
                       View all
                     </Link>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {categories.map((category) => (
                       <Link
+                        prefetch={false}
                         key={category.slug}
                         href={`/category/${category.slug}`}
                         className="rounded-xl border border-transparent bg-slate-50 px-3 py-2 transition hover:-translate-y-0.5 hover:border-slate-200 hover:bg-white hover:shadow-md"
@@ -130,6 +134,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
 
             {quickToolLinks.map((tool) => (
               <Link
+                prefetch={false}
                 key={tool.href}
                 href={tool.href}
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
@@ -139,6 +144,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
             ))}
 
             <Link
+              prefetch={false}
               href="/blog"
               className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-slate-950"
             >
@@ -149,6 +155,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
           <div className="flex items-center gap-2">
             {/* A real link, so search also works before JavaScript has loaded. */}
             <Link
+              prefetch={false}
               href="/categories/find"
               aria-label="Search tools"
               title="Search tools (press /)"
@@ -183,6 +190,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
                 <div className="mt-3 space-y-2">
                   {section.tools.slice(0, 6).map((tool) => (
                     <Link
+                      prefetch={false}
                       key={tool.slug}
                       href={`/tools/${tool.slug}`}
                       className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-700"
@@ -193,6 +201,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
                     </Link>
                   ))}
                   <Link
+                    prefetch={false}
                     href={section.href}
                     className="block rounded-lg px-3 py-2 text-sm font-semibold text-primary"
                     onClick={() => setMobileOpen(false)}
@@ -208,6 +217,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
               <div className="mt-3 space-y-2">
                 {categories.map((category) => (
                   <Link
+                    prefetch={false}
                     key={category.slug}
                     href={`/category/${category.slug}`}
                     className="block rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-700"
@@ -222,6 +232,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
             <div className="space-y-2">
               {quickToolLinks.map((tool) => (
                 <Link
+                  prefetch={false}
                   key={tool.href}
                   href={tool.href}
                   className="block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
@@ -233,6 +244,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Link
+                prefetch={false}
                 href="/"
                 className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-700"
                 onClick={() => setMobileOpen(false)}
@@ -240,6 +252,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
                 All Tools
               </Link>
               <Link
+                prefetch={false}
                 href="/categories/find"
                 className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-700"
                 onClick={() => setMobileOpen(false)}
@@ -247,6 +260,7 @@ export default function Header({ sections, categories }: { sections: NavSection[
                 Find Tool
               </Link>
               <Link
+                prefetch={false}
                 href="/blog"
                 className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-700"
                 onClick={() => setMobileOpen(false)}

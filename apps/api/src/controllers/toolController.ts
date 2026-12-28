@@ -117,8 +117,9 @@ export async function genericToolHandler(req: Request, res: Response) {
   const { slug } = req.params;
   const source = String(req.headers["x-traffic-source"] || "direct");
   const body = req.body as Record<string, unknown>;
-  const cacheKey = `tool:${slug}:${hashText(JSON.stringify(body))}`;
   const isCacheable = !nonCacheableTools.has(slug);
+  // Uploads are never cached, so do not hash several megabytes for nothing.
+  const cacheKey = isCacheable ? `tool:${slug}:${hashText(JSON.stringify(body))}` : "";
 
   if (isCacheable) {
     const cached = await getFromCache(cacheKey);

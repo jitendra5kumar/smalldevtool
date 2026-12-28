@@ -21,6 +21,7 @@ export default function ToolCard({ tool }: { tool: ToolSummary }) {
       <p className="relative mt-3 min-h-16 text-sm leading-6 text-slate-600">{tool.description}</p>
 
       <Link
+        prefetch={false}
         href={`/tools/${tool.slug}`}
         className="relative mt-6 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-900 hover:text-white"
       >

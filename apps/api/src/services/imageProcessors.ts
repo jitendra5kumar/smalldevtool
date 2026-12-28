@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { promisify } from "util";
 import { ensureTempDir, cleanupFiles } from "../utils/fileCleanup.js";
+import { runHeavyJob } from "../utils/heavyJobs.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -97,45 +98,62 @@ function rgbToHsl(r: number, g: number, b: number) {
 }
 
 async function toOptimizedPng(buffer: Buffer, targetBytes: number) {
-  // First pass: lossless PNG with maximum compression.
-  let output = await sharp(buffer)
-    .png({ compressionLevel: 9, effort: 10, adaptiveFiltering: true })
-    .toBuffer();
+  // Lossless first. Do not add `effort`, `quality` or `colours` here: sharp then reduces the colours.
+  let output = await sharp(buffer).rotate().png({ compressionLevel: 6 }).toBuffer();
 
-  if (output.length <= targetBytes) {
-    return output;
-  }
-
-  // Second pass: adaptive palette PNG to reduce size while keeping dimensions identical.
+  // Too large: reduce colours step by step while keeping the dimensions identical.
   const palettePasses = [
-    { quality: 80, colors: 128 },
-    { quality: 70, colors: 96 },
-    { quality: 60, colors: 64 },
-    { quality: 50, colors: 48 },
-    { quality: 40, colors: 32 },
-    { quality: 30, colors: 24 },
-    { quality: 25, colors: 16 }
+    { quality: 90, colours: 256 },
+    { quality: 70, colours: 96 },
+    { quality: 40, colours: 32 }
   ];
 
   for (const pass of palettePasses) {
-    output = await sharp(buffer)
-      .png({
-        compressionLevel: 9,
-        effort: 10,
-        adaptiveFiltering: true,
-        palette: true,
-        quality: pass.quality,
-        colours: pass.colors,
-        dither: 0.7
-      })
-      .toBuffer();
-
-    if (output.length <= targetBytes || output.length <= Math.round(targetBytes * 1.4)) {
-      return output;
-    }
+    if (output.length <= targetBytes) break;
+    output = await sharp(buffer).rotate().png({ compressionLevel: 9, effort: 4, dither: 0.7, ...pass }).toBuffer();
   }
 
   return output;
+}
+
+/** Image size after the EXIF rotation is applied, read from the header without decoding pixels. */
+async function uprightSize(buffer: Buffer) {
+  const { width = 0, height = 0, orientation = 1 } = await sharp(buffer).metadata();
+  return orientation >= 5 ? { width: height, height: width } : { width, height };
+}
+
+async function removeBackground(source: Buffer) {
+  const tempDir = ensureTempDir();
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const input = path.join(tempDir, `input-${stamp}.png`);
+  const output = path.join(tempDir, `output-${stamp}.png`);
+
+  try {
+    await fs.promises.writeFile(input, source);
+
+    const bgScript = resolveBgRemoveScript();
+    const pythonBin = resolvePythonBin();
+    await execFileAsync(pythonBin, [bgScript, input, output], {
+      timeout: 120_000,
+      maxBuffer: 16 * 1024 * 1024,
+      // The model otherwise takes every core of the machine.
+      env: { ...process.env, OMP_NUM_THREADS: process.env.OMP_NUM_THREADS || "2" }
+    });
+
+    if (!fs.existsSync(output)) {
+      throw new Error("Background removal failed to produce output.");
+    }
+
+    const rawOutput = await fs.promises.readFile(output);
+    // Keep the Base64 JSON response safely under Vercel's 4.5 MB cap while preserving alpha.
+    const optimized = rawOutput.length > 2_800_000 ? await toOptimizedPng(rawOutput, 2_600_000) : rawOutput;
+    return `data:image/png;base64,${optimized.toString("base64")}`;
+  } catch (err) {
+    console.error("Background removal error:", err);
+    throw new Error("Unable to remove image background right now. Please try another image.");
+  } finally {
+    await cleanupFiles([input, output]);
+  }
 }
 
 export const imageProcessors: Record<string, (input: Record<string, any>) => Promise<any> | any> = {
@@ -177,17 +195,15 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const h = toPositiveInt(height, 300);
 
     // Apply the EXIF orientation first: the crop area was drawn on the upright image in the browser.
-    const upright = await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer();
-    const metadata = await sharp(upright).metadata();
-    const imgW = metadata.width || w;
-    const imgH = metadata.height || h;
+    const { width: imgW, height: imgH } = await uprightSize(parsed.buffer);
 
     const safeLeft = Math.min(left, Math.max(0, imgW - 1));
     const safeTop = Math.min(top, Math.max(0, imgH - 1));
     const safeWidth = Math.min(w, Math.max(1, imgW - safeLeft));
     const safeHeight = Math.min(h, Math.max(1, imgH - safeTop));
 
-    const output = await sharp(upright)
+    const output = await sharp(parsed.buffer)
+      .rotate()
       .extract({ left: safeLeft, top: safeTop, width: safeWidth, height: safeHeight })
       .toFormat(parsed.mime.includes("png") ? "png" : parsed.mime.includes("webp") ? "webp" : "jpeg", { quality: 92 })
       .toBuffer();
@@ -199,17 +215,17 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const parsed = parseDataUrl(String(imageData));
     if (!parsed) return "Please provide image as data URL (data:image/...;base64,...).";
 
-    const image = sharp(await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer()).ensureAlpha();
-    const metadata = await image.metadata();
-    const width = metadata.width || 0;
-    const height = metadata.height || 0;
+    const { width, height } = await uprightSize(parsed.buffer);
     if (!width || !height) return "Unable to read image dimensions.";
 
     const px = Math.max(0, Math.min(width - 1, Math.round(Number(x) || 0)));
     const py = Math.max(0, Math.min(height - 1, Math.round(Number(y) || 0)));
 
-    const { data, info } = await image
+    const { data, info } = await sharp(parsed.buffer)
+      .rotate()
       .extract({ left: px, top: py, width: 1, height: 1 })
+      .toColourspace("srgb")
+      .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
 
@@ -237,35 +253,7 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     const parsed = parseDataUrl(String(imageData));
     if (!parsed) throw new Error("Please upload a valid image.");
 
-    const tempDir = ensureTempDir();
-    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const input = path.join(tempDir, `input-${stamp}.png`);
-    const output = path.join(tempDir, `output-${stamp}.png`);
-
-    try {
-      await fs.promises.writeFile(input, parsed.buffer);
-
-      const bgScript = resolveBgRemoveScript();
-      const pythonBin = resolvePythonBin();
-      await execFileAsync(pythonBin, [bgScript, input, output], {
-        timeout: 120_000,
-        maxBuffer: 16 * 1024 * 1024
-      });
-
-      if (!fs.existsSync(output)) {
-        throw new Error("Background removal failed to produce output.");
-      }
-
-      const rawOutput = await fs.promises.readFile(output);
-      // Keep the Base64 JSON response safely under Vercel's 4.5 MB cap while preserving alpha.
-      const optimized = rawOutput.length > 2_800_000 ? await toOptimizedPng(rawOutput, 2_600_000) : rawOutput;
-      return `data:image/png;base64,${optimized.toString("base64")}`;
-    } catch (err) {
-      console.error("Background removal error:", err);
-      throw new Error("Unable to remove image background right now. Please try another image.");
-    } finally {
-      await cleanupFiles([input, output]);
-    }
+    return runHeavyJob(() => removeBackground(parsed.buffer));
   },
 
   jpgToPngConverter: async ({ imageData = "" }) => {
@@ -273,8 +261,7 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     if (!parsed) return "Please provide JPG image as data URL (data:image/jpeg;base64,...).";
 
     // Stay lossless. Colours are only reduced when the PNG would exceed the 4.5 MB response cap.
-    const upright = await sharp(parsed.buffer).rotate().png({ compressionLevel: 1 }).toBuffer();
-    const output = await toOptimizedPng(upright, 3_000_000);
+    const output = await toOptimizedPng(parsed.buffer, 3_000_000);
     return toDataUrl(output, "image/png");
   },
 

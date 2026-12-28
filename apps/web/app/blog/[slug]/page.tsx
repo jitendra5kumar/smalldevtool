@@ -9,14 +9,15 @@ import ToolGrid from "@/components/ToolGrid";
 import {
   getBlogPostBySlug,
   getRelatedBlogPosts,
-  getBlogPosts
+  getBlogPosts,
+  toBlogSummary
 } from "@/lib/blog";
 import { renderBlogHtml } from "@/lib/blogContent";
 import { SITE_NAME, SITE_URL, SITE_LOGO_PATH, absoluteUrl, breadcrumbSchema, buildPageMetadata, fitDescription, pickTitle } from "@/lib/seo";
 import { getToolSlugsForPost } from "@/lib/guideLinks";
 import { getToolBySlug } from "@/lib/tools";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface PageProps {
   params: {
@@ -106,13 +107,13 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   {/* Main Content */}
   <div>
-    <BlogPostContent post={post} contentHtml={contentHtml} />
+    <BlogPostContent post={toBlogSummary(post)} contentHtml={contentHtml} />
   </div>
 
   {/* Sidebar */}
   <aside className="hidden h-fit lg:block">
     <div className="sticky top-24">
-      <BlogSidebar relatedPosts={relatedPosts} currentPost={post} />
+      <BlogSidebar relatedPosts={relatedPosts.map(toBlogSummary)} currentPost={toBlogSummary(post)} />
     </div>
   </aside>
 

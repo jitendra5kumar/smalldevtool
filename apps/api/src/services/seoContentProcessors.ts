@@ -10,6 +10,7 @@ async function openAiText(prompt: string, options?: { maxTokens?: number; temper
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      signal: AbortSignal.timeout(30_000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",

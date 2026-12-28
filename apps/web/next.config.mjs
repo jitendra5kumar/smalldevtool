@@ -3,7 +3,10 @@ const nextConfig = {
   output: "standalone",
   trailingSlash: false,
   images: {
-    formats: ["image/avif", "image/webp"],
+    // One format and a long cache keep the number of image conversions low.
+    formats: ["image/webp"],
+    minimumCacheTTL: 2678400,
+    deviceSizes: [640, 828, 1200, 1920],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" }

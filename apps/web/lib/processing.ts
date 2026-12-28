@@ -1,5 +1,5 @@
-/** Tools that always run in the browser: nothing the visitor enters is sent to a server. */
-const BROWSER_ONLY_SLUGS = new Set([
+/** Tools handled by browserTools.ts and their own components. */
+const BROWSER_TOOL_SLUGS = new Set([
   "password-generator",
   "color-picker-tool",
   "password-strength-checker",
@@ -16,8 +16,8 @@ const BROWSER_ONLY_SLUGS = new Set([
   "online-pdf-editor"
 ]);
 
-/** Tools that normally run on the server and switch to the browser when the upload is too large for it. */
-const CLIENT_CAPABLE_SLUGS = new Set([
+/** Image and PDF tools handled by clientFileTools.ts, so they cost no server CPU. */
+const CLIENT_FILE_SLUGS = new Set([
   "image-compressor",
   "image-resizer",
   "image-cropper",
@@ -56,24 +56,19 @@ const FILE_CONVERSION_SLUGS = new Set([
   "image-background-remover"
 ]);
 
-export function isBrowserOnly(slug: string) {
-  return BROWSER_ONLY_SLUGS.has(slug);
+export function isClientFileTool(slug: string) {
+  return CLIENT_FILE_SLUGS.has(slug);
 }
 
-export function canRunClientSide(slug: string) {
-  return CLIENT_CAPABLE_SLUGS.has(slug);
+/** Tools that always run in the browser: nothing the visitor enters is sent to a server. */
+export function isBrowserOnly(slug: string) {
+  return BROWSER_TOOL_SLUGS.has(slug) || isClientFileTool(slug);
 }
 
 /** Plain statement of where the visitor's input goes, shown under every tool. */
 export function getProcessingNote(slug: string): { inBrowser: boolean; text: string } {
   if (isBrowserOnly(slug)) {
     return { inBrowser: true, text: "Runs in your browser. What you enter or upload here is not sent to our server." };
-  }
-  if (canRunClientSide(slug)) {
-    return {
-      inBrowser: false,
-      text: "Small files are sent to our server over HTTPS, processed in memory and not saved. Larger files are processed in your browser instead."
-    };
   }
   if (FILE_CONVERSION_SLUGS.has(slug)) {
     return {
