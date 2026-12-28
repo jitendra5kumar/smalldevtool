@@ -126,6 +126,28 @@ export default async function BlogPostPage({ params }: PageProps) {
         </section>
       )}
 
+      {(previousPost || nextPost) && (
+        <nav aria-label="More guides" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-4 text-2xl font-semibold text-slate-900">More guides</h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {[previousPost, nextPost].map(
+              (item) =>
+                item && (
+                  <li key={item.slug}>
+                    <Link
+                      href={`/blog/${item.slug}`}
+                      className="block h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-primary"
+                    >
+                      <span className="text-xs font-semibold text-slate-500">{item.category}</span>
+                      <span className="mt-1 block font-semibold text-slate-900">{item.title}</span>
+                    </Link>
+                  </li>
+                )
+            )}
+          </ul>
+        </nav>
+      )}
+
       {/* CTA Section */}
       <section className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl" />

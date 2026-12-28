@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ToolGrid from "@/components/ToolGrid";
+import { getBlogPosts } from "@/lib/blog";
 import { buildPageMetadata, organizationSchema, websiteSchema } from "@/lib/seo";
 import { getCategories, getCategoryStats, getPopularTools, getToolSummaries, tools } from "@/lib/tools";
 
@@ -75,7 +76,8 @@ const popularSearches: Array<{ label: string; slug: string }> = [
   { label: "Fake email generator", slug: "fake-email-generator" }
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latestPosts = (await getBlogPosts()).slice(0, 6);
   const categories = getCategories();
   const popularTools = getPopularTools(6);
   const categoryStats = getCategoryStats();
@@ -247,7 +249,35 @@ export default function HomePage() {
       <section id="all-tools">
         <ToolsGallery tools={getToolSummaries()} categories={categories} />
       </section>
-  <section className="grid gap-4 md:grid-cols-3">
+
+      {!!latestPosts.length && (
+        <section aria-labelledby="latest-guides" className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="latest-guides" className="text-3xl text-slate-900 sm:text-4xl">
+              Latest guides
+            </h2>
+            <Link href="/blog" className="text-sm font-semibold text-primary hover:text-teal-700">
+              View all guides
+            </Link>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="block h-full rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft transition hover:border-primary"
+                >
+                  <span className="text-xs font-semibold text-slate-500">{post.category}</span>
+                  <span className="mt-1 block font-semibold text-slate-900">{post.title}</span>
+                  <span className="mt-2 block text-sm leading-6 text-slate-600 line-clamp-2">{post.excerpt}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="grid gap-4 md:grid-cols-3">
         <article className="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft">
           <ShieldCheck className="h-6 w-6 text-primary" />
           <h2 className="mt-3 text-2xl text-slate-900">Private where possible</h2>

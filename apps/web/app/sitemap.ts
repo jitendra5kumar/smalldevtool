@@ -5,6 +5,10 @@ import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
+// Day the copy on every tool and category page was last rewritten. Change it only after a real
+// content update: search engines ignore lastmod once it stops matching what they see.
+const TOOL_CONTENT_UPDATED = new Date("2026-12-25");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
   const categories = getCategories();
@@ -22,11 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...categories.map((category) => ({
       url: `${baseUrl}/category/${category.slug}`,
+      lastModified: TOOL_CONTENT_UPDATED,
       changeFrequency: "weekly" as const,
       priority: 0.8
     })),
     ...tools.map((tool) => ({
       url: `${baseUrl}/tools/${tool.slug}`,
+      lastModified: TOOL_CONTENT_UPDATED,
       changeFrequency: "weekly" as const,
       priority: 0.9
     })),

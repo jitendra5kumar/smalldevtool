@@ -644,7 +644,7 @@ Try our comprehensive suite of text tools to supercharge your productivity!`
     featured: true,
     image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=400&fit=crop",
     keywords: ["color theory", "web design", "color psychology", "color palette", "design principles"],
-    seoTitle: "Color Theory in Web Design | Complete Guide | SmallDevTool",
+    seoTitle: "Color Theory in Web Design: A Complete Guide",
     seoDescription: "Master color psychology and theory for web design. Learn to create beautiful, high-converting color palettes for your website.",
     content: `Color is one of the most powerful design elements, yet many designers overlook its strategic importance. Understanding color theory can dramatically improve your designs and increase conversions.
 
@@ -886,7 +886,7 @@ Use our color tools to start building your perfect palette today!`
     featured: true,
     image: "https://images.unsplash.com/photo-1595079676714-d804bc1095b4?q=80&w=1170&auto=format&fit=crop",
     keywords: ["qr code generator", "qr code", "qr code marketing", "create qr code", "qr code uses"],
-    seoTitle: "QR Code Generator: Complete Guide to Creating & Using QR Codes | SmallDevTool",
+    seoTitle: "QR Codes: How to Create and Use Them Well",
     seoDescription: "Generate custom QR codes for free. Learn best practices for marketing, track campaigns, and maximize engagement with QR codes.",
     content: `QR codes have become ubiquitous in modern marketing and business. From restaurant menus to product packaging, QR codes offer a bridge between physical and digital worlds.
 
@@ -1997,7 +1997,7 @@ Start optimizing your site today for long-term growth!`
     featured: false,
     image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=400&fit=crop",
     keywords: ["password generator", "strong password", "password security", "password manager", "cybersecurity"],
-    seoTitle: "Password Generator & Security Guide: Create Unbreakable Passwords | SmallDevTool",
+    seoTitle: "How to Create Strong Passwords: Security Guide",
     seoDescription: "Generate strong passwords with our free tool. Learn password security best practices and protect your accounts.",
     content: `Password security is fundamental to protecting your digital life. Whether personal or professional, weak passwords put accounts at serious risk.
 
@@ -2412,7 +2412,7 @@ Not necessarily, but 2-4 emojis make your bio more expressive and easier to scan
       "article spinner",
       "rewrite article online"
     ],
-    seoTitle: "Top Free Article Rewriter Tool: Complete Guide to Rewriting Content (2026)",
+    seoTitle: "How to Rewrite an Article Without Losing Meaning",
     seoDescription: "Discover how AI article rewriters work, how they compare to paraphrasing tools and spinners, and what features to look for in the best free content rewriter online.",
     content: `Top Free Article Rewriter Tool: The Complete Guide to Rewriting Content Without Losing Meaning
 
@@ -2625,7 +2625,7 @@ A great title doesn't need to shout. It needs to say the right thing, to the rig
       "wedding hashtag generator",
       "hashtag generator no sign up"
     ],
-    seoTitle: "Free AI Hashtag Generator: Complete 2026 Guide to Hashtags That Get You Seen | SmallDevTool",
+    seoTitle: "Hashtag Generator Guide: Tips for Every Platform",
     seoDescription: "Discover how a free AI hashtag generator works, compare top tools, and get a platform-by-platform hashtag strategy for Instagram, TikTok, YouTube, LinkedIn, Facebook, and Pinterest.",
     content: `If you've ever typed a caption, stared at the blank space where your hashtags should go, and then just copy-pasted the same tired list from your last ten posts — you're not alone, and you're also not doing yourself any favors. A hashtag generator exists to solve exactly this problem: it takes your topic, your platform, and your audience, and hands you back a set of relevant, high-reach hashtags in seconds instead of the twenty minutes you'd otherwise waste scrolling and guessing.
 
@@ -2913,7 +2913,7 @@ Type in a word or your name, pick your platform, and let the generator show you 
       "online seo title generator",
       "clickable title generator"
     ],
-    seoTitle: "SEO Title Generator: Tools & Tips for Titles That Get Clicked (2026) | SmallDevTool",
+    seoTitle: "SEO Title Tips: How to Write Titles That Get Clicks",
     seoDescription: "Learn how an AI SEO title generator works, compare top tools like Copy.ai and QuillBot, and follow proven best practices to write title tags that rank and earn clicks.",
     content: `Every piece of content lives or dies by one line: the title. You can write the most thorough blog post on the internet, but if the headline doesn't earn the click, none of that work matters. That's exactly why so many marketers now search for a free SEO title generator instead of staring at a blank subject line for twenty minutes.
 
@@ -3068,5 +3068,10 @@ export async function getRelatedBlogPosts(slug: string, limit: number = 3): Prom
   const post = posts.find((p) => p.slug === slug);
   if (!post) return [];
 
-  return posts.filter((p) => p.slug !== slug && p.category === post.category).slice(0, limit);
+  // Same category first, then the newest other posts, so every article links to `limit` others.
+  const others = posts.filter((p) => p.slug !== slug);
+  return [
+    ...others.filter((p) => p.category === post.category),
+    ...others.filter((p) => p.category !== post.category)
+  ].slice(0, limit);
 }
