@@ -8,13 +8,13 @@ const LOWER = "abcdefghijklmnopqrstuvwxyz";
 const NUMBERS = "0123456789";
 const SYMBOLS = "!@#$%^&*()_+-=[]{}|;:'\",.<>/?`~";
 
+/** Random whole number from 0 to max - 1. Values that would favour some characters are drawn again. */
 function secureRandomInt(max: number) {
-  if (typeof window !== "undefined" && (window.crypto as any)?.getRandomValues) {
-    const array = new Uint32Array(1);
-    window.crypto.getRandomValues(array);
-    return array[0] % max;
-  }
-  return Math.floor(Math.random() * max);
+  const limit = Math.floor(2 ** 32 / max) * max;
+  const array = new Uint32Array(1);
+  do window.crypto.getRandomValues(array);
+  while (array[0] >= limit);
+  return array[0] % max;
 }
 
 function generatePassword(
@@ -70,7 +70,7 @@ function getStrength(length: number, poolSize: number) {
 }
 
 export default function PasswordGenerator(): JSX.Element {
-  const [length, setLength] = useState<number>(12);
+  const [length, setLength] = useState<number>(16);
   const [useUpper, setUseUpper] = useState<boolean>(true);
   const [useLower, setUseLower] = useState<boolean>(true);
   const [useNumbers, setUseNumbers] = useState<boolean>(true);
@@ -114,11 +114,11 @@ export default function PasswordGenerator(): JSX.Element {
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md backdrop-blur-sm sm:p-6 space-y-5">
+    <div className="space-y-5">
       {/* Password Display */}
       <div>
         <label className="tool-label">
-          Generated Password
+          Your password
           <div className="flex items-center gap-2 mt-2">
             <input
               aria-label="Generated password"
@@ -127,12 +127,9 @@ export default function PasswordGenerator(): JSX.Element {
               readOnly
             />
             <button
+          type="button"
               onClick={handleCopy}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium text-sm transition ${
-                copied
-                  ? "bg-green-600 text-white"
-                  : "bg-primary text-white hover:brightness-110 active:scale-95"
-              }`}
+              className="btn-primary mt-[0.45rem]"
               title="Copy to clipboard"
             >
               <Copy className="h-4 w-4" />
@@ -145,7 +142,7 @@ export default function PasswordGenerator(): JSX.Element {
       {/* Length Slider */}
       <div>
         <label className="tool-label">
-          Password Length: <strong>{length}</strong>
+          Length: <strong>{length}</strong>
           <input
             type="range"
             min={4}
@@ -154,7 +151,7 @@ export default function PasswordGenerator(): JSX.Element {
             onChange={(e) => setLength(Number(e.target.value))}
             className="tool-range mt-2"
           />
-          <div className="flex justify-between text-xs text-slate-500 mt-1">
+          <div className="flex justify-between text-xs text-slate-600 mt-1">
             <span>Min: 4</span>
             <span>Max: 64</span>
           </div>
@@ -163,7 +160,7 @@ export default function PasswordGenerator(): JSX.Element {
 
       {/* Character Options */}
       <div>
-        <p className="text-sm font-semibold text-slate-700 mb-2">Characters Used</p>
+        <p className="text-sm font-semibold text-slate-700 mb-2">Characters</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { id: "upper", label: "Uppercase", checked: useUpper, setter: setUseUpper },
@@ -187,7 +184,7 @@ export default function PasswordGenerator(): JSX.Element {
       {/* Strength Indicator */}
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <p className="text-sm font-semibold text-slate-700">Password Strength</p>
+          <p className="text-sm font-semibold text-slate-700">Strength</p>
           <span
             className={`rounded-full px-3 py-1 text-xs font-bold ${
               strength.score > 0.75
@@ -206,38 +203,40 @@ export default function PasswordGenerator(): JSX.Element {
           <div
             className={`h-full transition-all duration-300 ${
               strength.score > 0.75
-                ? "bg-gradient-to-r from-green-400 to-green-600"
+                ? "bg-green-600"
                 : strength.score > 0.5
-                ? "bg-gradient-to-r from-blue-400 to-blue-600"
+                ? "bg-blue-600"
                 : strength.score > 0.25
-                ? "bg-gradient-to-r from-yellow-400 to-yellow-600"
-                : "bg-gradient-to-r from-red-400 to-red-600"
+                ? "bg-yellow-600"
+                : "bg-red-600"
             }`}
             style={{ width: `${Math.round(strength.score * 100)}%` }}
           />
         </div>
-        <p className="text-xs text-slate-500 mt-1">{Math.round(strength.entropy)} bits of entropy</p>
+        <p className="text-xs text-slate-600 mt-1">{Math.round(strength.entropy)} bits of entropy</p>
       </div>
 
       {/* Action Buttons */}
       <div className="flex flex-wrap gap-2 pt-2">
         <button
+          type="button"
           onClick={() => setPassword(generatePassword(length, useUpper, useLower, useNumbers, useSymbols))}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-blue-900 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+          className="btn-primary"
         >
           <RefreshCw className="h-4 w-4" />
-          Generate New
+          New password
         </button>
         <button
+          type="button"
           onClick={() => {
             setUseUpper(true);
             setUseLower(true);
             setUseNumbers(true);
             setUseSymbols(true);
-            setLength(12);
-            setPassword(generatePassword(12, true, true, true, true));
+            setLength(16);
+            setPassword(generatePassword(16, true, true, true, true));
           }}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95"
+          className="btn-secondary"
         >
           <RotateCcw className="h-4 w-4" />
           Reset
@@ -249,6 +248,6 @@ export default function PasswordGenerator(): JSX.Element {
           Select at least one character type.
         </p>
       )}
-    </section>
+    </div>
   );
 }

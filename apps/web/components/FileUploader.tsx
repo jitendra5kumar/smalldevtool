@@ -1,186 +1,147 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
-import { FileText, UploadCloud, Video, X } from "lucide-react";
+import type { ChangeEvent, DragEvent } from "react";
+import { ArrowDown, ArrowUp, FileText, Upload, X } from "lucide-react";
 
 type Props = {
   label: string;
   accept?: string;
   required?: boolean;
   multiple?: boolean;
-  valueName?: string;
-  onFileSelect: (file: File | File[] | null) => Promise<void> | void;
+  maxMb: number;
+  /** Return false to reject the selection. The reason is shown by the form. */
+  onFileSelect: (files: File[]) => Promise<boolean>;
 };
 
-export default function FileUploader({ label, accept, required, multiple, valueName, onFileSelect }: Props) {
+function fileSize(bytes: number) {
+  return bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
+export default function FileUploader({ label, accept, required, multiple, maxMb, onFileSelect }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const formats = Array.from(
     new Set((accept || "").split(",").map((item) => item.trim()).filter((item) => item.startsWith(".")).map((item) => item.slice(1).toUpperCase()))
   ).filter((format) => format !== "JPEG");
 
-  const selectedFile = selectedFiles[0] || null;
-  const previewFile = selectedFile && selectedFile.type.startsWith("image/");
-  const previewVideo = selectedFile && selectedFile.type.startsWith("video/");
+  const onlyFile = files.length === 1 ? files[0] : null;
 
   useEffect(() => {
-    if (!selectedFile) {
+    if (!onlyFile?.type.startsWith("image/")) {
       setPreviewUrl(null);
       return;
     }
-
-    if (!previewFile && !previewVideo) {
-      setPreviewUrl(null);
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(selectedFile);
+    const objectUrl = URL.createObjectURL(onlyFile);
     setPreviewUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
-  }, [selectedFile, previewFile, previewVideo]);
+  }, [onlyFile]);
 
-  async function processSelection(selection: File | File[] | null) {
-    const files = Array.isArray(selection) ? selection : selection ? [selection] : [];
-    if (!files.length) {
-      setSelectedFiles([]);
-      setProgress(0);
-      await onFileSelect(null);
-      return;
-    }
-
-    setSelectedFiles(files);
-    setUploading(true);
-    setProgress(8);
-
-    const timer = window.setInterval(() => {
-      setProgress((value) => (value >= 92 ? value : value + 8));
-    }, 90);
-
+  async function select(next: File[]) {
+    setBusy(true);
     try {
-      await onFileSelect(multiple ? files : files[0]);
-      setProgress(100);
+      if (await onFileSelect(next)) setFiles(next);
     } finally {
-      window.clearInterval(timer);
-      window.setTimeout(() => {
-        setUploading(false);
-      }, 200);
+      setBusy(false);
+      // Lets the visitor choose the same file again after removing it.
+      if (inputRef.current) inputRef.current.value = "";
     }
   }
 
-  function onInputChange(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files || []);
-    void processSelection(multiple ? files : files[0] || null);
+  function add(list: FileList | null) {
+    const chosen = Array.from(list || []);
+    if (chosen.length) void select(multiple ? [...files, ...chosen] : chosen.slice(0, 1));
   }
 
-  function onDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setIsDragging(false);
-    const files = Array.from(event.dataTransfer.files || []);
-    void processSelection(multiple ? files : files[0] || null);
+  function move(index: number, by: number) {
+    const next = [...files];
+    [next[index], next[index + by]] = [next[index + by], next[index]];
+    void select(next);
   }
 
-  async function removeSelectedFile() {
-    if (inputRef.current) inputRef.current.value = "";
-    await processSelection(null);
-  }
+  const iconButton = "inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-ink disabled:opacity-30";
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-slate-800">
-          {label}
-          {required ? <span className="ml-1 text-primary">*</span> : null}
-        </p>
-        {valueName ? <p className="text-xs text-slate-500">Selected: {valueName}</p> : null}
-      </div>
+      <p className="tool-label">
+        {label}
+        {required && <span className="font-normal text-slate-600"> (required)</span>}
+      </p>
 
-      <input ref={inputRef} type="file" accept={accept || "*/*"} multiple={multiple} className="hidden" onChange={onInputChange} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept || "*/*"}
+        multiple={multiple}
+        aria-label={label}
+        className="hidden"
+        onChange={(event: ChangeEvent<HTMLInputElement>) => add(event.target.files)}
+      />
 
-      <div
-        role="button"
-        aria-label={`${label}: choose ${multiple ? "files" : "a file"}`}
-        tabIndex={0}
-        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
+      <button
+        type="button"
         onClick={() => inputRef.current?.click()}
-        onDragOver={(event) => {
+        onDragOver={(event: DragEvent) => {
           event.preventDefault();
           setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
-        onDrop={onDrop}
-        className={`relative rounded-2xl border-2 border-dashed px-5 py-10 text-center transition ${
-          isDragging
-            ? "border-primary bg-white shadow-lg"
-            : "border-slate-300/90 bg-gradient-to-b from-white to-slate-50 hover:border-primary/70 hover:from-white hover:to-teal-50/40"
+        onDrop={(event: DragEvent) => {
+          event.preventDefault();
+          setIsDragging(false);
+          add(event.dataTransfer.files);
+        }}
+        className={`block w-full rounded-xl border-2 border-dashed px-5 text-center transition-colors ${files.length ? "py-5" : "py-10"} ${
+          isDragging ? "border-brand bg-brand-soft" : "border-slate-300 hover:border-brand hover:bg-brand-soft"
         }`}
       >
-        <div
-          className={`mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-white to-teal-50 text-primary shadow-sm transition ${
-            isDragging ? "scale-105 shadow-md" : ""
-          }`}
-        >
-          <UploadCloud className="h-6 w-6" />
-        </div>
-        <p className="mt-4 text-base font-semibold text-slate-900">Drag & drop {multiple ? "files" : "your file"} here</p>
-        <p className="mt-1 text-sm text-slate-600">or click to choose</p>
-        {formats.length ? <p className="mt-2 text-xs text-slate-500">Accepted: {formats.join(", ")}</p> : null}
-      </div>
+        {!files.length && <Upload className="mx-auto mb-3 h-8 w-8 text-primary" aria-hidden="true" />}
+        <span className="block font-semibold text-ink">
+          {busy ? "Reading…" : files.length ? (multiple ? "Add more files" : "Choose another file") : `Choose ${multiple ? "files" : "a file"} or drop ${multiple ? "them" : "it"} here`}
+        </span>
+        <span className="mt-1 block text-sm text-slate-600">
+          {formats.length ? `${formats.join(", ")}, ` : ""}up to {maxMb} MB{multiple ? " each" : ""}
+        </span>
+      </button>
 
-      {uploading || progress > 0 ? (
-        <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-primary via-teal-500 to-blue-900 transition-all duration-200 ease-out"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      ) : null}
+      {!!files.length && (
+        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200" aria-label="Selected files">
+          {files.map((file, index) => (
+            <li key={`${file.name}-${file.size}-${index}`} className="flex items-center gap-3 py-1.5 pl-3 pr-1.5">
+              {multiple ? (
+                <span className="w-6 shrink-0 text-center text-sm font-semibold tabular-nums text-primary">{index + 1}</span>
+              ) : (
+                <FileText className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink">{file.name}</span>
+                <span className="block text-xs text-slate-600">{fileSize(file.size)}</span>
+              </span>
+              {multiple && files.length > 1 && (
+                <>
+                  <button type="button" className={iconButton} disabled={busy || index === 0} aria-label={`Move ${file.name} up`} onClick={() => move(index, -1)}>
+                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button type="button" className={iconButton} disabled={busy || index === files.length - 1} aria-label={`Move ${file.name} down`} onClick={() => move(index, 1)}>
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+              <button type="button" className={iconButton} disabled={busy} aria-label={`Remove ${file.name}`} onClick={() => void select(files.filter((_, position) => position !== index))}>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {selectedFile ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">
-                {multiple && selectedFiles.length > 1 ? `${selectedFiles.length} files selected` : selectedFile.name}
-              </p>
-              <p className="text-xs text-slate-500">
-                {(selectedFiles.reduce((total, file) => total + file.size, 0) / (1024 * 1024)).toFixed(2)} MB
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void removeSelectedFile()}
-              aria-label="Remove file"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {previewUrl && previewFile ? (
-            <img src={previewUrl} alt={selectedFile.name} className="max-h-44 w-full rounded-lg border border-slate-200 object-contain" />
-          ) : null}
-          {previewUrl && previewVideo ? (
-            <video src={previewUrl} controls className="max-h-44 w-full rounded-lg border border-slate-200" />
-          ) : null}
-          {!previewUrl ? (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              {selectedFile.type.startsWith("video/") ? <Video className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
-              Preview unavailable for this file type.
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      {previewUrl && onlyFile && (
+        <img src={previewUrl} alt={`Preview of ${onlyFile.name}`} className="max-h-44 rounded-lg border border-slate-200 object-contain" />
+      )}
     </div>
   );
 }

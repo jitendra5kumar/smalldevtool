@@ -104,7 +104,7 @@ export async function shrinkImagePayloadForApi(
     ctx.drawImage(img, 0, 0, width, height);
 
     // Keep alpha if PNG fits; otherwise fall back to WebP (supports alpha and compresses tightly).
-    const mime = rawImage.startsWith("data:image/png") ? "image/webp" : "image/jpeg";
+    const mime = /^data:image\/(png|webp)/.test(rawImage) ? "image/webp" : "image/jpeg";
     const compressed = canvas.toDataURL(mime, step.quality);
     const candidate = { ...payload, imageData: compressed };
     if (JSON.stringify(candidate).length <= maxJsonBytes) {
@@ -117,10 +117,6 @@ export async function shrinkImagePayloadForApi(
   return { ...payload, imageData: canvas.toDataURL("image/jpeg", 0.7) };
 }
 
-/**
- * Executes image and PDF tools directly in the browser at full resolution, bypassing
- * the 4.5 MB serverless payload limit when working with large files.
- */
 /** EXIF orientation (1-8) of a JPG, or 1 when it has none. */
 function jpgOrientation(bytes: Uint8Array): number {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -145,6 +141,10 @@ function jpgOrientation(bytes: Uint8Array): number {
   return 1;
 }
 
+/**
+ * Executes image and PDF tools directly in the browser at full resolution, bypassing
+ * the 4.5 MB serverless payload limit when working with large files.
+ */
 export async function runClientFileTool(slug: string, payload: Record<string, unknown>): Promise<string> {
   switch (slug) {
     case "image-compressor": {
@@ -155,7 +155,9 @@ export async function runClientFileTool(slug: string, payload: Record<string, un
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0);
-      return canvas.toDataURL("image/jpeg", q);
+      const compressed = canvas.toDataURL("image/jpeg", q);
+      // A JPG that is already small can grow when it is saved again. Hand back the original then.
+      return dataUrl.startsWith("data:image/jpeg") && compressed.length >= dataUrl.length ? dataUrl : compressed;
     }
 
     case "image-resizer": {
@@ -274,6 +276,7 @@ export async function runClientFileTool(slug: string, payload: Record<string, un
       ].join("\n");
     }
 
+    case "png-to-pdf-converter":
     case "jpg-to-pdf-converter": {
       const { PDFDocument } = await import("pdf-lib");
       const rawImageData = String(payload.imageData || "").trim();
@@ -309,27 +312,8 @@ export async function runClientFileTool(slug: string, payload: Record<string, un
         page.drawImage(embedded, { x: 0, y: 0, width, height });
       }
 
+      if (!pdfDoc.getPageCount()) throw new Error("Please upload at least one image.");
       const pdfBytes = await pdfDoc.save();
-      return `data:application/pdf;base64,${uint8ArrayToBase64(pdfBytes)}`;
-    }
-
-    case "merge-pdf": {
-      const { PDFDocument } = await import("pdf-lib");
-      const candidates = [payload.pdfDataOne, payload.pdfDataTwo, payload.pdfDataThree]
-        .map((item) => String(item || "").trim())
-        .filter(Boolean);
-      if (candidates.length < 2) throw new Error("Please upload at least 2 PDF files.");
-
-      const mergedDoc = await PDFDocument.create();
-      for (const item of candidates) {
-        const meta = parseDataUrlMeta(item);
-        if (!meta || !meta.mime.includes("pdf")) throw new Error("Please upload valid PDF files only.");
-        const sourceDoc = await PDFDocument.load(base64ToUint8Array(meta.base64), { ignoreEncryption: true });
-        const pages = await mergedDoc.copyPages(sourceDoc, sourceDoc.getPageIndices());
-        pages.forEach((page) => mergedDoc.addPage(page));
-      }
-
-      const pdfBytes = await mergedDoc.save();
       return `data:application/pdf;base64,${uint8ArrayToBase64(pdfBytes)}`;
     }
 

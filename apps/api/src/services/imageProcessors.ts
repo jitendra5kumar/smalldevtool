@@ -5,6 +5,7 @@ import path from "path";
 import { promisify } from "util";
 import { ensureTempDir, cleanupFiles } from "../utils/fileCleanup.js";
 import { runHeavyJob } from "../utils/heavyJobs.js";
+import { HttpError } from "../utils/httpError.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -122,19 +123,37 @@ async function uprightSize(buffer: Buffer) {
   return orientation >= 5 ? { width: height, height: width } : { width, height };
 }
 
-async function removeBackground(source: Buffer) {
+const NO_SUBJECT_EXIT_CODE = 3;
+const MAX_CUTOUTS_WAITING = 6;
+let cutouts = 0;
+let lastCutout: Promise<unknown> = Promise.resolve();
+
+/** The model needs about 1 GB of memory, so cut-outs run one after the other. */
+async function cutoutInTurn<T>(job: () => Promise<T>): Promise<T> {
+  if (cutouts >= MAX_CUTOUTS_WAITING) throw new HttpError(503, "The server is busy right now. Please try again in a minute.");
+  cutouts += 1;
+  const run = lastCutout.then(() => runHeavyJob(job));
+  lastCutout = run.catch(() => undefined);
+  try {
+    return await run;
+  } finally {
+    cutouts -= 1;
+  }
+}
+
+async function removeBackground(source: Buffer, format: "png" | "webp") {
   const tempDir = ensureTempDir();
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const input = path.join(tempDir, `input-${stamp}.png`);
-  const output = path.join(tempDir, `output-${stamp}.png`);
+  const output = path.join(tempDir, `output-${stamp}.${format}`);
 
   try {
     await fs.promises.writeFile(input, source);
 
     const bgScript = resolveBgRemoveScript();
     const pythonBin = resolvePythonBin();
-    await execFileAsync(pythonBin, [bgScript, input, output], {
-      timeout: 120_000,
+    await execFileAsync(pythonBin, [bgScript, input, output, format === "webp" ? "2400" : "1600"], {
+      timeout: 60_000,
       maxBuffer: 16 * 1024 * 1024,
       // The model otherwise takes every core of the machine.
       env: { ...process.env, OMP_NUM_THREADS: process.env.OMP_NUM_THREADS || "2" }
@@ -145,12 +164,16 @@ async function removeBackground(source: Buffer) {
     }
 
     const rawOutput = await fs.promises.readFile(output);
+    if (format === "webp" && rawOutput.length <= 3_000_000) return toDataUrl(rawOutput, "image/webp");
     // Keep the Base64 JSON response safely under Vercel's 4.5 MB cap while preserving alpha.
     const optimized = rawOutput.length > 2_800_000 ? await toOptimizedPng(rawOutput, 2_600_000) : rawOutput;
     return `data:image/png;base64,${optimized.toString("base64")}`;
   } catch (err) {
+    if ((err as { code?: unknown }).code === NO_SUBJECT_EXIT_CODE) {
+      throw new HttpError(422, "We could not find a clear subject in this picture. Try a photo in which a person, animal or object stands out from the background.");
+    }
     console.error("Background removal error:", err);
-    throw new Error("Unable to remove image background right now. Please try another image.");
+    throw new HttpError(500, "The background could not be removed. Please try again in a moment.");
   } finally {
     await cleanupFiles([input, output]);
   }
@@ -249,11 +272,15 @@ export const imageProcessors: Record<string, (input: Record<string, any>) => Pro
     ].join("\n");
   },
 
-  imageBackgroundRemover: async ({ imageData = "" }) => {
+  imageBackgroundRemover: async ({ imageData = "", format = "png" }) => {
     const parsed = parseDataUrl(String(imageData));
-    if (!parsed) throw new Error("Please upload a valid image.");
+    if (!parsed) throw new HttpError(422, "Please upload a valid image.");
 
-    return runHeavyJob(() => removeBackground(parsed.buffer));
+    // Reads the header only, so a broken file is refused before the model starts.
+    await sharp(parsed.buffer).metadata().catch(() => {
+      throw new HttpError(422, "This file could not be read as an image. Please choose a JPG, PNG or WebP photo.");
+    });
+    return cutoutInTurn(() => removeBackground(parsed.buffer, format === "webp" ? "webp" : "png"));
   },
 
   jpgToPngConverter: async ({ imageData = "" }) => {

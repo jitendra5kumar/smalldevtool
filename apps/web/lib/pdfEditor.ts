@@ -60,7 +60,7 @@ export function measureText(item: TextItem) {
 }
 
 /** Draws a line as a picture, for scripts the standard PDF fonts do not contain, such as Hindi. */
-function lineToPng(item: TextItem, line: string) {
+export function lineToPng(item: TextItem, line: string) {
   const scale = Math.min(4, 2000 / Math.max(1, measureText({ ...item, text: line }).w));
   const canvas = document.createElement("canvas");
   const pad = item.size * 0.3;

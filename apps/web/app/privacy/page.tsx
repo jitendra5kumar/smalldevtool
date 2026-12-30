@@ -3,6 +3,7 @@ import Link from "next/link";
 import TextPage from "@/components/TextPage";
 import { isBrowserOnly } from "@/lib/processing";
 import { buildPageMetadata } from "@/lib/seo";
+import { GA_ID } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -21,7 +22,7 @@ export default function PrivacyPage() {
       description="What happens to the files and text you use here, what is recorded, and which other services are involved."
       path="/privacy"
       crumb="Privacy Policy"
-      updated="25 December 2026"
+      updated="30 December 2026"
       sections={[
         {
           heading: "The short version",
@@ -91,7 +92,6 @@ export default function PrivacyPage() {
                 </li>
                 <li>Google Translate: text to speech, when the OpenAI voice is not available.</li>
                 <li>ip-api.com: the IP address you look up.</li>
-                <li>Search engines: the keyword you check in the keyword rank checker.</li>
                 <li>
                   The website you check, in the uptime, SSL, DNS and header tools. The request comes from our server, not
                   from your address.
@@ -117,8 +117,28 @@ export default function PrivacyPage() {
           )
         },
         {
-          heading: "Cookies",
-          body: <p>The public pages of this site do not set advertising or analytics cookies.</p>
+          heading: "What is stored in your browser",
+          body: (
+            <>
+              <p>Your browser keeps these entries on your device. They are not sent to us:</p>
+              <ul>
+                <li>Tools you saved and tools you opened recently, for the list on the homepage.</li>
+                <li>What you typed into the invoice generator and the resume builder, until you press Clear form.</li>
+              </ul>
+              <p>Clearing the website data in your browser settings removes all of it.</p>
+            </>
+          )
+        },
+        {
+          heading: "Cookies and visitor statistics",
+          body: GA_ID ? (
+            <p>
+              We use Google Analytics to count page views. It is set up not to store cookies or advertising data. Google receives the
+              address of the page, your browser type and your approximate location. We do not send it what you enter in a tool.
+            </p>
+          ) : (
+            <p>This site does not set advertising or analytics cookies.</p>
+          )
         },
         {
           heading: "Your questions and requests",

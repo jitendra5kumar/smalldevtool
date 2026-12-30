@@ -1,16 +1,14 @@
-import { ToolSummary } from "@/lib/categories";
+import type { ToolSummary } from "@/lib/categories";
 import ToolCard from "./ToolCard";
 
-type Props = {
-  tools: ToolSummary[];
-};
-
-export default function ToolGrid({ tools }: Props) {
+export default function ToolGrid({ tools }: { tools: ToolSummary[] }) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tools.map((tool) => (
-        <ToolCard key={tool.slug} tool={tool} />
+        <li key={tool.slug}>
+          <ToolCard tool={tool} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

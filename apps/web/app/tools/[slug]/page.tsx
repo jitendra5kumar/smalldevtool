@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import FavoriteButton from "@/components/FavoriteButton";
 import JsonLd from "@/components/JsonLd";
-import ToolGrid from "@/components/ToolGrid";
+import ToolFormSkeleton from "@/components/ToolFormSkeleton";
+import ToolGlyph from "@/components/ToolGlyph";
 import ToolLayout from "@/components/ToolLayout";
 import { getBlogPosts } from "@/lib/blog";
 import { isGuideForTool } from "@/lib/guideLinks";
@@ -18,26 +21,10 @@ import {
 } from "@/lib/seo";
 import { getCategoryBySlug, getPrimaryCategoryForTool, getRelatedTools, getToolBySlug, tools } from "@/lib/tools";
 
-const ToolForm = dynamic(() => import("@/components/ToolForm"), {
-  loading: () => (
-    <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm">
-      <div className="mb-4 flex items-center gap-3">
-        <span className="loading-orbital" aria-hidden="true">
-          <span className="loading-orbital-core" />
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-slate-900">Loading tool interface</p>
-          <p className="text-xs text-slate-500">Building input controls and execution panel</p>
-        </div>
-      </div>
-      <div className="space-y-3">
-        <div className="loading-skeleton h-11 rounded-xl" />
-        <div className="loading-skeleton h-11 rounded-xl" />
-        <div className="loading-skeleton h-24 rounded-xl" />
-      </div>
-    </div>
-  )
-});
+const ToolForm = dynamic(() => import("@/components/ToolForm"), { loading: () => <ToolFormSkeleton /> });
+
+const headingClass = "text-2xl font-semibold text-ink";
+const textClass = "leading-7 text-slate-700";
 
 type Props = {
   params: { slug: string };
@@ -76,13 +63,13 @@ export default async function ToolPage({ params }: Props) {
   const pageDescription = tool.seo?.intro || tool.description;
   const content = tool.seo || {};
   const { example, limits, troubleshooting, faqs } = content;
-  const relatedPosts = (await getBlogPosts()).filter((post) => isGuideForTool(post.slug, tool.slug)).slice(0, 3);
+  const relatedPosts = (await getBlogPosts()).filter((post) => isGuideForTool(post, tool.slug)).slice(0, 3);
 
   return (
     <ToolLayout
       title={pageTitle}
       description={pageDescription}
-      badge={categoryDetails?.title || tool.category}
+      action={<FavoriteButton slug={tool.slug} name={tool.name} />}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: categoryDetails?.title || "Tools", href: `/category/${primaryCategory}` },
@@ -100,183 +87,155 @@ export default async function ToolPage({ params }: Props) {
       />
       <ToolForm tool={baseTool} />
 
-      {content.howTo && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.howTo.title}</h2>
-          <ol className="mt-4 grid gap-4 md:grid-cols-3">
-            {content.howTo.steps.map((step, index) => (
-              <li key={step.title} className="rounded-lg border border-slate-200 p-4">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="mt-3 font-semibold text-slate-800">{step.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{step.description}</p>
-                {!!step.bullets?.length && (
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                    {step.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0 space-y-12">
+          {content.howTo && (
+            <section>
+              <h2 className={headingClass}>{content.howTo.title}</h2>
+              <ol className="mt-5 space-y-5">
+                {content.howTo.steps.map((step, index) => (
+                  <li key={step.title} className="flex gap-4">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-primary" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3 className="pt-1 font-semibold text-ink">{step.title}</h3>
+                      <p className={`mt-1 ${textClass}`}>{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      {example && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">Example</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {[
-              { label: "Input", text: example.input },
-              { label: "Output", text: example.output }
-            ].map((item) => (
-              <div key={item.label} className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-800">{item.label}</h3>
-                <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-                  {item.text}
-                </pre>
+          {example && (
+            <section>
+              <h2 className={headingClass}>Example</h2>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                {[
+                  { label: "Input", text: example.input },
+                  { label: "Output", text: example.output }
+                ].map((item) => (
+                  <div key={item.label} className="min-w-0">
+                    <h3 className="text-sm font-semibold text-ink">{item.label}</h3>
+                    <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-sm leading-6 text-ink">{item.text}</pre>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          {example.note && <p className="mt-4 text-sm leading-6 text-slate-600">{example.note}</p>}
-        </section>
-      )}
+              {example.note && <p className={`mt-3 ${textClass}`}>{example.note}</p>}
+            </section>
+          )}
 
-      {content.features && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.features.title}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {content.features.items.map((feature) => (
-              <article key={feature.title} className="rounded-lg border border-slate-200 p-4">
-                <h3 className="font-semibold text-slate-800">{feature.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{feature.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {content.useCases && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.useCases.title}</h2>
-          <div className="mt-4 space-y-4">
-            {content.useCases.items.map((useCase) => (
-              <article key={useCase.title} className="rounded-lg border border-slate-200 p-4">
-                <h3 className="font-semibold text-slate-800">{useCase.title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{useCase.description}</p>
-                {!!useCase.bullets?.length && (
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                    {useCase.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+          {[content.features, content.useCases].map(
+            (part) =>
+              part && (
+                <section key={part.title}>
+                  <h2 className={headingClass}>{part.title}</h2>
+                  <dl className="mt-4 space-y-4">
+                    {part.items.map((item) => (
+                      <div key={item.title}>
+                        <dt className="font-semibold text-ink">{item.title}</dt>
+                        <dd className={textClass}>{item.description}</dd>
+                      </div>
                     ))}
-                  </ul>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+                  </dl>
+                </section>
+              )
+          )}
 
-      {content.comparison && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.comparison.title}</h2>
-          <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-            {content.comparison.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
+          {!!limits?.length && (
+            <section>
+              <h2 className={headingClass}>Limits to know about</h2>
+              <ul className={`mt-4 list-disc space-y-2 pl-5 marker:text-brand ${textClass}`}>
+                {limits.map((limit) => (
+                  <li key={limit}>{limit}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-      {!!limits?.length && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">Limits to know about</h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
-            {limits.map((limit) => (
-              <li key={limit}>{limit}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+          {!!troubleshooting?.length && (
+            <section>
+              <h2 className={headingClass}>Common problems and fixes</h2>
+              <dl className="mt-4 space-y-4">
+                {troubleshooting.map((item) => (
+                  <div key={item.problem}>
+                    <dt className="font-semibold text-ink">{item.problem}</dt>
+                    <dd className={textClass}>{item.fix}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
-      {!!troubleshooting?.length && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">Common problems and fixes</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {troubleshooting.map((item) => (
-              <article key={item.problem} className="rounded-lg border border-slate-200 p-4">
-                <h3 className="font-semibold text-slate-800">{item.problem}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{item.fix}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+          {!!faqs?.length && (
+            <section>
+              <h2 className={headingClass}>Frequently asked questions</h2>
+              <div className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+                {faqs.map((faq) => (
+                  <details key={faq.question} className="group">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                      <h3>{faq.question}</h3>
+                      <ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <p className={`pb-4 ${textClass}`}>{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
 
-      {!!faqs?.length && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">Frequently Asked Questions</h2>
-          <div className="mt-4 space-y-4">
-            {faqs.map((faq) => (
-              <article key={faq.question} className="rounded-lg border border-slate-200 p-4">
-                <h3 className="font-semibold text-slate-800">{faq.question}</h3>
-                <p className="mt-2 text-sm text-slate-600">{faq.answer}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+          {[content.comparison, content.closing].map(
+            (part) =>
+              part && (
+                <section key={part.title}>
+                  <h2 className={headingClass}>{part.title}</h2>
+                  <div className={`mt-4 space-y-3 ${textClass}`}>
+                    {part.paragraphs.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
+                </section>
+              )
+          )}
+        </div>
 
-      {content.closing && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-          <h2 className="text-xl font-semibold text-slate-900">{content.closing.title}</h2>
-          <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-            {content.closing.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
+        <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+          {!!relatedTools.length && (
+            <section>
+              <h2 className="text-lg font-semibold text-ink">Related tools</h2>
+              <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+                {relatedTools.map((item) => (
+                  <li key={item.slug}>
+                    <Link href={`/tools/${item.slug}`} className="flex min-h-12 items-center gap-3 py-2 font-medium text-ink hover:text-primary">
+                      <ToolGlyph slug={item.slug} className="h-5 w-5 shrink-0 text-primary" />
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link href={`/category/${primaryCategory}`} className="mt-3 inline-block py-2 font-semibold text-primary hover:underline">
+                All {categoryTitle}
+              </Link>
+            </section>
+          )}
 
-      {!!relatedTools.length && (
-        <section>
-          <h2 className="mb-4 text-2xl font-semibold text-slate-900">Related Tools</h2>
-          <ToolGrid tools={relatedTools} />
-          <p className="mt-4 text-sm text-slate-600">
-            Looking for more?{" "}
-            <Link href={`/category/${primaryCategory}`} className="font-semibold text-primary hover:text-teal-700">
-              Browse all {categoryTitle}
-            </Link>{" "}
-            or{" "}
-            <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">
-              find a tool by keyword
-            </Link>
-            .
-          </p>
-        </section>
-      )}
-
-      {!!relatedPosts.length && (
-        <section>
-          <h2 className="mb-4 text-2xl font-semibold text-slate-900">Guides you may find useful</h2>
-          <ul className="grid gap-3 md:grid-cols-3">
-            {relatedPosts.map((post) => (
-              <li key={post.slug}>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="block h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-primary"
-                >
-                  <span className="text-xs font-semibold text-slate-500">{post.category}</span>
-                  <span className="mt-1 block font-semibold text-slate-900">{post.title}</span>
-                  <span className="mt-2 block text-sm text-slate-600 line-clamp-2">{post.excerpt}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+          {!!relatedPosts.length && (
+            <section>
+              <h2 className="text-lg font-semibold text-ink">Guides</h2>
+              <ul className="mt-3 space-y-3">
+                {relatedPosts.map((post) => (
+                  <li key={post.slug}>
+                    <Link href={`/blog/${post.slug}`} className="block py-1 leading-6 text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-primary">
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
+      </div>
     </ToolLayout>
   );
 }

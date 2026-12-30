@@ -55,7 +55,6 @@ export default function CategoryPage({ params }: Props) {
     <ToolLayout
       title={category.title}
       description={content.intro}
-      badge="Category"
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Categories", href: "/categories" },
@@ -92,19 +91,19 @@ export default function CategoryPage({ params }: Props) {
       />
 
       <section aria-labelledby="category-tools-heading">
-        <h2 id="category-tools-heading" className="mb-4 text-2xl font-semibold text-slate-900">
+        <h2 id="category-tools-heading" className="mb-4 text-2xl font-semibold text-ink">
           All {category.title} ({toolList.length})
         </h2>
         <ToolGrid tools={toolList} />
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-900">Which tool do you need?</h2>
-        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+      <section>
+        <h2 className="text-2xl font-semibold text-ink">Which tool do you need?</h2>
+        <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
           {content.tasks.map((item) => (
-            <li key={item.slug} className="rounded-lg border border-slate-200 p-4 text-sm leading-6 text-slate-600">
-              {item.task}:{" "}
-              <Link href={`/tools/${item.slug}`} className="font-semibold text-primary hover:text-teal-700">
+            <li key={item.slug} className="flex flex-col gap-x-6 py-3 text-slate-700 sm:flex-row sm:items-center sm:justify-between">
+              <span>{item.task}</span>
+              <Link href={`/tools/${item.slug}`} className="shrink-0 py-2 font-semibold text-primary hover:underline">
                 {item.anchor}
               </Link>
             </li>
@@ -112,19 +111,19 @@ export default function CategoryPage({ params }: Props) {
         </ul>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-soft">
-        <h2 className="text-xl font-semibold text-slate-900">{content.advice.title}</h2>
-        <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+      <section>
+        <h2 className="text-2xl font-semibold text-ink">{content.advice.title}</h2>
+        <div className="mt-3 max-w-3xl space-y-3 leading-7 text-slate-700">
           {content.advice.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
           <p>
             Not sure where to look? Use the{" "}
-            <Link href="/categories/find" className="font-semibold text-primary hover:text-teal-700">
+            <Link href="/categories/find" className="font-semibold text-primary hover:underline">
               tool finder
             </Link>{" "}
             or read our{" "}
-            <Link href="/blog" className="font-semibold text-primary hover:text-teal-700">
+            <Link href="/blog" className="font-semibold text-primary hover:underline">
               guides
             </Link>
             .
@@ -133,13 +132,13 @@ export default function CategoryPage({ params }: Props) {
       </section>
 
       <nav aria-label="Other categories">
-        <h2 className="mb-3 text-xl font-semibold text-slate-900">Explore other categories</h2>
+        <h2 className="mb-3 text-2xl font-semibold text-ink">Explore other categories</h2>
         <ul className="flex flex-wrap gap-2">
           {otherCategories.map((item) => (
             <li key={item.slug}>
               <Link
                 href={`/category/${item.slug}`}
-                className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary hover:text-primary"
+                className="btn-secondary text-sm"
               >
                 {item.title}
               </Link>

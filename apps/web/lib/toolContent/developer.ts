@@ -156,7 +156,7 @@ export const developerContent: Record<string, ToolSeo> = {
       ["Log searches", "Build a pattern that finds the lines you need."],
       ["Find and replace", "Test a pattern before you run it over a whole project."]
     ],
-    limits: ["JavaScript syntax only. Some PCRE, Python and .NET features are different or missing.", "All matches are counted, and the first 50 are listed.", "Captured groups are not shown separately."],
+    limits: ["JavaScript syntax only. Some PCRE, Python and .NET features are different or missing.", "All matches are counted, and the first 200 are listed.", "A pattern that runs longer than two seconds is stopped."],
     fixes: [
       ["\"Invalid regex pattern or flags\"", "Look for an unclosed ( or [, a stray *, or a flag that JavaScript does not know, such as x."],
       ["No matches, but there should be some", "Check upper and lower case, and add the i flag. In code strings you need double backslashes, but not here."],
@@ -207,41 +207,41 @@ export const developerContent: Record<string, ToolSeo> = {
   }),
   "html-minifier": defineContent({
     title: "HTML Minifier - Remove Extra Spaces & Line Breaks",
-    description: "Minify HTML online by collapsing extra spaces and line breaks. See an example, what stays unchanged, and when gzip matters more.",
+    description: "Minify HTML online by removing comments, indentation and line breaks. Code samples, scripts and text areas are left exactly as they are.",
     h1: "HTML Minifier",
-    intro: "Paste HTML to remove line breaks, indentation and spaces between tags. The markup stays the same, only the extra whitespace goes.",
+    intro: "Paste HTML to remove comments, line breaks and indentation. Spaces that a visitor would see, such as the one between two links, are kept, so the page should look the same.",
     keyword: "html minifier",
     keywords: ["minify html", "compress html", "html minify online", "reduce html size"],
     howTo: "How to minify HTML",
     steps: [
       ["Paste the HTML", "A full page or a snippet, such as an email template."],
-      ["Run the minifier", "Whitespace is collapsed to single spaces and removed between tags."],
+      ["Run the minifier", "Comments and spaces that have no effect are removed."],
       ["Test before you publish", "Open the result in a browser and compare it with the original."]
     ],
-    example: { input: "<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>", output: "<ul><li>One</li><li>Two</li></ul>" },
+    example: { input: "<!-- list -->\n<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>", output: "<ul><li>One</li><li>Two</li></ul>" },
     uses: [
       ["Email templates", "Gmail clips long messages at about 102 KB, so smaller HTML helps."],
       ["Embedded snippets", "Fit markup into a JSON value or a database field."],
       ["Static pages", "Save a few KB when you have no build tool."]
     ],
-    limits: ["Comments are kept.", "Whitespace in pre, textarea and inline scripts is collapsed too, which changes them.", "Spaces between inline elements, such as two links side by side, are removed."],
+    limits: ["Content of pre, textarea, script and style is not changed.", "Quotes and optional tags are kept.", "Elements that your CSS sets to white-space: pre lose their line breaks, because the tool does not see the CSS."],
     fixes: [
-      ["Two links or words now touch", "The space between their tags was removed. Add &nbsp; or CSS margin between them."],
-      ["Code samples lost their line breaks", "Take pre blocks out before minifying and put them back afterwards."],
-      ["An inline script stopped working", "A // comment now hides the rest of the line. Use /* */ comments or move the script to a file."]
+      ["Text lost its line breaks", "It relies on white-space: pre in your CSS. Put it in a pre element, or leave that part out."],
+      ["A comment is still there", "Conditional comments for old versions of Outlook are kept on purpose, because email templates need them."],
+      ["The result is hardly smaller", "Most of the size is probably in scripts, styles or inline images. Use the CSS or JavaScript minifier for those parts."]
     ],
     faqs: [
       ["How much smaller will my HTML be?", "It depends on the indentation. Heavily indented templates shrink the most, and compact pages barely change."],
       ["Does minifying HTML help SEO?", "Not directly. It can make a page slightly faster, but image sizes, caching and server response usually matter far more."],
       ["Do I need this if my server uses gzip or Brotli?", "The extra gain is small, because repeated spaces compress very well. Turn on compression first."],
-      ["Can I undo minification?", "An editor can indent it again, but keep your original source. That is the version to edit."],
-      ["Does it minify CSS and JavaScript inside the page?", "It only collapses their whitespace. Use the CSS minifier or JavaScript minifier for those parts."]
+      ["Can I undo minification?", "The HTML formatter indents it again, but comments are gone. Keep your original source."],
+      ["Does it minify CSS and JavaScript inside the page?", "No, those parts stay as they are. Minify them with the CSS or JavaScript minifier and paste them back."]
     ],
-    related: ["css-minifier", "javascript-minifier", "markdown-to-html-converter", "http-header-checker"]
+    related: ["html-formatter", "css-minifier", "javascript-minifier", "markdown-to-html-converter"]
   }),
   "css-minifier": defineContent({
     title: "CSS Minifier - Compress CSS Code Online for Free",
-    description: "Minify CSS by removing comments, spaces and the last semicolon in each block. Includes an example and notes on selectors to check.",
+    description: "Minify CSS by removing comments, spaces and the last semicolon in each block. Strings, URLs, calc() and selectors keep their meaning.",
     h1: "CSS Minifier",
     intro: "Paste a stylesheet to strip comments and unnecessary spaces. The rules stay the same and in the same order, so the page should look identical.",
     keyword: "css minifier",
@@ -249,7 +249,7 @@ export const developerContent: Record<string, ToolSeo> = {
     howTo: "How to minify CSS",
     steps: [
       ["Paste your CSS", "Plain CSS works. Compile Sass or Less first."],
-      ["Run the minifier", "Comments, spaces around symbols and trailing semicolons are removed."],
+      ["Run the minifier", "Comments, extra spaces and trailing semicolons are removed."],
       ["Save as a new file", "Name it styles.min.css and keep the readable original."]
     ],
     example: { input: ".btn {\n  color: #fff;\n  padding: 8px 16px;\n}", output: ".btn{color:#fff;padding:8px 16px}" },
@@ -258,11 +258,11 @@ export const developerContent: Record<string, ToolSeo> = {
       ["Critical CSS", "Shrink rules that you place inline in the head of a page."],
       ["Theme custom CSS", "Fit more rules in a CMS field with a character limit."]
     ],
-    limits: ["Does not merge duplicate rules, shorten colours or remove unused CSS.", "A space before a colon in a selector is removed, so \"nav :hover\" becomes \"nav:hover\", which means something different.", "Licence comments are removed too."],
+    limits: ["Does not merge duplicate rules, shorten colours or remove unused CSS.", "Comments that start with /*! are kept, because licences use that form.", "Errors in the CSS are not reported or corrected."],
     fixes: [
-      ["A hover or :not() style changed", "Your selector has a space before the colon. Write nav *:hover instead of nav :hover, then minify again."],
       ["The styles did not change on the site", "Your browser is showing a cached file. Refresh without the cache, or add ?v=2 to the file name."],
-      ["Part of the CSS is ignored", "A missing } in the original affects everything after it. Validate the source first."]
+      ["Part of the CSS is ignored", "A missing } in the original affects everything after it. Validate the source first."],
+      ["A licence comment is gone", "Start it with /*! instead of /* and minify again."]
     ],
     faqs: [
       ["Is minified CSS faster?", "It downloads slightly faster and works the same. The benefit is largest for big stylesheets on slow connections."],
@@ -274,36 +274,36 @@ export const developerContent: Record<string, ToolSeo> = {
     related: ["html-minifier", "javascript-minifier", "color-picker-tool", "color-palette-generator"]
   }),
   "javascript-minifier": defineContent({
-    title: "JavaScript Minifier - Strip Comments and Spaces",
-    description: "Lightly minify JavaScript by removing comments and spaces. Best for small snippets. See its limits and when to use Terser or esbuild.",
-    h1: "JavaScript Minifier for Small Snippets",
-    intro: "Remove comments and extra spaces from a short script. This is a simple text-based minifier: it does not parse your code, so use it for small snippets and test the result.",
+    title: "JavaScript Minifier - Compress JS Online with Terser",
+    description: "Minify JavaScript with Terser in your browser. It reads your code, shortens local names, removes comments and points to syntax errors.",
+    h1: "JavaScript Minifier",
+    intro: "Paste a script and get a much smaller version that does the same. It uses Terser, the minifier behind many build tools, and runs in your browser.",
     keyword: "javascript minifier",
     keywords: ["minify js", "js minifier", "compress javascript", "minify javascript online"],
     howTo: "How to minify JavaScript",
     steps: [
-      ["Paste a small script", "End every statement with a semicolon first."],
-      ["Run the minifier", "Comments and spaces around symbols are removed."],
-      ["Test the output", "Run it in the browser console before you use it on a site."]
+      ["Paste your script", "Plain JavaScript, including modules with import and export."],
+      ["Run the minifier", "Comments, spaces and unreachable code go, and local names become short."],
+      ["Test the output", "Try it on a test page before you replace the file on your site."]
     ],
-    example: { input: "// add two numbers\nfunction add(a, b) {\n  return a + b;\n}", output: "function add(a,b){return a+b;}" },
+    example: { input: "// add two numbers\nfunction add(first, second) {\n  const total = first + second;\n  return total;\n}", output: "function add(n,d){return n+d}" },
     uses: [
-      ["Inline snippets", "Shorten a small script that you paste into a page or tag manager."],
-      ["Bookmarklets", "Put a script on one line."],
-      ["Remove comments", "Clean a snippet before you share it."]
+      ["Sites without a build step", "Shrink a hand-written script before you upload it."],
+      ["Inline snippets", "Shorten a script that you paste into a page or tag manager."],
+      ["Bookmarklets", "Put a script on one line."]
     ],
-    limits: ["Variable names are not shortened.", "Spaces next to symbols inside strings are removed as well, so \"a , b\" becomes \"a,b\".", "Code without semicolons can break.", "Regular expressions and template literals may be altered."],
+    limits: ["Names of global functions and variables are kept, because other scripts may use them.", "TypeScript and JSX must be compiled first.", "No source map is created.", "Comments with @license, @preserve or /*! are kept."],
     fixes: [
-      ["\"Unexpected token\" after minifying", "A line without a semicolon was joined to the next one. Add semicolons and try again."],
-      ["Text on the page lost its spaces", "The spaces were inside a string. Restore that string by hand, or use a parser-based tool."],
-      ["The file is still large", "Real savings come from shortening names and removing unused code. Use Terser or esbuild for that."]
+      ["\"This JavaScript has a syntax error\"", "Go to the line and column in the message. The mistake is there or just before it, often a missing bracket."],
+      ["The result is empty", "The code has no effect, for example only unused variables in a module, so everything was removed."],
+      ["Code that uses function names stopped working", "Local functions get short names. Do not rely on fn.name or on eval in code that you minify."]
     ],
     faqs: [
-      ["Should I use this for production code?", "For a tiny snippet, yes, after testing. For an application, use esbuild, Terser or your framework's build, which understand the code."],
-      ["Does it obfuscate my code?", "No. Names stay readable. Minifying is about size and does not protect code."],
-      ["Does it support modern syntax such as arrow functions?", "Yes, because it treats code as text. It also means it cannot warn you about syntax errors."],
-      ["Can I reverse it?", "Your editor or browser DevTools can format the code again, but comments are gone. Keep the original."],
-      ["What about TypeScript or JSX?", "Compile it to JavaScript first."]
+      ["Can I use the result in production?", "Yes, after a test. For a larger application, let your build tool do it, which also creates source maps."],
+      ["Does it obfuscate my code?", "Not on purpose. It is harder to read, but anyone can format it again. Never put secrets in browser code."],
+      ["Does it support modern syntax?", "Yes, including arrow functions, classes, async and optional chaining. The syntax is not converted for old browsers."],
+      ["Can I reverse it?", "An editor can format the code again, but the comments and original names are gone. Keep the original."],
+      ["Is my code uploaded?", "No. Terser runs in your browser."]
     ],
     related: ["css-minifier", "html-minifier", "json-formatter", "regex-tester"]
   }),

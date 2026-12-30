@@ -5,6 +5,8 @@ import mongoSanitize from "express-mongo-sanitize";
 import rateLimit from "express-rate-limit";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { expensiveTools } from "./services/expensiveTools.js";
+import { clientIp } from "./utils/clientIp.js";
 import toolsRouter from "./routes/tools.js";
 import blogsRouter from "./routes/blogs.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
@@ -12,21 +14,9 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 const app = express();
 const bodyLimit = `${Math.max(1, env.requestBodyLimitMb)}mb`;
 
-// Only set trust proxy once - use 1 for single proxy, true for multiple
-app.set("trust proxy", true);
+// One reverse proxy (nginx) stands in front of the server.
 app.set("trust proxy", 1);
-
-// Custom key generator for rate limiting with proper IP extraction
-const getClientIp = (req: any) => {
-  // Check for proxy headers in order of trust
-  const ip =
-    req.headers["cf-connecting-ip"] ||
-    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-    req.headers["x-real-ip"] ||
-    req.ip ||
-    "unknown";
-  return String(ip);
-};
+app.disable("x-powered-by");
 
 const allowedOrigins = new Set(
   [
@@ -48,11 +38,12 @@ const corsOptions: Parameters<typeof cors>[0] = {
       callback(null, true);
       return;
     }
-    callback(new Error(`Origin ${origin} not allowed by CORS`));
+    // Without CORS headers the browser blocks the page from reading the answer.
+    callback(null, false);
   },
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-  credentials: true
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "X-Requested-With", "X-Traffic-Source"],
+  maxAge: 86400
 };
 
 app.use(
@@ -62,29 +53,33 @@ app.use(
 );
 app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));
-app.use(express.json({ limit: bodyLimit }));
-app.use(express.urlencoded({ extended: true, limit: bodyLimit }));
-app.use(mongoSanitize());
-app.use(morgan("combined"));
-app.use(
+// The limits come before the body parser, so a blocked client cannot make the server read large uploads.
+const limiter = (max: number, message: string) =>
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 400,
+    max,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req: any) => getClientIp(req),
-    skip: (req: any) => {
-      // Skip rate limiting for health check
-      return req.path === "/health";
-    }
-  })
+    keyGenerator: (req) => clientIp(req) || "unknown",
+    skip: (req) => req.path === "/health",
+    message: { message }
+  });
+app.use(morgan("combined"));
+app.use(limiter(400, "Too many requests. Please wait a few minutes and try again."));
+// These tools occupy a CPU core or cost money for every run.
+app.use(
+  [...expensiveTools].map((slug) => `/api/tools/${slug}`),
+  limiter(60, "You have used this kind of tool many times in a row. Please wait a few minutes and try again.")
 );
+app.use(express.json({ limit: bodyLimit }));
+app.use(mongoSanitize());
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
 
 app.use("/api/tools", toolsRouter);
 app.use("/api/blogs", blogsRouter);
+app.use((_req, res) => res.status(404).json({ message: "Not found" }));
 app.use(errorHandler);
 
 export default app;

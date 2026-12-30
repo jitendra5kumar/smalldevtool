@@ -48,7 +48,7 @@ export const everydayContent: Record<string, ToolSeo> = {
       ["Enter the discount", "For 25% off, type 25."],
       ["Read the final price", "The saving and the price to pay are both shown."]
     ],
-    example: { input: "Original price 80, discount 25", output: "Discount Amount: 20.00\nFinal Price: 60.00\nYou Save: 20.00" },
+    example: { input: "Original price 80, discount 25", output: "Final Price: 60.00\nYou Save: 20.00" },
     uses: [
       ["Shopping", "Check a sale price before you go to the till."],
       ["Shops and sellers", "Work out the price to print on a label."],
@@ -56,7 +56,7 @@ export const everydayContent: Record<string, ToolSeo> = {
     ],
     limits: ["One discount at a time.", "Tax and shipping are not included.", "Results are rounded to two decimals."],
     fixes: [
-      ["The final price is negative", "The discount is above 100. Check that you did not enter an amount of money."],
+      ["\"The discount must be between 0 and 100 percent\"", "You may have entered an amount of money. Divide it by the price and multiply by 100 to get the percentage."],
       ["The shop's price is slightly different", "Shops may round each item, or take the discount off the price before tax."],
       ["I have two discounts", "Calculate the first, then enter that result as the original price for the second."]
     ],

@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import { createHash } from "node:crypto";
 import * as dns from "node:dns/promises";
+import { isIP } from "node:net";
 import tls from "node:tls";
 import vm from "node:vm";
 import bcrypt from "bcryptjs";
@@ -14,6 +15,8 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { ensureTempDir } from "../utils/fileCleanup.js";
 import { runHeavyJob } from "../utils/heavyJobs.js";
+import { HttpError } from "../utils/httpError.js";
+import { assertPublicHost, PrivateAddressError, publicLookup, requestPublicUrl } from "../utils/publicNetwork.js";
 
 const execFileAsync = promisify(execFile);
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -46,6 +49,14 @@ async function convertFile(
   outputMime: string,
   convert: (inputPath: string, dir: string) => Promise<string>
 ) {
+  // The name and type of an upload can be anything, so the first bytes decide.
+  const signature = inputName.endsWith(".pdf") ? "pdf" : "office";
+  const isExpected =
+    signature === "pdf"
+      ? source.subarray(0, 1024).includes("%PDF-")
+      : source.subarray(0, 4).equals(Buffer.from("504b0304", "hex")) || source.subarray(0, 4).equals(Buffer.from("d0cf11e0", "hex"));
+  if (!isExpected) throw new HttpError(422, `This is not a valid ${signature === "pdf" ? "PDF" : "Office"} file, or it is damaged.`);
+
   const dir = await fs.promises.mkdtemp(path.join(ensureTempDir(), "job-"));
   try {
     const inputPath = path.join(dir, inputName);
@@ -54,10 +65,10 @@ async function convertFile(
     if (!fs.existsSync(outputPath)) throw new Error("no output file was created");
     return toDataUrl(outputMime, await fs.promises.readFile(outputPath));
   } catch (error) {
-    if ((error as { status?: number }).status === 503) throw error;
+    if (error instanceof HttpError) throw error;
     console.error(`${label} failed`, error);
     // Thrown errors reach the user as an error message instead of a "result".
-    throw new Error(`${label} failed. The file may be damaged or password-protected. Please check it and try again.`);
+    throw new HttpError(422, `${label} failed. The file may be damaged or password-protected. Please check it and try again.`);
   } finally {
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
@@ -182,10 +193,6 @@ function normalizeUrl(input: string) {
   if (!raw) return "";
   if (/^https?:\/\//i.test(raw)) return raw;
   return `https://${raw}`;
-}
-
-function headerValue(headers: Headers, key: string) {
-  return headers.get(key) || "";
 }
 
 function extractHostname(input: string) {
@@ -1127,17 +1134,11 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
 
     try {
       const start = Date.now();
-      const response = await fetch(targetUrl, {
-        method: "GET",
-        redirect: "follow",
-        signal: AbortSignal.timeout(10_000)
-      });
-      // Only the status and headers are needed, so stop the download of the page.
-      await response.body?.cancel();
+      const response = await requestPublicUrl(targetUrl);
       const end = Date.now();
       const latency = end - start;
 
-      const isUp = response.ok;
+      const isUp = response.status >= 200 && response.status < 300;
       return [
         `URL: ${targetUrl}`,
         `Status: ${isUp ? "UP" : "DOWN"}`,
@@ -1145,6 +1146,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
         `Response Time: ${latency} ms`
       ].join("\n");
     } catch (error) {
+      if (error instanceof PrivateAddressError) return error.message;
       const message = error instanceof Error ? error.message : "Network error";
       return [
         `URL: ${targetUrl}`,
@@ -1161,13 +1163,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     }
 
     try {
-      const response = await fetch(targetUrl, {
-        method: "GET",
-        redirect: "follow",
-        signal: AbortSignal.timeout(10_000)
-      });
-      // Only the status and headers are needed, so stop the download of the page.
-      await response.body?.cancel();
+      const response = await requestPublicUrl(targetUrl);
 
       const headersToShow = [
         "content-type",
@@ -1188,7 +1184,7 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
       ];
 
       for (const key of headersToShow) {
-        const value = headerValue(response.headers, key);
+        const value = String(response.headers[key] || "");
         if (value) {
           lines.push(`${key}: ${value}`);
         }
@@ -1280,11 +1276,14 @@ export const utilityProcessors: Record<string, (input: Record<string, any>) => P
     }
 
     try {
+      assertPublicHost(hostname);
       const cert = await new Promise<tls.PeerCertificate>((resolve, reject) => {
         const socket = tls.connect({
           host: hostname,
           port: 443,
-          servername: hostname,
+          // An IP address is not a valid server name.
+          servername: isIP(hostname.replace(/^\[|\]$/g, "")) ? undefined : hostname,
+          lookup: publicLookup,
           rejectUnauthorized: false,
           timeout: 10000
         }, () => {
@@ -1672,146 +1671,5 @@ return "PDF edit failed"
 
     xmlLines.push("</urlset>");
     return xmlLines.join("\n");
-  },
-
-  backlinkChecker: async ({ url = "", count = "10" }) => {
-    const targetUrl = normalizeUrl(String(url || ""));
-    if (!targetUrl) {
-      return "Please provide a valid website URL.";
-    }
-
-    const hostname = extractHostname(targetUrl) || "unknown";
-    const total = Math.min(Math.max(Number(count) || 10, 1), 100);
-
-    try {
-      const response = await fetch(`https://api.ahrefs.com/v3/backlinks?target=${encodeURIComponent(hostname)}&limit=${total}`, {
-        signal: AbortSignal.timeout(10_000),
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
-      }).catch(() => null);
-
-      if (response && response.ok) {
-        const data = (await response.json()) as Record<string, unknown>;
-        return JSON.stringify(data, null, 2);
-      }
-    } catch {
-      // Fallback
-    }
-
-    return [
-      `Domain: ${hostname}`,
-      "Status: Backlink data is not available right now.",
-      "",
-      "No results are shown because we could not reach a live backlink source.",
-      "For your own site, see Links in Google Search Console: https://search.google.com/search-console/links"
-    ].join("\n");
-  },
-
-  keywordRankChecker: async ({ domain = "", keyword = "", searchEngine = "google" }) => {
-    const targetDomain = String(domain || "").trim().toLowerCase();
-    const targetKeyword = String(keyword || "").trim();
-
-    if (!targetDomain || !targetKeyword) {
-      return "Please provide both domain and keyword.";
-    }
-
-    const cleanDomain = targetDomain.replace(/^(https?:\/\/)?(www\.)?/, "");
-    const engine = ["google", "bing", "duckduckgo"].includes(String(searchEngine))
-      ? String(searchEngine)
-      : "google";
-
-    try {
-      let position = -1;
-      let resultsCount = 0;
-
-      // Try to fetch actual search results
-      let searchUrl = "";
-      if (engine === "google") {
-        searchUrl = `https://www.google.com/search?q=${encodeURIComponent(targetKeyword)}`;
-      } else if (engine === "bing") {
-        searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(targetKeyword)}`;
-      } else {
-        searchUrl = `https://duckduckgo.com/?q=${encodeURIComponent(targetKeyword)}`;
-      }
-
-      try {
-        const response = await fetch(searchUrl, {
-          signal: AbortSignal.timeout(10_000),
-          headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-          }
-        });
-
-        if (response.ok) {
-          const html = await response.text();
-          const lines = html.split("\n");
-          let resultIndex = 0;
-
-          for (const line of lines) {
-            // Look for domain mention in search results
-            if (cleanDomain && line.includes(cleanDomain)) {
-              resultIndex += 1;
-
-              // Check if this result contains the keyword
-              if (line.match(new RegExp(targetKeyword.split(" ")[0], "i"))) {
-                position = resultIndex;
-                break;
-              }
-            } else if (line.match(/<a\s|<h[23]|class="[^"]*result/i)) {
-              resultIndex += 1;
-              if (resultIndex > 20) break; // Check only top 20 results
-            }
-          }
-
-          if (position === -1 && resultIndex > 0) {
-            resultsCount = resultIndex;
-          }
-        }
-      } catch (fetchError) {
-        // If fetch fails, try alternative method
-        console.error("Fetch error:", fetchError);
-      }
-
-      // Prepare results
-      const lines = [
-        `Domain: ${targetDomain}`,
-        `Keyword: "${targetKeyword}"`,
-        `Search Engine: ${engine}`,
-        `Search URL: ${searchUrl}`,
-        ""
-      ];
-
-      if (position > 0) {
-        // Found actual position
-        lines.push(`✓ ESTIMATED RANKING:`);
-        lines.push(`Position: #${position}`);
-        lines.push(`Visibility Score: ${((100 - position * 2).toFixed(2))}%`);
-        // lines.push(`Estimated Monthly Traffic: ${Math.max(0, Math.floor(1000 - position * 30))} visits`);
-        lines.push("");
-        lines.push("Status: Domain found in the search page we fetched. Actual positions vary by location and device.");
-      } else if (resultsCount > 0) {
-        // Domain not in top results but search worked
-        lines.push(`✗ NOT FOUND IN THE RESULTS WE CHECKED`);
-        // lines.push(`Estimated Monthly Traffic: <50 visits`);
-        lines.push("");
-        lines.push("Status: Domain not found. This is an estimate, so confirm it in Google Search Console.");
-      } else {
-        // Could not determine
-        lines.push(`⚠ UNABLE TO DETERMINE RANKING`);
-        lines.push(`Status: Could not retrieve search results`);
-        lines.push("");
-        lines.push("Try these alternatives:");
-        lines.push(`- Google Search Console: https://search.google.com/search-console?resource_id=${encodeURIComponent("http://" + cleanDomain + "/")}`);
-        lines.push(`- Manual check: ${searchUrl}`);
-        lines.push(`- Paid Tools: SEMrush, Ahrefs, Moz`);
-      }
-
-      return lines.join("\n");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Unknown error";
-      return `Error checking ranking: ${message}\n\nPlease verify domain and keyword format.`;
-    }
   }
 };
-

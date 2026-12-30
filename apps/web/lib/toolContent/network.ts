@@ -88,7 +88,7 @@ export const networkContent: Record<string, ToolSeo> = {
       ["Cache keys", "Turn a long string into a short, fixed-length key."],
       ["Finding duplicates", "Compare values quickly when nobody would cheat."]
     ],
-    limits: ["Text only, not files.", "Not suitable for passwords, signatures or proof that a file was not changed on purpose.", "The text is sent to our server to calculate the hash."],
+    limits: ["Text only, not files.", "Not suitable for passwords, signatures or proof that a file was not changed on purpose.", "Text is read as UTF-8, so é gives another hash than in an old single-byte encoding."],
     fixes: [
       ["The hash does not match", "Check for a space or line break at the end, and for capital letters."],
       ["Gravatar shows no picture", "Trim the email address and write it in lowercase before you hash it. Gravatar now also accepts SHA-256."],
@@ -112,7 +112,7 @@ export const networkContent: Record<string, ToolSeo> = {
     keywords: ["bcrypt hash generator", "bcrypt online", "generate bcrypt password", "bcrypt rounds", "htpasswd bcrypt"],
     howTo: "How to generate a bcrypt hash",
     steps: [
-      ["Enter a test password", "It is sent to our server for hashing, so do not use a real one."],
+      ["Enter a test password", "The hash is made in your browser and the password is not sent anywhere."],
       ["Choose the rounds", "Leave it empty for 10. Higher is slower and safer."],
       ["Copy the hash", "Store the complete string. It contains the version, cost and salt."]
     ],
@@ -122,7 +122,7 @@ export const networkContent: Record<string, ToolSeo> = {
       ["Resetting a test login", "Put a known password in a local database."],
       ["Learning", "See how the parts of a bcrypt string fit together."]
     ],
-    limits: ["Rounds from 4 to 14.", "bcrypt uses only the first 72 bytes of a password.", "It creates hashes. It does not check a password against an existing hash.", "Hashing runs on our server, not in your browser."],
+    limits: ["Rounds from 4 to 14.", "bcrypt uses only the first 72 bytes of a password.", "It creates hashes. It does not check a password against an existing hash.", "Hashing runs on your device, so 13 or 14 rounds can take many seconds on a phone."],
     fixes: [
       ["My framework rejects the hash", "Some older libraries expect $2a$ or $2y$ instead of $2b$. For normal passwords these are compatible, so changing the prefix often works."],
       ["Every hash is different", "That is correct. The random salt changes each time, and your library reads it from the hash."],

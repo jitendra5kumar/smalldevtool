@@ -3,7 +3,10 @@ import { isIP } from "node:net";
 import { Request, Response } from "express";
 import { getFromCache, setToCache } from "../services/cacheService.js";
 import { processors } from "../services/toolProcessors.js";
+import { clientIp } from "../utils/clientIp.js";
 import { hashText } from "../utils/hash.js";
+import { HttpError } from "../utils/httpError.js";
+import { isPublicAddress } from "../utils/publicNetwork.js";
 import { trackToolUsage, getTrendingTools } from "../services/analyticsService.js";
 
 const configs = toolsConfig as Array<{
@@ -60,63 +63,35 @@ const nonCacheableTools = new Set([
 
 async function runTool(slug: string, input: Record<string, unknown>) {
   const config = configs.find((item) => item.slug === slug);
-  if (!config) throw new Error("Tool not found");
+  if (!config) throw new HttpError(404, "Tool not found");
 
   const processor = processors[config.processorKey];
-  if (!processor) throw new Error("Processor not available");
+  if (!processor) throw new HttpError(400, "This tool runs in the browser and has no server version.");
 
   return processor(input as any);
 }
 
-function getVisitorIp(req: Request): string {
-  const header = (name: string) => String(req.headers[name] || "").split(",")[0].trim();
-  // CDN and proxy headers come first because they carry the visitor's address.
-  const ip =
-    header("cf-connecting-ip") ||
-    header("x-client-ip") ||
-    header("x-forwarded-for") ||
-    header("x-real-ip") ||
-    req.socket?.remoteAddress ||
-    req.ip ||
-    "";
-  return ip.replace(/^::ffff:/, "");
-}
-
 /** Looks up the address typed by the user, or the visitor's own address when the field is empty. */
 async function lookupIp(req: Request, requestedIp: string) {
-  const ip = requestedIp || getVisitorIp(req);
+  const ip = requestedIp || clientIp(req);
 
   if (!isIP(ip)) {
     return requestedIp
       ? "Please enter a valid IPv4 or IPv6 address, for example 8.8.8.8."
       : "We could not detect your public IP address. Type an IP address to look it up.";
   }
-  if (isPrivateIP(ip)) {
+  if (!isPublicAddress(ip)) {
     return `${ip} is a private or local address, so it has no public location or ISP details.`;
   }
 
   return runTool("ip-address-finder", { ip });
 }
 
-// Private IP checker
-function isPrivateIP(ip: string): boolean {
-  return (
-    ip.startsWith("192.168.") ||
-    ip.startsWith("10.") ||
-    ip.startsWith("172.") && (() => {
-      const second = parseInt(ip.split(".")[1]);
-      return second >= 16 && second <= 31;
-    })() ||
-    ip.startsWith("127.") ||
-    ip === "::1" ||
-    /^(fc|fd|fe80)/i.test(ip)
-  );
-}
-
 export async function genericToolHandler(req: Request, res: Response) {
   const { slug } = req.params;
-  const source = String(req.headers["x-traffic-source"] || "direct");
+  const source = String(req.headers["x-traffic-source"] || "direct").slice(0, 60);
   const body = req.body as Record<string, unknown>;
+  if (!configs.some((item) => item.slug === slug)) throw new HttpError(404, "Tool not found");
   const isCacheable = !nonCacheableTools.has(slug);
   // Uploads are never cached, so do not hash several megabytes for nothing.
   const cacheKey = isCacheable ? `tool:${slug}:${hashText(JSON.stringify(body))}` : "";
@@ -134,7 +109,7 @@ export async function genericToolHandler(req: Request, res: Response) {
     await setToCache(cacheKey, result);
   }
   // Usage statistics must never make a successful tool run fail.
-  await trackToolUsage(slug, source, hashText(req.ip || "unknown")).catch((error) =>
+  await trackToolUsage(slug, source, hashText(clientIp(req) || "unknown")).catch((error) =>
     console.error("Usage tracking failed", error)
   );
 
@@ -156,7 +131,7 @@ export async function jsonFormatterHandler(req: Request, res: Response) {
 }
 
 export async function trendingToolsHandler(_req: Request, res: Response) {
-  const cacheKey = "analytics:trending:10";
+  const cacheKey = "analytics:trending30:10";
   const cached = await getFromCache(cacheKey);
 
   if (cached) {

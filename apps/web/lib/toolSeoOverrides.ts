@@ -1,4 +1,5 @@
 import type { ToolSeo } from "./toolContent/define";
+import { addedContent } from "./toolContent/added";
 import { developerContent } from "./toolContent/developer";
 import { documentContent } from "./toolContent/documents";
 import { everydayContent } from "./toolContent/everyday";
@@ -125,25 +126,25 @@ const popularToolContent: Record<string, ToolSeo> = {
   "merge-pdf": {
     metaTitle: "Merge PDF Online Free - Combine PDF Files into One",
     metaDescription:
-      "Merge PDF files online for free. Combine two or three PDFs into a single document in the order you upload them. No sign-up, no watermark, instant download.",
+      "Merge PDF files online for free. Add as many PDFs as you need, put them in order and download one document. No upload, no sign-up, no watermark.",
     primaryKeyword: "merge pdf",
     secondaryKeywords: ["combine pdf", "join pdf files", "merge pdf files online"],
     h1: "Merge PDF - Combine PDF Files into One Document",
     intro:
-      "Join two or three PDF files into one. Upload them in the order you want the pages to appear, run the tool and download a single PDF. It is a quick way to bundle documents for an application, invoice pack or report.",
+      "Join several PDF files into one. Add the files, move them into the right order and download a single PDF. It is a quick way to bundle documents for an application, invoice pack or report.",
     howTo: {
       title: "How to merge PDF files",
       steps: [
-        { title: "Upload your PDFs", description: "Add PDF 1 and PDF 2. A third file is optional. The upload order is the page order." },
-        { title: "Merge", description: "Click the run button and the files are combined into one document." },
-        { title: "Download", description: "Preview the merged PDF, then download it." }
+        { title: "Add your PDFs", description: "Choose two or more files, all at once or one after another." },
+        { title: "Put them in order", description: "Use the arrows next to each file. The first file comes first in the result." },
+        { title: "Merge and download", description: "Click the run button, check the preview and save the merged PDF." }
       ]
     },
     features: {
       title: "Why use this PDF merger",
       items: [
-        { title: "Keeps page order", description: "Pages from the first file come first, followed by the second and third." },
-        { title: "Up to three files at once", description: "Ideal for combining a cover page, a main document and an attachment." }
+        { title: "You set the order", description: "Move files up or down, or remove one, without starting again." },
+        { title: "Files stay with you", description: "The merge runs in your browser, so contracts and certificates are not uploaded." }
       ]
     },
     useCases: {
@@ -155,23 +156,23 @@ const popularToolContent: Record<string, ToolSeo> = {
       ]
     },
     faqs: [
-      { question: "How many PDFs can I merge?", answer: "You can merge two or three PDF files per run. To combine more, merge in rounds - for example, merge three files, then merge the result with the next ones." },
-      { question: "Can I change the page order?", answer: "The order follows the upload slots: PDF 1, then PDF 2, then PDF 3. Re-upload the files in the order you want." },
-      { question: "What if a file is encrypted or damaged?", answer: "Password-protected or corrupted PDFs may be skipped or fail. Remove the password first and try again." },
+      { question: "How many PDFs can I merge?", answer: "There is no fixed number. Each file can be up to 50 MB, and the memory of your device sets the limit for the total." },
+      { question: "Can I change the page order?", answer: "You can change the order of the files with the arrows. To move single pages, extract them with Split PDF first." },
+      { question: "What if a file is encrypted or damaged?", answer: "The tool stops and tells you which file cannot be read. Remove the password or replace the file and try again." },
       { question: "Can I merge large PDF files?", answer: "Yes. The merge runs in your browser and your files are not uploaded. Very large files can be slow on older devices." },
       { question: "Can I merge only some pages of a PDF?", answer: "Yes. Extract the pages you want with Split PDF, then merge the smaller files." },
       { question: "Can I add a photo to a PDF?", answer: "Convert the photo with JPG to PDF, then merge both files." }
     ],
-    example: { input: "PDF 1: cover-letter.pdf (1 page)\nPDF 2: cv.pdf (2 pages)\nPDF 3: certificates.pdf (4 pages)", output: "One PDF with 7 pages, in that order" },
+    example: { input: "1. cover-letter.pdf (1 page)\n2. cv.pdf (2 pages)\n3. certificates.pdf (4 pages)", output: "One PDF with 7 pages, in that order" },
     limits: [
-      "Two or three PDFs per run.",
+      "At least two PDFs per run.",
       "Each file can be up to 50 MB.",
       "Pages keep their own size, so A4 and Letter pages can be mixed.",
       "Bookmarks may not carry over."
     ],
     troubleshooting: [
-      { problem: "The pages are in the wrong order", fix: "Start over and choose the files again: PDF 1 comes first." },
-      { problem: "A file seems to be missing", fix: "It may be encrypted or damaged. Open it, print it to a new PDF and use that copy." },
+      { problem: "The pages are in the wrong order", fix: "Move the files with the arrows in the list and run the tool again." },
+      { problem: "\"File 2 could not be read\"", fix: "It may be damaged. Open it, print it to a new PDF and use that copy." },
       { problem: "The merged file is too large", fix: "Run it through the PDF compressor, or compress the scans before you merge." }
     ],
     related: ["split-pdf", "pdf-compressor", "jpg-to-pdf-converter", "word-to-pdf-converter"]
@@ -185,21 +186,22 @@ const popularToolContent: Record<string, ToolSeo> = {
     secondaryKeywords: ["background remover", "transparent background maker", "remove bg online"],
     h1: "Remove Background from Image - Free Transparent PNG Maker",
     intro:
-      "Upload a photo and get a cut-out with a transparent background. The tool uses an AI segmentation model to separate the subject from the backdrop, which suits product photos, portraits and simple graphics.",
+      "Upload a photo and get a cut-out with a transparent background, or put a plain colour behind it. An AI model separates the subject from the backdrop, which suits product photos, portraits and pets.",
     howTo: {
       title: "How to remove an image background",
       steps: [
         { title: "Upload an image", description: "Choose a JPG, PNG or WebP photo. A clear subject with good contrast gives the best cut-out." },
         { title: "Run the tool", description: "The AI model processes the image. The first request after a quiet period can take longer while the model warms up." },
-        { title: "Download the PNG", description: "Check the edges in the preview, then download the transparent PNG." }
+        { title: "Download the PNG", description: "Check the edges in the preview. Keep the background transparent or choose a colour, then download." }
       ]
     },
     features: {
       title: "What you get",
       items: [
         { title: "Transparent PNG output", description: "The background is removed and the subject keeps a clean alpha channel." },
+        { title: "White or coloured background", description: "Add white, black, light blue or your own colour and save a PNG or JPG." },
         { title: "AI cut-out", description: "Handles people, products and animals better than simple colour-based removal." },
-        { title: "Large images are resized", description: "Photos are scaled down to a maximum of about 1600 px on the longest side before processing to keep results fast." }
+        { title: "Large images are resized", description: "Photos are scaled down to at most 2400 px on the longest side, and further if the file is very large." }
       ]
     },
     useCases: {
@@ -212,21 +214,22 @@ const popularToolContent: Record<string, ToolSeo> = {
     },
     faqs: [
       { question: "Why are some edges rough?", answer: "Hair, fur, glass and low-contrast edges are hard for any automatic tool. Use a sharper photo with a background that differs from the subject." },
-      { question: "What is the maximum resolution?", answer: "Images are downscaled to about 1600 px on the longest side before processing, so the output is web-quality rather than print-quality." },
+      { question: "What is the maximum resolution?", answer: "The result has at most 2400 px on the longest side. Very large files are reduced further before upload, so the output suits the web rather than large prints." },
       { question: "Why was my first try slow?", answer: "The AI model can take longer to start after a period of no traffic. Later runs are faster." },
       { question: "Are my photos stored?", answer: "Images are processed over HTTPS and temporary files are deleted automatically. Avoid uploading private images to any online service." },
-      { question: "Can I add a new background here?", answer: "Not in this tool. Place the transparent PNG over any picture or colour in Canva, PowerPoint or an image editor." },
+      { question: "Can I add a new background here?", answer: "You can add a plain colour below the preview. To use a picture, place the transparent PNG over it in Canva, PowerPoint or an image editor." },
       { question: "Can I use the result for a passport photo?", answer: "Check the rules first. Some authorities reject photos that were edited digitally, so a plain wall and a new photo are safer." }
     ],
     limits: [
       "One image per run.",
-      "The result is about 1600 px on the longest side at most.",
+      "The result has at most 2400 px on the longest side.",
       "The cut-out is automatic. There is no brush to correct edges.",
       "Glass, smoke and thin hair are often incomplete."
     ],
     troubleshooting: [
       { problem: "Part of the subject is missing", fix: "The background is too similar in colour. Use a photo with more contrast, or crop closer to the subject first." },
-      { problem: "The background is white, not transparent", fix: "The preview is shown on white. Place the PNG on a coloured background to check. JPG copies always lose transparency." },
+      { problem: "The background is white, not transparent", fix: "Choose Transparent below the preview and download the PNG. JPG files cannot be transparent." },
+      { problem: "\"We could not find a clear subject\"", fix: "The picture has no person, animal or object that stands out, for example a landscape or a scan. Crop closer to the subject or use another photo." },
       { problem: "It takes very long or fails", fix: "The model may be starting. Wait a minute and try again, with a smaller image if needed." }
     ],
     related: ["image-cropper", "photo-signature-resizer", "png-to-jpg-converter", "image-compressor"]
@@ -412,8 +415,8 @@ const popularToolContent: Record<string, ToolSeo> = {
       title: "How to count words in your text",
       steps: [
         { title: "Paste your text", description: "Type directly or paste from a document or webpage." },
-        { title: "Run the counter", description: "Click the run button to calculate the totals." },
-        { title: "Check the numbers", description: "Review words, characters, sentences and reading time, then edit and recount if needed." }
+        { title: "Read the totals", description: "They appear while you type." },
+        { title: "Check the numbers", description: "Review words, characters, sentences and reading time, then edit until the text fits." }
       ]
     },
     features: {
@@ -436,7 +439,7 @@ const popularToolContent: Record<string, ToolSeo> = {
       { question: "How are words counted?", answer: "Words are groups of characters separated by spaces or line breaks. Different tools can differ slightly on hyphenated words and symbols." },
       { question: "Are spaces included in the character count?", answer: "You get both: total characters and characters without spaces." },
       { question: "How is reading time calculated?", answer: "The word count is divided by 200 words per minute and rounded up to a full minute, so treat it as an estimate." },
-      { question: "Is my text saved?", answer: "Your text is sent to our server only to compute the result and is not published. Avoid pasting confidential material." },
+      { question: "Is my text saved?", answer: "No. It is counted in your browser and is not sent to our server." },
       { question: "How many words fit on one page?", answer: "About 500 single-spaced or 250 double-spaced, in a 12-point font with normal margins." },
       { question: "How long does it take to read 1,000 words aloud?", answer: "About 7 to 8 minutes at a normal speaking pace of 130 to 150 words a minute." }
     ],
@@ -444,8 +447,7 @@ const popularToolContent: Record<string, ToolSeo> = {
     limits: [
       "Text only. Copy it out of Word or PDF files first.",
       "Languages written without spaces, such as Chinese or Japanese, are not counted correctly by word.",
-      "Abbreviations such as \"e.g.\" can add extra sentences.",
-      "The count updates when you run the tool, not while you type."
+      "Abbreviations such as \"e.g.\" can add extra sentences."
     ],
     troubleshooting: [
       { problem: "The count differs from Microsoft Word", fix: "Word may include footnotes and text boxes. It also depends on how dashes between words are treated." },
@@ -822,5 +824,6 @@ export const toolSeoOverrides: Record<string, ToolSeo> = {
   ...textContent,
   ...everydayContent,
   ...networkContent,
-  ...socialContent
+  ...socialContent,
+  ...addedContent
 };

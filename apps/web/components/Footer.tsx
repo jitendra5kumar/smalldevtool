@@ -1,94 +1,68 @@
 import Link from "next/link";
+import Logo from "./Logo";
 import { getCategories, getPopularTools } from "@/lib/tools";
+import { SITE_TAGLINE } from "@/lib/seo";
+
+type FooterLink = { label: string; href: string };
+
+function Column({ title, links }: { title: string; links: FooterLink[] }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="text-sm font-semibold text-white">{title}</h2>
+      <ul className="mt-3">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link prefetch={false} href={link.href} className="inline-block py-1.5 text-sm text-slate-300 hover:text-white hover:underline">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export default function Footer() {
-  const categories = getCategories();
-  const popularTools = getPopularTools(6);
-
   return (
-    <footer className="mt-20 rounded-3xl border border-slate-200/80 bg-white/75 p-8 shadow-soft backdrop-blur sm:p-10">
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))]">
-        <div className="max-w-sm">
-          <p className="kicker">SmallDevTool AI TOOLS</p>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
-            Free online tools for documents, images, text and code. Many of them run entirely in your browser.
-          </p>
-          <p className="mt-4 text-sm font-semibold text-slate-900">
-            <a href="mailto:hello@smalldevtool.com">hello@smalldevtool.com</a>
+    <footer className="mt-20 bg-ink text-slate-300">
+      <div className="site-width grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+        <div className="max-w-xs sm:col-span-2 lg:col-span-1">
+          <Logo inverted />
+          <p className="mt-4 text-lg font-semibold leading-snug text-white">{SITE_TAGLINE}</p>
+          <p className="mt-4 text-sm">
+            <a href="mailto:hello@smalldevtool.com" className="hover:text-white hover:underline">
+              hello@smalldevtool.com
+            </a>
           </p>
         </div>
-
-        <nav aria-label="Company">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Company</h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>
-              <Link prefetch={false} href="/about" className="hover:text-primary">About</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/contact" className="hover:text-primary">Contact</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/blog" className="hover:text-primary">Blog</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/pricing" className="hover:text-primary">Pricing</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/categories" className="hover:text-primary">All Tools Directory</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/categories/find" className="hover:text-primary">Find a Tool</Link>
-            </li>
-          </ul>
-        </nav>
-
-        <nav aria-label="Tool categories">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Top Categories</h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            {categories.map((category) => (
-              <li key={category.slug}>
-                <Link prefetch={false} href={`/category/${category.slug}`} className="hover:text-primary">
-                  {category.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Popular tools">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Popular Tools</h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            {popularTools.map((tool) => (
-              <li key={tool.slug}>
-                <Link prefetch={false} href={`/tools/${tool.slug}`} className="hover:text-primary">
-                  {tool.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Legal">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Legal</h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>
-              <Link prefetch={false} href="/privacy" className="hover:text-primary">Privacy Policy</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/privacy#files" className="hover:text-primary">How files are handled</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/terms" className="hover:text-primary">Terms of Use</Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/disclaimer" className="hover:text-primary">Disclaimer</Link>
-            </li>
-          </ul>
-        </nav>
+        <Column
+          title="Categories"
+          links={getCategories().map((category) => ({ label: category.title, href: `/category/${category.slug}` }))}
+        />
+        <Column title="Popular tools" links={getPopularTools(8).map((tool) => ({ label: tool.name, href: `/tools/${tool.slug}` }))} />
+        <Column
+          title="Explore"
+          links={[
+            { label: "All tools", href: "/categories" },
+            { label: "Find a tool", href: "/categories/find" },
+            { label: "Guides", href: "/blog" },
+            { label: "Is it free?", href: "/pricing" },
+            { label: "About", href: "/about" },
+            { label: "Contact", href: "/contact" }
+          ]}
+        />
+        <Column
+          title="Legal"
+          links={[
+            { label: "Privacy policy", href: "/privacy" },
+            { label: "How files are handled", href: "/privacy#files" },
+            { label: "Terms of use", href: "/terms" },
+            { label: "Disclaimer", href: "/disclaimer" }
+          ]}
+        />
       </div>
-
-      <div className="mt-8 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-        <p>&copy; {new Date().getFullYear()} SmallDevTool. All rights reserved.</p>
+      <div className="border-t border-white/15">
+        <p className="site-width py-5 text-sm">&copy; {new Date().getFullYear()} SmallDevTool</p>
       </div>
     </footer>
   );

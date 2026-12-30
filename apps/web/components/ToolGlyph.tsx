@@ -1,31 +1,60 @@
 import {
   ArrowLeftRight,
-  BrainCircuit,
+  Calculator,
+  CalendarDays,
   Code2,
   FileText,
+  Globe,
+  Hash,
   ImageIcon,
-  ScanSearch,
+  KeyRound,
+  Palette,
+  QrCode,
+  Receipt,
+  Search,
+  Sparkles,
   Type,
+  UserRound,
   Video
 } from "lucide-react";
-import type { ToolCategoryKey } from "@/lib/categories";
+import { getPrimaryCategoryForTool, type ToolCategoryKey } from "@/lib/categories";
 
-type Props = {
-  slug: string;
-  category?: ToolCategoryKey | string;
-  className?: string;
+const byCategory: Record<ToolCategoryKey, typeof FileText> = {
+  "pdf-tools": FileText,
+  "image-tools": ImageIcon,
+  "ai-tools": Sparkles,
+  "developer-tools": Code2,
+  calculators: Calculator,
+  "security-network-tools": Globe,
+  converters: ArrowLeftRight,
+  "text-tools": Type,
+  "video-tools": Video,
+  "productivity-tools": Receipt
 };
 
-export default function ToolGlyph({ slug, category, className = "h-4 w-4" }: Props) {
-  const source = `${slug} ${category || ""}`.toLowerCase();
+/** Tools whose own subject is clearer than the icon of their category. */
+const bySlug: Record<string, typeof FileText> = {
+  "qr-code-generator": QrCode,
+  "color-picker-tool": Palette,
+  "color-palette-generator": Palette,
+  "image-color-picker": Palette,
+  "age-calculator": CalendarDays,
+  "date-calculator": CalendarDays,
+  "date-difference-calculator": CalendarDays,
+  "password-generator": KeyRound,
+  "password-strength-checker": KeyRound,
+  "bcrypt-generator": Hash,
+  "sha256-hash-generator": Hash,
+  "md5-hash-generator": Hash,
+  "hashtag-generator": Hash,
+  "instagram-hashtag-generator": Hash,
+  "resume-builder": UserRound,
+  "seo-title-generator": Search,
+  "meta-tag-analyzer": Search,
+  "keyword-density-checker": Search
+};
 
-  if (source.includes("pdf")) return <FileText className={className} />;
-  if (source.includes("image") || source.includes("jpg") || source.includes("png")) return <ImageIcon className={className} />;
-  if (source.includes("youtube") || source.includes("video")) return <Video className={className} />;
-  if (source.includes("converter") || source.includes("-to-") || source.includes("base64")) return <ArrowLeftRight className={className} />;
-  if (source.includes("developer")) return <Code2 className={className} />;
-  if (source.includes("text") || source.includes("word") || source.includes("seo")) return <Type className={className} />;
-  if (source.includes("ai") || source.includes("generator")) return <BrainCircuit className={className} />;
-
-  return <ScanSearch className={className} />;
+export default function ToolGlyph({ slug, className = "h-4 w-4" }: { slug: string; className?: string }) {
+  const Icon = bySlug[slug] || byCategory[getPrimaryCategoryForTool({ slug })];
+  return <Icon className={className} aria-hidden="true" />;
 }

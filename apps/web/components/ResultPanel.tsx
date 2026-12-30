@@ -33,8 +33,13 @@ const textFormats: Record<string, { extension: string; mime: string }> = {
   "meta-tag-generator": { extension: "html", mime: "text/html" },
   "css-minifier": { extension: "css", mime: "text/css" },
   "javascript-minifier": { extension: "js", mime: "text/javascript" },
-  "xml-sitemap-generator": { extension: "xml", mime: "application/xml" }
+  "xml-sitemap-generator": { extension: "xml", mime: "application/xml" },
+  "html-formatter": { extension: "html", mime: "text/html" },
+  "text-diff-checker": { extension: "diff", mime: "text/plain" }
 };
+
+/** Results in which the line structure matters, so long lines scroll instead of wrapping. */
+const codeResults = new Set(["json-formatter", "json-validator", "json-to-csv-converter", "html-formatter", "xml-sitemap-generator"]);
 
 function formatFileSize(bytes: number) {
   if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(bytes < 100_000 ? 1 : 0)} KB`;
@@ -62,7 +67,7 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
     /(speech\?|translate_tts|\.mp3(\?|$)|\.wav(\?|$)|\.ogg(\?|$))/i.test(value);
   const isAudioResult = isAudioDataUrl || isAudioUrl;
   const hexPalette = parseHexPalette(value);
-  const title = slug === "qr-code-generator" ? "Your QR code is ready!" : isDataUrl ? "Your file is ready!" : "Your result is ready!";
+  const title = slug === "qr-code-generator" ? "Your QR code" : isDataUrl ? "Your file is ready" : "Result";
 
   useEffect(() => {
     if (!isPdfDataUrl) {
@@ -126,6 +131,7 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
     if (isDataUrl) {
       const extensionMap: Record<string, string> = {
         "application/pdf": "pdf",
+        "application/zip": "zip",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
         "application/msword": "doc",
         "image/jpeg": "jpg",
@@ -170,18 +176,16 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
   }
 
   return (
-    <section className="animate-floatIn rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
+    <section className="rounded-xl border border-slate-300 bg-white p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
           {isDataUrl ? (
             <p className="mt-1 text-sm text-slate-600">
               File size: <strong>{formatFileSize(dataUrlBytes(value))}</strong>
               {isImageDataUrl && dimensions ? `, ${dimensions} px` : ""}
             </p>
-          ) : (
-            <p className="mt-1 text-sm text-slate-600">Check the result, then copy or download it.</p>
-          )}
+          ) : null}
         </div>
         {!isDataUrl && !isAudioResult ? <CopyButton text={value} label="Copy" /> : null}
       </div>
@@ -211,12 +215,27 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
           </div>
         ) : isDataUrl ? (
           <p className="text-sm text-slate-700">
-            File generated successfully.
-            <br />
-            MIME type: {dataUrlMime || "unknown"}
+            {dataUrlMime === "application/zip" ? "A ZIP file with one image per page. Download it to see the pages." : "Download the file to open it."}
           </p>
         ) : (
-          <pre className="max-h-[420px] overflow-auto rounded-lg bg-white p-3 text-sm text-slate-700">{value}</pre>
+          <pre
+            tabIndex={0}
+            aria-label="Result"
+            className={`max-h-[480px] overflow-auto rounded-lg bg-white p-3 text-sm leading-6 text-ink ${codeResults.has(slug) ? "" : "whitespace-pre-wrap break-words"}`}
+          >
+            {slug === "text-diff-checker"
+              ? value.split("\n").map((line, index) => (
+                  <span
+                    key={index}
+                    className={`block min-h-6 whitespace-pre-wrap break-words px-2 ${
+                      line.startsWith("+ ") ? "bg-green-100" : line.startsWith("- ") ? "bg-red-100" : ""
+                    }`}
+                  >
+                    {line}
+                  </span>
+                ))
+              : value}
+          </pre>
         )}
       </div>
 
@@ -224,7 +243,7 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
         <button
           type="button"
           onClick={downloadResult}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary"
+          className="btn-primary"
         >
           <Download className="h-4 w-4" />
           Download
@@ -232,7 +251,7 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
         <button
           type="button"
           onClick={() => void shareResult()}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/60 hover:text-primary"
+          className="btn-secondary"
         >
           <Share2 className="h-4 w-4" />
           {shareStatus || "Share"}
@@ -240,7 +259,7 @@ export default function ResultPanel({ slug, value, onStartOver }: Props) {
         <button
           type="button"
           onClick={onStartOver}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+          className="btn-secondary"
         >
           <RotateCcw className="h-4 w-4" />
           Start over

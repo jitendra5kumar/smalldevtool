@@ -7,7 +7,11 @@ export default function CopyButton({ text, label = "Copy to clipboard" }: { text
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // The browser blocked it. The text can still be selected by hand.
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1200);
   }
@@ -16,7 +20,7 @@ export default function CopyButton({ text, label = "Copy to clipboard" }: { text
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-primary to-secondary px-3 py-2 text-sm font-semibold text-white transition hover:scale-105"
+      className="btn-secondary"
     >
       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       {copied ? "Copied" : label}

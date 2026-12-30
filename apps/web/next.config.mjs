@@ -1,3 +1,11 @@
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Content-Security-Policy", value: "base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
@@ -18,8 +26,19 @@ const nextConfig = {
     // Import only the icons that are used instead of the whole icon library.
     optimizePackageImports: ["lucide-react"]
   },
+  webpack(config) {
+    // pdf.js asks for this Node module only outside a browser, where we never use it.
+    config.resolve.alias.canvas = false;
+    return config;
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   async redirects() {
     return [
+      // Removed: neither could return real data without a paid data source.
+      { source: "/tools/backlink-checker", destination: "/category/text-tools", permanent: true },
+      { source: "/tools/keyword-rank-checker", destination: "/category/text-tools", permanent: true },
       // Routes that do not have an index page.
       { source: "/tools", destination: "/categories", permanent: true },
       { source: "/category", destination: "/categories", permanent: true },

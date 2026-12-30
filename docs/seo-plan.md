@@ -1,6 +1,6 @@
 # SEO plan: keywords and tool ideas
 
-Written 25 December 2026.
+Written 25 December 2026, updated 30 December 2026.
 
 **The keywords are unverified hypotheses.** No search volume, CPC or difficulty data was available, so none is given. Check them in Google Search Console (Performance) and Google Keyword Planner before you prioritise. Intent "Do" means that the searcher wants to finish a task at once.
 
@@ -79,15 +79,13 @@ Written 25 December 2026.
 | Excel to PDF Converter<br>`/tools/excel-to-pdf-converter` | excel to pdf | xlsx to pdf, xls to pdf, convert spreadsheet to pdf, excel sheet to pdf one page | Do | Students, applicants, office staff | Excel to PDF Converter - Convert XLS & XLSX to PDF |
 | PowerPoint to PDF Converter<br>`/tools/powerpoint-to-pdf-converter` | powerpoint to pdf | pptx to pdf, ppt to pdf, convert slides to pdf, presentation to pdf | Do | Students, applicants, office staff | PowerPoint to PDF Converter - PPT & PPTX to PDF |
 | XML Sitemap Generator<br>`/tools/xml-sitemap-generator` | xml sitemap generator | create sitemap xml, sitemap generator, sitemap.xml file, google sitemap generator | Do | Writers, students, site owners | XML Sitemap Generator - Build a Sitemap from a List |
-| Backlink Checker<br>`/tools/backlink-checker` | backlink checker | check backlinks free, find backlinks, who links to my site, backlinks in search console | Do / learn | Writers, students, site owners | Backlink Checker - Live Lookup and Free Alternatives |
-| Keyword Rank Checker<br>`/tools/keyword-rank-checker` | keyword rank checker | check google ranking, keyword position checker, website rank for keyword, serp checker | Do / learn | Writers, students, site owners | Keyword Rank Checker - Rough Position Estimate |
 | Compress Image to KB<br>`/tools/compress-image-to-kb` | compress image to kb | compress image to 20kb, compress image to 50kb, compress image to 100kb, reduce photo size in kb, jpg size reducer in kb | Do | Exam, job and visa applicants | Compress Image to 20KB, 50KB, 100KB or Any Size |
 | Photo and Signature Resizer<br>`/tools/photo-signature-resizer` | photo and signature resizer | resize photo in cm, signature resizer, passport size photo resizer, resize image for online form, photo resize in mm with dpi | Do | Exam, job and visa applicants | Photo & Signature Resizer - cm, Pixels, DPI and KB |
 | WebP to JPG Converter<br>`/tools/webp-to-jpg-converter` | webp to jpg | webp to png, convert webp to jpg, webp to jpeg, open webp file | Do | Applicants, site owners, sellers | WebP to JPG Converter - Also WebP to PNG, Free |
 | Split PDF<br>`/tools/split-pdf` | split pdf | extract pages from pdf, remove pages from pdf, delete pdf pages, split pdf without uploading | Do | Students, applicants, office staff | Split PDF Online - Extract or Remove Pages for Free |
 | JSON to CSV Converter<br>`/tools/json-to-csv-converter` | json to csv | convert json to csv, json to excel, nested json to csv, json array to csv online | Do | Developers, designers | JSON to CSV Converter - Open JSON in Excel or Sheets |
 
-## 2. Thirty tools to consider next
+## 2. Tools to consider next
 
 Competition is a judgement from the kind of sites that usually answer the query, not a measured score. "Browser" means that it can run without uploading anything. Priority 1 is best.
 
@@ -99,10 +97,8 @@ Competition is a judgement from the kind of sites that usually answer the query,
 | 4 | Unix Timestamp Converter | unix timestamp converter | Do | Read dates in logs and APIs | High | Low, browser | Date Difference, JSON Formatter | 1 |
 | 5 | HEIC to JPG Converter | heic to jpg | Do | iPhone photos rejected by forms | High | Medium, needs a decoder library | WebP to JPG, Compress to KB | 1 |
 | 6 | Add Page Numbers to PDF | add page numbers to pdf | Do | Reports and court or college bundles | Medium | Low, browser | Merge PDF, Split PDF | 1 |
-| 7 | Text Compare (Diff) | text compare | Do | Find changes between two versions | High | Medium, browser | Plagiarism Checker, Word Counter | 1 |
 | 8 | Increase Image Size in KB | increase image size in kb | Do | Forms with a minimum file size | Low to medium | Low, logic exists | Compress to KB, Photo Resizer | 1 |
 | 9 | EXIF Viewer and Remover | remove exif data | Do | Remove location before sharing | Medium | Medium, browser | Image Compressor | 2 |
-| 10 | UUID Generator | uuid generator | Do | IDs for tests and databases | High | Low, browser | Random Number, SHA-256 | 2 |
 | 11 | GST Calculator | gst calculator | Calculate | Add or remove GST from a price | High | Low, browser | Percentage, Discount | 2 |
 | 12 | CGPA to Percentage | cgpa to percentage | Calculate | Application forms ask for percent | Medium | Low, but formulas differ by board | Percentage, Age | 2 |
 | 13 | SIP Calculator | sip calculator | Calculate | Plan monthly investments | High | Low, browser | EMI Calculator | 2 |

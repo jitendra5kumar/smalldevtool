@@ -19,8 +19,9 @@ FROM node:20-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=80
+# Vercel overwrites this header, so visitors cannot fake it. Rate limits depend on it.
+ENV CLIENT_IP_HEADER=x-forwarded-for
 ENV PATH="/opt/venv/bin:$PATH"
-ENV U2NET_HOME="/app/.u2net"
 
 # Install runtime packages required for document & AI image processing
 RUN apt-get update \
@@ -30,12 +31,13 @@ RUN apt-get update \
 		python3 python3-venv libglib2.0-0 libgomp1 \
 	&& rm -rf /var/lib/apt/lists/*
 
-# Install rembg (CPU ONNX runtime) and pre-cache the u2net model at build time
+# Background removal: ONNX runtime and the IS-Net model (Apache 2.0), checked and stored in the image
+ENV BGREMOVE_MODEL=/app/models/isnet-general-use.onnx
 RUN python3 -m venv /opt/venv \
-	&& /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
-	&& /opt/venv/bin/pip install --no-cache-dir "rembg[cpu]" pillow \
-	&& mkdir -p /app/.u2net \
-	&& /opt/venv/bin/python -c "from rembg import new_session; new_session('u2net')"
+	&& /opt/venv/bin/pip install --no-cache-dir "onnxruntime>=1.18,<2" "numpy>=1.26,<3" "pillow>=10,<13" \
+	&& mkdir -p /app/models \
+	&& /opt/venv/bin/python -c "import urllib.request as u; u.urlretrieve('https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx', '$BGREMOVE_MODEL')" \
+	&& echo "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a  $BGREMOVE_MODEL" | sha256sum -c -
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages

@@ -69,38 +69,38 @@ export const documentContent: Record<string, ToolSeo> = {
     related: ["pdf-to-word-converter", "merge-pdf", "pdf-compressor", "excel-to-pdf-converter"]
   }),
   "pdf-to-jpg-converter": defineContent({
-    title: "PDF to JPG Converter - Save a PDF Page as an Image",
-    description: "Convert the first page of a PDF to a sharp 300 DPI JPG. For other pages, extract the page first with our free split tool. No watermark.",
-    h1: "PDF to JPG Converter - First Page at 300 DPI",
-    intro: "Turn the first page of a PDF into a JPG at 300 DPI, which is sharp enough to print. Need a different page? Extract it with Split PDF, then convert that file here.",
+    title: "PDF to JPG Converter - Every Page as an Image, Free",
+    description: "Convert all pages of a PDF or only the ones you choose to JPG at 96, 150 or 300 DPI. It runs in your browser, with no upload and no watermark.",
+    h1: "PDF to JPG Converter - All Pages or Only Some",
+    intro: "Turn the pages of a PDF into JPG images. Choose the pages and the resolution, then download one image or a ZIP file with all of them. The PDF stays on your device.",
     keyword: "pdf to jpg",
     keywords: ["convert pdf to jpg", "pdf page to image", "pdf to jpg high quality", "pdf to jpeg 300 dpi"],
-    howTo: "How to convert a PDF page to JPG",
+    howTo: "How to convert a PDF to JPG",
     steps: [
-      ["Upload the PDF", "Files up to about 3.3 MB are accepted."],
-      ["Run the tool", "The first page is drawn as an image at 300 dots per inch."],
-      ["Download the JPG", "Check that small text is readable, then save the image."]
+      ["Choose the PDF", "Files up to 50 MB work."],
+      ["Pick pages and resolution", "Leave the page field empty for all pages, or type something like 1-3, 7. Use 150 DPI for screens and 300 DPI for print."],
+      ["Run the tool and download", "One page gives a JPG. Several pages give a ZIP file with numbered images."]
     ],
-    example: { input: "An A4 invoice (210 x 297 mm)", output: "A JPG of about 2480 x 3508 pixels", note: "At 300 DPI, page size in inches times 300 gives the pixel size." },
+    example: { input: "A4 invoice with 1 page, 300 DPI", output: "A JPG of about 2480 x 3508 pixels", note: "Page size in inches times the DPI gives the size in pixels." },
     uses: [
       ["Upload portals that refuse PDF", "Send a certificate or ID page as a picture."],
       ["Previews and thumbnails", "Use the cover of a report or brochure on a web page."],
       ["Slides and chat", "Paste a page into a presentation or message without an attachment."]
     ],
-    limits: ["Only the first page is converted in each run.", "Resolution is fixed at 300 DPI.", "Files up to about 3.3 MB.", "Password-protected PDFs do not work."],
+    limits: ["Up to 100 pages per run. Convert longer files in parts.", "PDFs up to 50 MB.", "Very large pages, such as posters, are drawn at a lower resolution so that phones can handle them.", "Password-protected PDFs do not work."],
     fixes: [
-      ["I need page 5, not page 1", "Open Split PDF, type 5, download the one-page PDF and convert it here."],
-      ["The JPG is too large for my form", "Run it through Compress Image to KB and set the limit the form asks for."],
-      ["The image looks blurry", "The PDF is probably a low-resolution scan. Converting at 300 DPI cannot add detail that the scan does not have."]
+      ["The JPG is too large for my form", "Choose 96 or 150 DPI, or run the image through Compress Image to KB with the limit the form asks for."],
+      ["The image looks blurry", "The PDF is probably a low-resolution scan. A higher DPI cannot add detail that the scan does not have."],
+      ["I cannot open the ZIP file on my phone", "Open it in the Files app, which unpacks it, or convert one page at a time to get a plain JPG."]
     ],
     faqs: [
-      ["Can I convert every page of a PDF to JPG?", "Not in one run. This tool returns page 1. Extract each page you need with Split PDF and convert them one at a time."],
+      ["Can I convert every page at once?", "Yes. Leave the page field empty. You get a ZIP file with one JPG per page."],
       ["What does 300 DPI mean here?", "Each inch of the page becomes 300 pixels. It is the usual standard for print, and more than enough for screens."],
       ["Can I copy text from the JPG?", "No. The page becomes a picture. Use PDF to Word if you need the text."],
-      ["Should I choose JPG or PNG for a document page?", "JPG files are smaller. For line drawings where every edge matters you can convert the result to PNG, though that does not add quality."],
-      ["Is the colour the same as in the PDF?", "It is normally very close. PDFs made for professional printing (CMYK) can look slightly different because JPG for screens uses RGB."]
+      ["Should I choose JPG or PNG for a document page?", "JPG files are smaller. PNG keeps the edges of text and line drawings perfectly sharp."],
+      ["Is my PDF uploaded?", "No. The pages are drawn by your browser, and the file is not sent to our server."]
     ],
-    related: ["split-pdf", "compress-image-to-kb", "jpg-to-pdf-converter", "pdf-to-word-converter"]
+    related: ["pdf-to-png-converter", "split-pdf", "compress-image-to-kb", "jpg-to-pdf-converter"]
   }),
   "jpg-to-pdf-converter": defineContent({
     title: "JPG to PDF Converter - Combine Images into One PDF",
@@ -111,9 +111,9 @@ export const documentContent: Record<string, ToolSeo> = {
     keywords: ["image to pdf", "convert jpg to pdf", "photos to pdf", "png to pdf", "combine images into pdf"],
     howTo: "How to convert JPG to PDF",
     steps: [
-      ["Select the images", "Choose all the images at once. You can mix JPG, PNG and WebP."],
-      ["Run the tool", "Each image becomes one page."],
-      ["Check the order and download", "Scroll through the preview before you save the PDF."]
+      ["Select the images", "Add them all at once or one after another. You can mix JPG, PNG and WebP."],
+      ["Put them in order", "Use the arrows next to each file. The first file becomes page 1."],
+      ["Run the tool and download", "Each image becomes one page of the PDF."]
     ],
     example: { input: "id-front.jpg, id-back.jpg", output: "One PDF with 2 pages: id-front, then id-back" },
     uses: [
@@ -123,7 +123,7 @@ export const documentContent: Record<string, ToolSeo> = {
     ],
     limits: ["Each image can be up to 50 MB.", "Pages take the size of each image. They are not forced to A4 or Letter.", "The text in photos is not recognised, so the PDF is not searchable."],
     fixes: [
-      ["Pages are in the wrong order", "Your device decides the order of selected files, usually by name. Rename them 1, 2, 3 and select them again."],
+      ["Pages are in the wrong order", "Move the files with the arrows in the list, then run the tool again."],
       ["A photo is sideways", "Rotate it in your phone's gallery and save it before converting."],
       ["The PDF is too large to upload", "Shrink the photos first with the image compressor, or run the PDF through the PDF compressor."]
     ],

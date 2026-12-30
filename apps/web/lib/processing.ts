@@ -13,7 +13,43 @@ const BROWSER_TOOL_SLUGS = new Set([
   "photo-signature-resizer",
   "webp-to-jpg-converter",
   "split-pdf",
-  "online-pdf-editor"
+  "online-pdf-editor",
+  "merge-pdf",
+  "pdf-to-jpg-converter",
+  "pdf-to-png-converter",
+  "javascript-minifier",
+  "css-minifier",
+  "html-minifier",
+  "html-formatter",
+  "json-validator",
+  "regex-tester",
+  "uuid-generator",
+  "bcrypt-generator",
+  "md5-hash-generator",
+  "markdown-to-html-converter",
+  "qr-code-generator",
+  "word-counter",
+  "character-counter",
+  "text-case-converter",
+  "duplicate-line-remover",
+  "text-diff-checker",
+  "plagiarism-checker",
+  "lorem-ipsum-generator",
+  "keyword-density-checker",
+  "meta-tag-generator",
+  "meta-tag-analyzer",
+  "xml-sitemap-generator",
+  "age-calculator",
+  "percentage-calculator",
+  "discount-calculator",
+  "loan-emi-calculator",
+  "salary-calculator",
+  "date-difference-calculator",
+  "date-calculator",
+  "unit-converter",
+  "random-number-generator",
+  "invoice-generator",
+  "resume-builder"
 ]);
 
 /** Image and PDF tools handled by clientFileTools.ts, so they cost no server CPU. */
@@ -28,7 +64,7 @@ const CLIENT_FILE_SLUGS = new Set([
   "favicon-generator",
   "image-color-picker",
   "jpg-to-pdf-converter",
-  "merge-pdf"
+  "png-to-pdf-converter"
 ]);
 
 const AI_TEXT_SLUGS = new Set([
@@ -49,12 +85,22 @@ const AI_TEXT_SLUGS = new Set([
 const FILE_CONVERSION_SLUGS = new Set([
   "pdf-to-word-converter",
   "word-to-pdf-converter",
-  "pdf-to-jpg-converter",
   "pdf-compressor",
   "excel-to-pdf-converter",
   "powerpoint-to-pdf-converter",
   "image-background-remover"
 ]);
+
+/** Cheap tools that update the result while the visitor types. */
+const LIVE_SLUGS = new Set([
+  "word-counter", "character-counter", "text-case-converter", "duplicate-line-remover", "text-diff-checker", "json-validator",
+  "age-calculator", "percentage-calculator", "discount-calculator", "loan-emi-calculator", "salary-calculator",
+  "date-difference-calculator", "date-calculator", "unit-converter", "url-encoder", "url-decoder"
+]);
+
+export function isLive(slug: string) {
+  return LIVE_SLUGS.has(slug);
+}
 
 export function isClientFileTool(slug: string) {
   return CLIENT_FILE_SLUGS.has(slug);

@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import ScrollToTop from "@/components/ScrollToTop";
+import Analytics from "@/components/Analytics";
 import ScrollProgressButton from "@/components/ScrollProgressButton";
-import { getCategories, getHeaderNavigationSections } from "@/lib/tools";
+import { getHeaderNavigationSections, tools } from "@/lib/tools";
 import { DEFAULT_OG_IMAGE_PATH, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -15,14 +15,13 @@ const inter = Inter({
   variable: "--font-inter"
 });
 
-const defaultTitle = "SmallDevTool - Free Online PDF, Image, AI & Developer Tools";
-const defaultDescription =
-  "Use 70+ free online tools for PDF, images, AI writing, text, SEO and developer tasks. No sign-up, clear limits, and many run fully in your browser.";
+const defaultTitle = "Free Online PDF, Image, AI & Developer Tools | SmallDevTool";
+const defaultDescription = `Use ${tools.length} free online tools for PDF, images, code, text and calculations. No sign-up, clear limits, and most run fully in your browser.`;
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F766E"
+  themeColor: "#ffffff"
 };
 
 export const metadata: Metadata = {
@@ -37,9 +36,12 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   category: "technology",
   manifest: "/manifest.webmanifest",
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined
+  },
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     type: "website",
@@ -75,29 +77,25 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const navSections = getHeaderNavigationSections().map((section) => ({
     label: section.label,
     href: section.href,
-    category: section.category,
-    tools: section.tools.map((tool) => ({ slug: tool.slug, name: tool.name, description: tool.description }))
-  }));
-  const navCategories = getCategories().map((category) => ({
-    slug: category.slug,
-    title: category.title,
-    description: category.description
+    tools: section.tools.map((tool) => ({ slug: tool.slug, name: tool.name }))
   }));
 
   return (
     <html lang="en" className={inter.variable}>
       <body className="antialiased">
-        <ScrollToTop />
-        <ScrollProgressButton />
-        <div className="site-shell relative min-h-screen overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 bg-mesh-light opacity-55" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_83%_0%,rgba(15,118,110,0.09),transparent_42%)]" />
-          <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10">
-            <Header sections={navSections} categories={navCategories} />
-            {children}
-            <Footer />
-          </div>
+        <a
+          href="#content"
+          className="sr-only z-[60] rounded-lg bg-brand px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <Header sections={navSections} />
+        <div id="content" tabIndex={-1} className="site-width outline-none">
+          {children}
         </div>
+        <Footer />
+        <ScrollProgressButton />
+        <Analytics />
       </body>
     </html>
   );

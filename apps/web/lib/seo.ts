@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import type { ToolConfig } from "./types";
 import { getCategoryBySlug, getPrimaryCategoryForTool, type ToolCategoryKey } from "./tools";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "./site";
 import { toolSeoOverrides } from "./toolSeoOverrides";
+import { languageAlternates } from "./i18n";
+
+export { SITE_NAME, SITE_TAGLINE, SITE_URL };
 
 /* -------------------------------------------------------------------------- */
 /*  Site constants                                                            */
 /* -------------------------------------------------------------------------- */
 
-export const SITE_NAME = "SmallDevTool";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.smalldevtool.com").replace(/\/$/, "");
 export const SITE_LOGO_PATH = "/logo.png";
 export const DEFAULT_OG_IMAGE_PATH = "/opengraph-image";
-export const SITE_TAGLINE = "Free online PDF, image, AI & developer tools";
 
 export function absoluteUrl(path = "/") {
   if (/^https?:\/\//i.test(path)) return path;
@@ -106,7 +107,7 @@ export function buildPageMetadata(input: PageMetaInput): Metadata {
   return {
     title: { absolute: input.title },
     description: input.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(input.path) },
     robots: input.noindex ? { index: false, follow: false } : undefined,
     openGraph: {
       title: ogTitle,
@@ -171,6 +172,7 @@ export function organizationSchema() {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    slogan: SITE_TAGLINE,
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
@@ -237,7 +239,8 @@ const applicationCategories: Record<ToolCategoryKey, string> = {
   "security-network-tools": "SecurityApplication",
   converters: "UtilitiesApplication",
   "text-tools": "UtilitiesApplication",
-  "video-tools": "MultimediaApplication"
+  "video-tools": "MultimediaApplication",
+  "productivity-tools": "BusinessApplication"
 };
 
 export function toolSchema(tool: ToolConfig, description: string) {

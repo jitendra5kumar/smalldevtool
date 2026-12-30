@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, MouseEvent, PointerEvent } from "react";
 import { generateToolResult } from "@/lib/api";
-import { getProcessingNote, isBrowserOnly } from "@/lib/processing";
+import { getProcessingNote, isBrowserOnly, isLive } from "@/lib/processing";
 import { ToolConfig } from "@/lib/types";
-import { Info, ShieldCheck, WandSparkles } from "lucide-react";
+import { Info, ShieldCheck } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
 import FileUploader from "./FileUploader";
 import ResultPanel from "./ResultPanel";
 import CustomSelect from "./CustomSelect";
+import ToolFormSkeleton from "./ToolFormSkeleton";
 
 import dynamic from "next/dynamic";
 
 // Only the page of each tool needs these, so the other tool pages do not download them.
 const ColorPickerResultPanel = dynamic(() => import("./ColorPickerResultPanel"));
+const CutoutResult = dynamic(() => import("./CutoutResult"));
 const PasswordGenerator = dynamic(() => import("./PasswordGenerator"));
+const InvoiceBuilder = dynamic(() => import("./InvoiceBuilder"), { ssr: false, loading: () => <ToolFormSkeleton /> });
+const ResumeBuilder = dynamic(() => import("./ResumeBuilder"), { ssr: false, loading: () => <ToolFormSkeleton /> });
 const PdfInteractiveEditor = dynamic(
   () => import("./PdfInteractiveEditor"),
   { ssr: false }
@@ -37,8 +41,8 @@ function ProcessingNote({ slug }: { slug: string }) {
   const note = getProcessingNote(slug);
   const Icon = note.inBrowser ? ShieldCheck : Info;
   return (
-    <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+    <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-slate-600">
+      <Icon className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span>
         {note.text}{" "}
         <a href="/privacy" className="font-semibold text-primary hover:underline">
@@ -49,13 +53,17 @@ function ProcessingNote({ slug }: { slug: string }) {
   );
 }
 
+function startValues(tool: ToolConfig) {
+  return Object.fromEntries(tool.inputFields.filter((field) => field.defaultValue).map((field) => [field.name, field.defaultValue!]));
+}
+
 export default function ToolForm({ tool }: { tool: ToolConfig }) {
   const isImageCropper = tool.slug === "image-cropper";
   const isImageColorPicker = tool.slug === "image-color-picker";
   const isFrontendColorPicker = tool.slug === "color-picker-tool";
   const isOnlinePdfEditor = tool.slug === "online-pdf-editor";
   const isPasswordGenerator = tool.slug === "password-generator";
-  const [formState, setFormState] = useState<Record<string, string>>({});
+  const [formState, setFormState] = useState<Record<string, string>>(() => startValues(tool));
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -432,29 +440,42 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     });
   }
 
-  async function handleFileSelection(field: FileField, selection: File | File[] | null) {
+  const handlesLargeFiles = isBrowserOnly(tool.slug) || tool.slug === "image-background-remover";
+
+  /** Looks at the content, because a renamed file still has the wrong content. */
+  async function hasExpectedContent(file: File, accept?: string) {
+    if (!accept?.includes("pdf")) return true;
+    const start = new TextDecoder("latin1").decode(await file.slice(0, 1024).arrayBuffer());
+    return start.includes("%PDF-");
+  }
+
+  async function handleFileSelection(field: FileField, files: File[]): Promise<boolean> {
     const fieldName = field.name;
-    const files = Array.isArray(selection) ? selection : selection ? [selection] : [];
+    runId.current += 1; // A run that is still going belongs to the previous file.
+    setResult("");
+    setError("");
     if (!files.length) {
       setFormState((prev) => ({ ...prev, [fieldName]: "" }));
       setFileNames((prev) => ({ ...prev, [fieldName]: "" }));
-      return;
+      return true;
     }
 
     if (files.some((file) => !fileMatchesAccept(file, field.accept))) {
-      setError("Selected file type is not supported for this tool.");
-      return;
+      setError("This file type is not supported here. Check the accepted types under the upload box.");
+      return false;
     }
 
-    const handlesLargeFiles =
-      isBrowserOnly(tool.slug) || tool.slug === "image-background-remover";
     if (files.some((file) => file.size > (handlesLargeFiles ? 50 * 1024 * 1024 : SERVER_FILE_LIMIT_BYTES))) {
       setError(`Please choose a file smaller than ${handlesLargeFiles ? "50 MB" : "3.3 MB"} for this tool.`);
-      return;
+      return false;
     }
 
     try {
-      setError("");
+      for (const file of files) {
+        if (await hasExpectedContent(file, field.accept)) continue;
+        setError(`${file.name} is not a real PDF file, or it is damaged.`);
+        return false;
+      }
       const dataUrls = await Promise.all(files.map((file) => fileToDataUrl(file)));
       const fieldValue = field.multiple ? JSON.stringify(dataUrls) : dataUrls[0];
       setFormState((prev) => ({ ...prev, [fieldName]: fieldValue }));
@@ -485,11 +506,45 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
           y: "0"
         }));
       }
+      return true;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unable to read selected image.";
-      setError(message);
+      setError(err instanceof Error ? err.message : "The file could not be read.");
+      return false;
     }
   }
+
+  const live = isLive(tool.slug);
+  const runId = useRef(0);
+
+  const run = useCallback(
+    async (input: Record<string, string>) => {
+      const id = (runId.current += 1);
+      try {
+        const data = await generateToolResult(tool.slug, input);
+        if (id !== runId.current) return;
+        setError("");
+        setResult(typeof data.result === "string" ? data.result : JSON.stringify(data.result, null, 2));
+      } catch (err) {
+        if (id !== runId.current) return;
+        setResult("");
+        setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      }
+    },
+    [tool.slug]
+  );
+
+  // Fast tools answer while the visitor types.
+  useEffect(() => {
+    if (!live) return;
+    if (tool.inputFields.some((field) => field.required && !formState[field.name])) {
+      runId.current += 1;
+      setResult("");
+      setError("");
+      return;
+    }
+    const timer = window.setTimeout(() => void run(formState), 200);
+    return () => window.clearTimeout(timer);
+  }, [live, formState, run, tool.inputFields]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -514,35 +569,28 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
     }
 
     setLoading(true);
-    setResult("");
-    try {
-      const data = await generateToolResult(tool.slug, formState);
-      const output = typeof data.result === "string" ? data.result : JSON.stringify(data.result, null, 2);
-      setResult(output);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
+    if (!live) setResult("");
+    // Lets the browser paint the busy state before heavy work starts on the same thread.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await run(formState);
+    setLoading(false);
   }
 
-
   // Password generator is client-side only (no backend call)
-  if (isPasswordGenerator) {
+  if (isPasswordGenerator || tool.slug === "invoice-generator" || tool.slug === "resume-builder") {
     return (
-      <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md backdrop-blur-sm sm:p-6">
-        <PasswordGenerator />
+      <section className="rounded-xl border border-slate-300 p-4 sm:p-6">
+        {isPasswordGenerator ? <PasswordGenerator /> : tool.slug === "invoice-generator" ? <InvoiceBuilder /> : <ResumeBuilder />}
         <ProcessingNote slug={tool.slug} />
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-md backdrop-blur-sm sm:p-6">
+    <section className="rounded-xl border border-slate-300 p-4 sm:p-6">
       <form className="space-y-5" onSubmit={onSubmit}>
         {isFrontendColorPicker ? (
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
               <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
                 <div
@@ -551,7 +599,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                 />
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Hue / Gradient Angle</label>
+                  <label className="block text-sm font-semibold text-ink">Hue / Gradient Angle</label>
                   <input
                     type="range"
                     min={0}
@@ -602,7 +650,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
 
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">All Colors (Click to Pick)</p>
+                    <p className="text-sm font-semibold text-ink">All Colors (Click to Pick)</p>
                     <div className="inline-flex rounded-lg border border-slate-300 bg-white p-1 text-xs">
                       <button
                         type="button"
@@ -677,7 +725,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                 </label>
 
                 <div
-                  className="h-56 rounded-xl border border-slate-200 text-center text-3xl font-semibold tracking-wide text-white shadow-inner"
+                  className="h-56 rounded-xl border border-slate-200 text-center text-3xl font-semibold tracking-wide text-white "
                   style={{ backgroundImage: buildGradientCss(pickerGradientType, normalizeHex(pickerBaseColor), normalizeHex(pickerToColor), pickerAngle) }}
                 >
                   <div className="flex h-full items-center justify-center">{normalizeHex(pickerBaseColor).replace("#", "")}</div>
@@ -702,10 +750,8 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                   accept={field.accept}
                   required={field.required}
                   multiple={field.multiple}
-                  valueName={fileNames[field.name]}
-                  onFileSelect={async (file) => {
-                    await handleFileSelection(field, file);
-                  }}
+                  maxMb={handlesLargeFiles ? 50 : 3.3}
+                  onFileSelect={(files) => handleFileSelection(field, files)}
                 />
               </div>
             );
@@ -715,6 +761,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
           return (
             <label key={field.name} className="tool-label">
               {field.label}
+              {!field.required && <span className="font-normal text-slate-600"> (optional)</span>}
               {field.type === "textarea" ? (
                 <textarea
                   required={field.required}
@@ -727,7 +774,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
                   }
                 />
               ) : field.type === "select" ? (
-                <CustomSelect field={field} formState={formState} setFormState={setFormState} />
+                <CustomSelect field={field} fields={tool.inputFields} formState={formState} setFormState={setFormState} />
               ) : (
                 <input
                   required={field.required}
@@ -750,7 +797,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
         )}
 
         {isImageCropper && !!formState.imageData && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="space-y-3 rounded-xl bg-slate-50 p-4">
             <p className="text-sm font-semibold text-slate-700">
               Drag on the image with your mouse or finger to select the area to keep
             </p>
@@ -791,14 +838,14 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
               )}
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               Selected: x={formState.x || "0"}, y={formState.y || "0"}, width={formState.width || "0"}, height={formState.height || "0"}
             </p>
           </div>
         )}
 
         {isImageColorPicker && !!formState.imageData && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="space-y-3 rounded-xl bg-slate-50 p-4">
             <p className="text-sm font-semibold text-slate-700">
               Click anywhere on the image to pick a color
             </p>
@@ -846,7 +893,7 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
 
             <canvas ref={colorCanvasRef} className="hidden" />
 
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               Pixel: x={formState.x || "0"}, y={formState.y || "0"}
             </p>
 
@@ -866,10 +913,9 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-blue-900 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            className="btn-primary min-w-[8.5rem]"
           >
-            <WandSparkles className="h-4 w-4" />
-            {loading ? "Processing..." : "Run Tool"}
+            {loading ? "Working…" : "Run tool"}
           </button>
         )}
       </form>
@@ -887,13 +933,23 @@ export default function ToolForm({ tool }: { tool: ToolConfig }) {
             }}
           />
         )}
-        {result && !isFrontendColorPicker && (
+        {result && tool.slug === "image-background-remover" && (
+          <CutoutResult
+            value={result}
+            onStartOver={() => {
+              setResult("");
+              setError("");
+            }}
+          />
+        )}
+        {result && !isFrontendColorPicker && tool.slug !== "image-background-remover" && (
           <ResultPanel
             value={result}
             slug={tool.slug}
             onStartOver={() => {
               setResult("");
               setError("");
+              if (live) setFormState(startValues(tool));
             }}
           />
         )}

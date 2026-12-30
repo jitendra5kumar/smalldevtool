@@ -1,8 +1,6 @@
+import { API_URL } from "./site";
 import { isBrowserOnly, isClientFileTool } from "./processing";
-import { ToolResponse } from "./types";
-
-// Set NEXT_PUBLIC_API_URL to use another API, for example http://localhost:8082 in development.
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://backend.smalldevtool.com";
+import type { ToolResponse } from "./types";
 
 // Safely below Vercel Functions' 4.5 MB request/response payload cap.
 const VERCEL_SAFE_BODY_BYTES = 3_200_000;
@@ -19,13 +17,14 @@ export async function generateToolResult(slug: string, payload: Record<string, u
   }
 
   const isBrowser = typeof window !== "undefined";
-  let effectivePayload = payload;
+  // WebP keeps every colour of a large cut-out within the size limit. The page saves it as PNG.
+  let effectivePayload = slug === "image-background-remover" ? { ...payload, format: "webp" } : payload;
   let serializedBody = JSON.stringify(effectivePayload);
 
   if (isBrowser && serializedBody.length > VERCEL_SAFE_BODY_BYTES) {
     if (typeof payload.imageData === "string" && payload.imageData.startsWith("data:image/")) {
       const { shrinkImagePayloadForApi } = await import("./clientFileTools");
-      effectivePayload = await shrinkImagePayloadForApi(payload, VERCEL_SAFE_BODY_BYTES);
+      effectivePayload = await shrinkImagePayloadForApi(effectivePayload, VERCEL_SAFE_BODY_BYTES);
       serializedBody = JSON.stringify(effectivePayload);
     }
   }
@@ -41,7 +40,13 @@ export async function generateToolResult(slug: string, payload: Record<string, u
     headers: { "Content-Type": "application/json" },
     body: serializedBody,
     cache: "no-store"
+  }).catch(() => {
+    throw new Error("Our server could not be reached. Check your internet connection and try again.");
   });
+
+  if (response.status === 429) {
+    throw new Error("Too many requests from your connection. Wait a few minutes, then try again.");
+  }
 
   if (response.status === 413) {
     throw new Error(

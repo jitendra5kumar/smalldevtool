@@ -1,0 +1,28 @@
+# Writes and checks one draft per week. Off until the repository variable CONTENT_ENGINE is "on".
+# The logs of a public repository are public: they show titles and check results, never the secrets.
+name: Content engine
+on:
+  schedule:
+    - cron: "30 5 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: content-engine
+jobs:
+  draft:
+    if: vars.CONTENT_ENGINE == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run content -- run
+        env:
+          MONGO_URL: ${{ secrets.MONGO_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REVALIDATE_TOKEN: ${{ secrets.REVALIDATE_TOKEN }}
+          CONTENT_AUTO_PUBLISH: ${{ vars.CONTENT_AUTO_PUBLISH || 'false' }}

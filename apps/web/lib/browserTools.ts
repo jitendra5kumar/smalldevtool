@@ -1,3 +1,5 @@
+import { parsePageRanges } from "./pageRanges";
+import { textTools } from "./textTools";
 import { loadImage, makeCanvas, base64ToUint8Array, parseDataUrlMeta, uint8ArrayToBase64 } from "./clientFileTools";
 
 /** Implementations of the tools listed as browser-only in `processing.ts`. Loaded on demand. */
@@ -146,24 +148,6 @@ async function webpToJpg(input: Record<string, unknown>) {
 
 /* ----------------------------------- PDF ----------------------------------- */
 
-/** Turns "1-3, 7" into zero-based page indexes, in the order typed. */
-export function parsePageRanges(selection: string, totalPages: number): number[] {
-  const pages: number[] = [];
-  for (const part of selection.split(",").map((item) => item.trim()).filter(Boolean)) {
-    const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!match) throw new Error(`"${part}" is not a page or range. Use a format such as 1-3, 7.`);
-    const start = Number(match[1]);
-    const end = Number(match[2] || match[1]);
-    if (start < 1 || end < 1 || start > totalPages || end > totalPages) {
-      throw new Error(`This PDF has ${totalPages} ${totalPages === 1 ? "page" : "pages"}, so "${part}" is out of range.`);
-    }
-    const step = start <= end ? 1 : -1;
-    for (let page = start; page !== end + step; page += step) if (!pages.includes(page - 1)) pages.push(page - 1);
-  }
-  if (!pages.length) throw new Error("Enter at least one page, for example 1-3, 7.");
-  return pages;
-}
-
 async function splitPdf(input: Record<string, unknown>) {
   const { PDFDocument } = await import("pdf-lib");
   const meta = parseDataUrlMeta(text(input.pdfData));
@@ -275,8 +259,139 @@ function checkPasswordStrength(password: string) {
   ].join("\n");
 }
 
+/* ----------------------------------- Code ---------------------------------- */
+
+async function minifyJs(source: string) {
+  if (!source.trim()) throw new Error("Paste some JavaScript first.");
+  const { minify } = await import("terser");
+  const options = { compress: true, mangle: true, format: { comments: /^!|@license|@preserve/ } };
+  try {
+    return (await minify(source, options)).code || "";
+  } catch (firstError) {
+    try {
+      // Code with import or export only parses as a module.
+      return (await minify(source, { ...options, module: true })).code || "";
+    } catch {
+      const { message, line, col } = firstError as { message?: string; line?: number; col?: number };
+      throw new Error(`This JavaScript has a syntax error${line ? ` in line ${line}, column ${(col || 0) + 1}` : ""}: ${message || "it could not be read"}`);
+    }
+  }
+}
+
+const REGEX_WORKER = `onmessage = ({ data: { pattern, flags, text } }) => {
+  try {
+    const regex = new RegExp(pattern, flags.includes("g") ? flags : flags + "g");
+    const matches = [];
+    let total = 0;
+    for (const match of text.matchAll(regex)) {
+      total += 1;
+      if (matches.length < 200) matches.push({ value: match[0], index: match.index, groups: match.slice(1) });
+    }
+    postMessage({ total, matches });
+  } catch (error) {
+    postMessage({ error: error.message });
+  }
+};`;
+
+type RegexResult = {
+  error?: string;
+  total: number;
+  matches: Array<{ value: string; index: number; groups: Array<string | undefined> }>;
+};
+
+/** Runs in a worker, because a pattern such as (a+)+$ can take practically forever and would freeze the page. */
+async function testRegex(input: Record<string, unknown>) {
+  const pattern = text(input.pattern);
+  const flags = text(input.flags).trim();
+  if (!pattern) throw new Error("Enter a pattern first.");
+  const url = URL.createObjectURL(new Blob([REGEX_WORKER], { type: "text/javascript" }));
+  const worker = new Worker(url);
+  try {
+    const result = await new Promise<RegexResult>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error("This pattern takes too long on this text. Avoid nested repeats such as (a+)+ and try again.")),
+        2000
+      );
+      worker.onmessage = (event: MessageEvent<RegexResult>) => {
+        clearTimeout(timer);
+        resolve(event.data);
+      };
+      worker.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("The pattern could not be tested in this browser."));
+      };
+      worker.postMessage({ pattern, flags, text: text(input.text) });
+    });
+    if (result.error) throw new Error(result.error);
+    // Opening brackets of capturing groups, in order. Escapes and [character classes] are skipped.
+    const groupNames = Array.from(pattern.matchAll(/\\.|\[(?:\\.|[^\]\\])*\]|\((?:\?<([^>=!]+)>|(?!\?))/g))
+      .filter((part) => part[0].startsWith("("))
+      .map((part) => part[1]);
+    const lines = result.matches.flatMap((match, index) => {
+      return [
+        `${index + 1}. ${match.value} (index: ${match.index})`,
+        ...match.groups.map((group, position) => {
+          const name = groupNames[position];
+          return `   Group ${position + 1}${name ? ` (${name})` : ""}: ${group === undefined ? "no match" : group}`;
+        })
+      ];
+    });
+    return [
+      `Pattern: /${pattern}/${flags}`,
+      `Total Matches: ${result.total}`,
+      result.total ? "Matched Values:" : "No matches found.",
+      ...lines,
+      ...(result.total > result.matches.length ? [`Only the first ${result.matches.length} matches are listed.`] : [])
+    ].join("\n");
+  } finally {
+    worker.terminate();
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function bcryptHash(input: Record<string, unknown>) {
+  const source = text(input.text);
+  if (!source) throw new Error("Enter some text to hash.");
+  const rounds = Math.min(14, Math.max(4, Math.round(Number(input.rounds) || 10)));
+  const { default: bcrypt } = await import("bcryptjs");
+  return `Rounds: ${rounds}\nBcrypt Hash: ${await bcrypt.hash(source, rounds)}`;
+}
+
+async function qrCode(source: string) {
+  if (!source.trim()) throw new Error("Enter a link or some text first.");
+  const { toDataURL } = await import("qrcode");
+  try {
+    return await toDataURL(source, { width: 1024, margin: 4 });
+  } catch {
+    throw new Error("This text is too long for a QR code. Shorten it, or link to a page with the full text.");
+  }
+}
+
 export async function runBrowserTool(slug: string, input: Record<string, unknown>): Promise<string> {
+  if (textTools[slug]) return textTools[slug](input);
+
   switch (slug) {
+    case "javascript-minifier":
+      return minifyJs(text(input.text));
+    case "regex-tester":
+      return testRegex(input);
+    case "bcrypt-generator":
+      return bcryptHash(input);
+    case "qr-code-generator":
+      return qrCode(text(input.text));
+    case "markdown-to-html-converter": {
+      const { marked } = await import("marked");
+      return marked.parse(text(input.markdown), { gfm: text(input.gfm) !== "no", async: false }) as string;
+    }
+    case "pdf-to-jpg-converter":
+    case "pdf-to-png-converter": {
+      const { pdfToImages } = await import("./pdfTools");
+      return pdfToImages(input, slug === "pdf-to-png-converter" ? "image/png" : "image/jpeg");
+    }
+    case "merge-pdf": {
+      const { mergePdfs } = await import("./pdfTools");
+      return mergePdfs(input);
+    }
     case "compress-image-to-kb":
       return compressImageToKb(input);
     case "photo-signature-resizer":

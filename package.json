@@ -12,7 +12,12 @@
     "dev:api": "npm run dev -w @tools/api",
     "build": "npm run build -w @tools/web && npm run build -w @tools/api",
     "start": "concurrently \"npm run start -w @tools/web\" \"npm run start -w @tools/api\"",
-    "lint": "npm run lint -w @tools/web"
+    "lint": "npm run lint -w @tools/web",
+    "typecheck": "npm run typecheck -w @tools/web && npm run typecheck -w @tools/api",
+    "test": "npm test -w @tools/web && npm test -w @tools/api",
+    "lastmod": "npm run lastmod -w @tools/web",
+    "check:site": "npm run check:site -w @tools/web --",
+    "content": "npm run content -w @tools/api --"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

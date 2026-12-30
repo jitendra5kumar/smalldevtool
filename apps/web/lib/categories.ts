@@ -11,7 +11,8 @@ export type ToolCategoryKey =
   | "security-network-tools"
   | "converters"
   | "text-tools"
-  | "video-tools";
+  | "video-tools"
+  | "productivity-tools";
 
 export type ToolCategory = {
   slug: ToolCategoryKey;
@@ -52,7 +53,7 @@ export const categoryDefinitions: ToolCategory[] = [
     slug: "calculators",
     title: "Calculators",
     shortTitle: "Calculate",
-    description: "Work out age, loan EMI, percentages, discounts and the days between two dates."
+    description: "Work out loan EMI, age, percentages, discounts, pay, dates and unit conversions."
   },
   {
     slug: "security-network-tools",
@@ -77,6 +78,12 @@ export const categoryDefinitions: ToolCategory[] = [
     title: "Video Tools",
     shortTitle: "Video",
     description: "Write titles and tags for YouTube videos."
+  },
+  {
+    slug: "productivity-tools",
+    title: "Productivity Tools",
+    shortTitle: "Productivity",
+    description: "Create invoices, resumes, QR codes and passwords for everyday work."
   }
 ];
 
@@ -87,7 +94,7 @@ export const categoryDefinitions: ToolCategory[] = [
 const toolSlugsByCategory: Record<ToolCategoryKey, string[]> = {
   "pdf-tools": [
     "pdf-compressor", "merge-pdf", "split-pdf", "pdf-to-word-converter", "word-to-pdf-converter", "pdf-to-jpg-converter",
-    "jpg-to-pdf-converter", "online-pdf-editor", "excel-to-pdf-converter", "powerpoint-to-pdf-converter"
+    "pdf-to-png-converter", "jpg-to-pdf-converter", "png-to-pdf-converter", "online-pdf-editor", "excel-to-pdf-converter", "powerpoint-to-pdf-converter"
   ],
   "image-tools": [
     "compress-image-to-kb", "photo-signature-resizer", "image-compressor", "image-resizer", "image-cropper",
@@ -100,28 +107,29 @@ const toolSlugsByCategory: Record<ToolCategoryKey, string[]> = {
     "instagram-hashtag-generator", "hashtag-generator", "random-name-generator", "fake-address-generator", "fake-email-generator"
   ],
   "developer-tools": [
-    "json-formatter", "json-to-csv-converter", "base64-encoder-decoder", "url-encoder", "url-decoder", "regex-tester",
-    "markdown-to-html-converter", "html-minifier", "css-minifier", "javascript-minifier", "color-picker-tool", "color-palette-generator"
+    "json-formatter", "json-validator", "json-to-csv-converter", "base64-encoder-decoder", "url-encoder", "url-decoder",
+    "regex-tester", "uuid-generator", "html-formatter", "markdown-to-html-converter", "html-minifier", "css-minifier", "javascript-minifier", "color-picker-tool", "color-palette-generator"
   ],
   calculators: [
-    "loan-emi-calculator", "age-calculator", "percentage-calculator", "discount-calculator", "date-difference-calculator",
-    "random-number-generator"
+    "loan-emi-calculator", "age-calculator", "percentage-calculator", "discount-calculator", "salary-calculator",
+    "date-difference-calculator", "date-calculator", "unit-converter", "random-number-generator"
   ],
   "security-network-tools": [
     "password-generator", "password-strength-checker", "ip-address-finder", "dns-lookup-tool", "ssl-checker",
     "http-header-checker", "website-uptime-checker", "bcrypt-generator", "sha256-hash-generator", "md5-hash-generator"
   ],
   "text-tools": [
-    "word-counter", "text-case-converter", "grammar-checker", "paraphrasing-tool", "article-rewriter", "plagiarism-checker",
+    "word-counter", "character-counter", "text-case-converter", "duplicate-line-remover", "text-diff-checker", "grammar-checker", "paraphrasing-tool", "article-rewriter", "plagiarism-checker",
     "text-to-speech", "lorem-ipsum-generator", "seo-title-generator", "meta-tag-generator", "meta-tag-analyzer",
-    "keyword-density-checker", "xml-sitemap-generator", "keyword-rank-checker", "backlink-checker"
+    "keyword-density-checker", "xml-sitemap-generator"
   ],
   converters: [
     "pdf-to-word-converter", "word-to-pdf-converter", "pdf-to-jpg-converter", "jpg-to-pdf-converter", "excel-to-pdf-converter",
     "powerpoint-to-pdf-converter", "jpg-to-png-converter", "png-to-jpg-converter", "webp-to-jpg-converter",
     "json-to-csv-converter", "markdown-to-html-converter", "image-to-base64-converter", "base64-to-image-converter",
-    "text-case-converter", "text-to-speech"
-  ]
+    "text-case-converter", "text-to-speech", "unit-converter", "pdf-to-png-converter", "png-to-pdf-converter"
+  ],
+  "productivity-tools": ["invoice-generator", "resume-builder", "qr-code-generator", "password-generator"]
 };
 
 const categoriesByTool = new Map<string, ToolCategoryKey[]>();

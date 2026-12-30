@@ -4,8 +4,8 @@ import sanitizeHtml from "sanitize-html";
 const HTML_BLOCK = /<(p|h[1-6]|ul|ol|li|div|table|blockquote|pre|br)\b/i;
 
 /**
- * Converts blog content (Markdown for built-in posts, HTML for posts written in the admin
- * editor) into sanitised HTML on the server, so the article body is present in the initial
+ * Converts blog content (Markdown for built-in posts, HTML for some posts from the
+ * API) into sanitised HTML on the server, so the article body is present in the initial
  * HTML that search engines crawl (it used to be injected client-side after hydration).
  */
 export function renderBlogHtml(content: string): string {

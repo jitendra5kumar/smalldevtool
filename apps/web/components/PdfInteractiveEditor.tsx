@@ -309,7 +309,7 @@ function PageView({
 
   return (
     <div className="mx-auto mb-5" style={{ width: width * scale }}>
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
+      <div className="mb-1 flex items-center justify-between text-sm font-semibold text-slate-600">
         <span>Page {index + 1}</span>
         {canRemove && (
           <button type="button" className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-red-50 hover:text-red-700" onClick={() => onRemovePage(index)} aria-label={`Delete page ${index + 1}`}>
@@ -728,7 +728,7 @@ export default function PdfInteractiveEditor({ pdfDataUrl, fileName }: Props) {
           />
         ))}
       </div>
-      <p className="border-t border-slate-200 p-3 text-xs leading-5 text-slate-500">
+      <p className="border-t border-slate-200 p-3 text-sm leading-6 text-slate-600">
         Replaced and whited-out content is covered, not erased: someone could still copy it out of the file. Do not use this to hide confidential details.
       </p>
     </div>

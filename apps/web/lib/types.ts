@@ -4,9 +4,15 @@ export type ToolInputField = {
   type: "text" | "number" | "textarea" | "select" | "file" | "date";
   required: boolean;
   options?: string[];
+  /** Options under headings, in place of `options`. */
+  optionGroups?: Record<string, string[]>;
+  /** Name of another select with the same groups: only the group chosen there is offered. */
+  sameGroupAs?: string;
   accept?: string;
   multiple?: boolean;
   placeholder?: string;
+  /** Value the field starts with. */
+  defaultValue?: string;
 };
 
 export type ToolConfig = {

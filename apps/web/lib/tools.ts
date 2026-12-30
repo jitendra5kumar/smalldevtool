@@ -7,90 +7,90 @@ export * from "./categories";
 /** Server-side only: client components should import from `categories.ts` and receive tools as props. */
 export const tools = toolConfigJson as ToolConfig[];
 
-type HeaderMenuSection = {
-  label: string;
-  href: string;
-  category: ToolCategoryKey;
-  toolSlugs: string[];
-};
+type HeaderMenuSection = { label: string; category: ToolCategoryKey; toolSlugs: string[] };
 
 const headerMenuSections: HeaderMenuSection[] = [
   {
-    label: "PDF Tools",
-    href: "/category/pdf-tools",
+    label: "PDF",
     category: "pdf-tools",
     toolSlugs: [
-      "merge-pdf",
-      "split-pdf",
-      "pdf-compressor",
-      "pdf-to-word-converter",
-      "word-to-pdf-converter",
-      "pdf-to-jpg-converter",
-      "jpg-to-pdf-converter",
-      "online-pdf-editor"
+      "merge-pdf", "split-pdf", "pdf-compressor", "online-pdf-editor", "pdf-to-word-converter", "word-to-pdf-converter",
+      "pdf-to-jpg-converter", "jpg-to-pdf-converter"
     ]
   },
   {
-    label: "Image Tools",
-    href: "/category/image-tools",
+    label: "Image",
     category: "image-tools",
     toolSlugs: [
-      "compress-image-to-kb",
-      "photo-signature-resizer",
-      "image-compressor",
-      "image-resizer",
-      "image-background-remover",
-      "jpg-to-png-converter",
-      "png-to-jpg-converter",
-      "webp-to-jpg-converter"
+      "image-compressor", "compress-image-to-kb", "image-resizer", "image-cropper", "photo-signature-resizer",
+      "image-background-remover", "jpg-to-png-converter", "webp-to-jpg-converter"
     ]
   },
   {
-    label: "AI Tools",
-    href: "/category/ai-tools",
+    label: "Developer",
+    category: "developer-tools",
+    toolSlugs: [
+      "json-formatter", "json-validator", "base64-encoder-decoder", "url-encoder", "regex-tester", "uuid-generator",
+      "html-formatter", "javascript-minifier"
+    ]
+  },
+  {
+    label: "Text",
+    category: "text-tools",
+    toolSlugs: [
+      "word-counter", "character-counter", "text-case-converter", "text-diff-checker", "duplicate-line-remover",
+      "grammar-checker", "paraphrasing-tool", "text-to-speech"
+    ]
+  },
+  {
+    label: "Calculators",
+    category: "calculators",
+    toolSlugs: [
+      "percentage-calculator", "loan-emi-calculator", "age-calculator", "discount-calculator", "salary-calculator",
+      "date-calculator", "date-difference-calculator", "unit-converter"
+    ]
+  },
+  {
+    label: "AI",
     category: "ai-tools",
     toolSlugs: [
-      "business-name-generator",
-      "random-name-generator",
-      "username-generator",
-      "instagram-bio-generator",
-      "seo-title-generator",
-      "article-rewriter",
-      "hashtag-generator",
-      "youtube-title-generator"
-    ]
-  },
-  {
-    label: "Converters",
-    href: "/category/converters",
-    category: "converters",
-    toolSlugs: [
-      "pdf-to-word-converter",
-      "word-to-pdf-converter",
-      "jpg-to-png-converter",
-      "png-to-jpg-converter",
-      "image-to-base64-converter",
-      "base64-to-image-converter",
-      "markdown-to-html-converter",
-      "jpg-to-pdf-converter"
+      "business-name-generator", "username-generator", "instagram-bio-generator", "instagram-caption-generator",
+      "hashtag-generator", "random-name-generator", "fake-address-generator", "fake-email-generator"
     ]
   }
 ];
 
 const popularToolSlugs = [
-  "pdf-to-word-converter",
-  "compress-image-to-kb",
-  "image-background-remover",
   "merge-pdf",
+  "compress-image-to-kb",
+  "pdf-to-word-converter",
+  "image-background-remover",
   "photo-signature-resizer",
   "json-formatter",
-  "dns-lookup-tool",
-  "ip-address-finder"
+  "qr-code-generator",
+  "word-counter",
+  "loan-emi-calculator"
 ];
+
+/** Day a tool first went online. Tools without an entry were there from the start. */
+const addedOn: Record<string, string> = {
+  ...Object.fromEntries(
+    ["compress-image-to-kb", "photo-signature-resizer", "split-pdf", "webp-to-jpg-converter", "json-to-csv-converter"].map(
+      (slug) => [slug, "2026-12-25"]
+    )
+  ),
+  ...Object.fromEntries(
+    [
+      "invoice-generator", "resume-builder", "text-diff-checker", "json-validator", "unit-converter", "pdf-to-png-converter",
+      "salary-calculator", "date-calculator", "uuid-generator", "html-formatter", "character-counter",
+      "duplicate-line-remover", "png-to-pdf-converter"
+    ].map((slug) => [slug, "2026-12-30"])
+  )
+};
 
 const toolBySlug = new Map(tools.map((tool) => [tool.slug, tool]));
 
-function toolsFromSlugs(slugs: string[]) {
+export function toolsFromSlugs(slugs: string[]) {
   return slugs.map((slug) => toolBySlug.get(slug)).filter((tool): tool is ToolConfig => Boolean(tool));
 }
 
@@ -118,8 +118,18 @@ export function getPopularTools(limit = 6) {
   return toolsFromSlugs(popularToolSlugs).slice(0, limit);
 }
 
+/** Newest first. */
+export function getRecentlyAddedTools(limit = 9) {
+  const slugs = Object.keys(addedOn).sort((a, b) => addedOn[b].localeCompare(addedOn[a]));
+  return toolsFromSlugs(slugs).slice(0, limit).map((tool) => ({ ...tool, addedOn: addedOn[tool.slug] }));
+}
+
 export function getHeaderNavigationSections() {
-  return headerMenuSections.map((section) => ({ ...section, tools: toolsFromSlugs(section.toolSlugs) }));
+  return headerMenuSections.map((section) => ({
+    ...section,
+    href: `/category/${section.category}`,
+    tools: toolsFromSlugs(section.toolSlugs)
+  }));
 }
 
 /** Hand-picked related tools first, then neighbours from the same category. */

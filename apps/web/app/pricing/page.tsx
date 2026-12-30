@@ -1,62 +1,56 @@
-import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import TextPage from "@/components/TextPage";
 import { buildPageMetadata } from "@/lib/seo";
+import { tools } from "@/lib/tools";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "SmallDevTool Pricing - Free, Pro & Business Tool Plans",
-  description:
-    "Compare SmallDevTool plans: start free with unlimited basic tools, or upgrade for priority processing, higher file limits and team features.",
+  title: "Is SmallDevTool Free? Pricing and Limits Explained",
+  description: "All tools on SmallDevTool are free, with no account and no paid plan. See the file size limits and how many runs per minute are possible.",
   path: "/pricing",
-  imageAlt: "SmallDevTool pricing plans"
+  imageAlt: "SmallDevTool pricing"
 });
-
-const plans = [
-  {
-    name: "Starter",
-    price: "Free",
-    description: "Best for individual usage and lightweight daily workflows.",
-    features: ["Unlimited basic tools", "Standard processing speed", "Community support"]
-  },
-  {
-    name: "Pro",
-    price: "$12/mo",
-    description: "For power users who need faster workflows and richer output controls.",
-    features: ["Priority processing", "Advanced file limits", "Saved history and presets"]
-  },
-  {
-    name: "Business",
-    price: "$39/mo",
-    description: "For teams operating high-volume workflows with collaboration needs.",
-    features: ["Team seats and roles", "Shared workspaces", "Priority email support"]
-  }
-];
 
 export default function PricingPage() {
   return (
-    <main className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-hero-gradient p-8 shadow-md">
-        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Pricing</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Simple plans for every workflow</h1>
-        <p className="mt-3 max-w-3xl text-slate-600">Choose a plan that matches your team size and processing volume.</p>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-3">
-        {plans.map((plan) => (
-          <article key={plan.name} className="rounded-xl border border-slate-200 bg-white p-6 shadow-md">
-            <h2 className="text-lg font-semibold text-slate-900">{plan.name}</h2>
-            <p className="mt-1 text-3xl font-semibold text-slate-900">{plan.price}</p>
-            <p className="mt-2 text-sm text-slate-600">{plan.description}</p>
-            <ul className="mt-4 space-y-2">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex items-center gap-2 text-sm text-slate-700">
-                  <Check className="h-4 w-4 text-primary" />
-                  {feature}
-                </li>
-              ))}
+    <TextPage
+      title="SmallDevTool is free"
+      description={`All ${tools.length} tools cost nothing. There is no paid plan, no trial and no account.`}
+      path="/pricing"
+      crumb="Pricing"
+      sections={[
+        {
+          heading: "What you get",
+          body: (
+            <ul>
+              <li>Every tool on the site, with all of its options.</li>
+              <li>Files without a watermark.</li>
+              <li>No registration and no payment details.</li>
             </ul>
-          </article>
-        ))}
-      </section>
-    </main>
+          )
+        },
+        {
+          heading: "Which limits apply",
+          body: (
+            <>
+              <ul>
+                <li>Tools that work in your browser accept files up to 50 MB and have no limit on the number of runs.</li>
+                <li>Tools that need our server accept files up to about 3.3 MB, because our hosting limits the size of a request.</li>
+                <li>Server tools allow a limited number of runs per minute for each visitor, so that they stay available for everyone.</li>
+              </ul>
+              <p>Every tool page says whether the tool runs in your browser or on our server, and lists its own limits.</p>
+            </>
+          )
+        },
+        {
+          heading: "Need something else?",
+          body: (
+            <p>
+              Tell us which tool or limit is missing on the <Link href="/contact">contact page</Link>.
+            </p>
+          )
+        }
+      ]}
+    />
   );
 }

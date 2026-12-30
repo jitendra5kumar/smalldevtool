@@ -1,51 +1,48 @@
 import Link from "next/link";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
-type Crumb = {
-  label: string;
-  href?: string;
-};
+type Crumb = { label: string; href?: string };
 
 type Props = {
   title: string;
   description: string;
-  badge?: string;
   breadcrumbs: Crumb[];
+  /** Shown to the right of the title, for example the favourite button. */
+  action?: ReactNode;
   children: ReactNode;
 };
 
-export default function ToolLayout({ title, description, badge, breadcrumbs, children }: Props) {
+export default function ToolLayout({ title, description, breadcrumbs, action, children }: Props) {
   return (
-    <main className="space-y-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        {breadcrumbs.map((crumb, index) => (
-          <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-2">
-            {index > 0 && <ChevronRight className="h-4 w-4" />}
-            {crumb.href ? (
-              <Link href={crumb.href} className="font-medium hover:text-primary">
-                {crumb.label}
-              </Link>
-            ) : (
-              <span className="font-medium text-slate-900">{crumb.label}</span>
-            )}
-          </span>
-        ))}
-      </nav>
-
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-hero-gradient p-8 shadow-soft">
-        <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-secondary/20 blur-3xl" />
-        <div className="absolute -bottom-24 -left-20 h-52 w-52 rounded-full bg-primary/20 blur-3xl" />
-        <div className="relative">
-          {badge && (
-            <span className="inline-flex rounded-full border border-primary/20 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-              {badge}
-            </span>
-          )}
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{title}</h1>
-          <p className="mt-3 max-w-3xl text-slate-600">{description}</p>
+    <main className="space-y-10 pt-6">
+      <div>
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
+            {breadcrumbs.map((crumb, index) => (
+              <li key={crumb.label} className="inline-flex items-center gap-1.5">
+                {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
+                {crumb.href ? (
+                  <Link href={crumb.href} className="hover:text-primary hover:underline">
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page" className="text-ink">
+                    {crumb.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:flex-row">
+          <div>
+            <h1 className="max-w-3xl text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
+            <p className="mt-3 max-w-3xl leading-7 text-slate-600">{description}</p>
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
         </div>
-      </section>
+      </div>
 
       {children}
     </main>

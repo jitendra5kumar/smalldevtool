@@ -12,7 +12,7 @@ type CategoryContent = {
 export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
   "pdf-tools": {
     description: "Merge, split, compress, convert and edit PDF files online. Free tools with clear size limits and no watermark on your documents.",
-    intro: "Everything for a PDF that has to be smaller, shorter, joined or in another format. Split PDF works fully in your browser. Conversions run on our server and accept files up to about 3.3 MB.",
+    intro: "Everything for a PDF that has to be smaller, shorter, joined or in another format. Merging, splitting, editing and turning pages into images work in your browser. Compression and Office conversions run on our server and accept files up to about 3.3 MB.",
     tasks: [
       { task: "A portal rejects your PDF because it is too large", slug: "pdf-compressor", anchor: "Compress the PDF" },
       { task: "You need to send only two pages of a long document", slug: "split-pdf", anchor: "Extract the pages" },
@@ -29,7 +29,7 @@ export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
   },
   "image-tools": {
     description: "Compress images to an exact KB, resize photos in cm or pixels, crop, convert JPG, PNG and WebP, or remove a background. Free and online.",
-    intro: "Prepare photos, signatures, logos and screenshots for forms, websites and shops. The KB compressor, photo and signature resizer and WebP converter never upload your picture.",
+    intro: "Prepare photos, signatures, logos and screenshots for forms, websites and shops. Every tool here except the background remover works in your browser, so your picture is not uploaded.",
     tasks: [
       { task: "A form wants a photo under 50 KB", slug: "compress-image-to-kb", anchor: "Compress to a KB limit" },
       { task: "A form gives a size in cm or pixels", slug: "photo-signature-resizer", anchor: "Set the exact size" },
@@ -62,8 +62,8 @@ export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
     }
   },
   "developer-tools": {
-    description: "Format JSON, convert JSON to CSV, decode Base64 and URLs, test regex and minify code. Free developer tools, many of them fully in-browser.",
-    intro: "Small jobs that interrupt real work: read a payload, decode a string, test a pattern. The JSON, Base64 and URL tools run in your browser, so internal data stays on your machine.",
+    description: "Format and validate JSON, decode Base64 and URLs, test regex, create UUIDs and minify code. Free developer tools that run in your browser.",
+    intro: "Small jobs that interrupt real work: read a payload, decode a string, test a pattern. These tools run in your browser, so internal data stays on your machine.",
     tasks: [
       { task: "An API response is one long line", slug: "json-formatter", anchor: "Format the JSON" },
       { task: "A colleague wants the data in Excel", slug: "json-to-csv-converter", anchor: "Convert JSON to CSV" },
@@ -73,19 +73,20 @@ export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
     advice: {
       title: "When to use a tool on your own machine",
       paragraphs: [
-        "The minifiers here are simple and meant for snippets. For an application, use the minifier of your build tool, which understands the code.",
+        "The minifiers here are handy for single files and snippets. For an application, let your build tool do it, so that you also get source maps.",
         "Never paste production secrets into any website, even when a page works in the browser."
       ]
     }
   },
   calculators: {
-    description: "Free online calculators for loan EMI, exact age, percentages, discounts and days between dates, plus a random number generator.",
+    description: "Free online calculators for loan EMI, salary, age, percentages, discounts and dates, plus a unit converter and a random number generator.",
     intro: "Quick answers with the method shown, so you can check them. Use them for loans, marks, sales, deadlines and age limits.",
     tasks: [
       { task: "You are comparing two loan offers", slug: "loan-emi-calculator", anchor: "Calculate the EMI" },
       { task: "An exam has an age limit on a cut-off date", slug: "age-calculator", anchor: "Check your exact age" },
       { task: "You need your marks as a percentage", slug: "percentage-calculator", anchor: "Calculate the percentage" },
-      { task: "You are counting the days to a deadline", slug: "date-difference-calculator", anchor: "Count the days" }
+      { task: "You are counting the days to a deadline", slug: "date-difference-calculator", anchor: "Count the days" },
+      { task: "A job offer names only an hourly wage", slug: "salary-calculator", anchor: "Convert the salary" }
     ],
     advice: {
       title: "Before you rely on a number",
@@ -97,7 +98,7 @@ export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
   },
   "security-network-tools": {
     description: "Create strong passwords and hashes, check SSL expiry and DNS records, look up an IP address, and see if a website is down. Free tools.",
-    intro: "Create passwords and hashes, and look at a domain from the outside. The password generator, strength checker and SHA-256 tool work in your browser. Domain checks run from our server.",
+    intro: "Create passwords and hashes, and look at a domain from the outside. The password and hash tools work in your browser. Domain checks run from our server.",
     tasks: [
       { task: "A website does not load for you", slug: "website-uptime-checker", anchor: "Check if it is down" },
       { task: "A browser warns about a certificate", slug: "ssl-checker", anchor: "Check the SSL dates" },
@@ -159,6 +160,23 @@ export const categoryContent: Record<ToolCategoryKey, CategoryContent> = {
       paragraphs: [
         "Title and thumbnail decide whether people click, and the first 30 seconds decide whether they stay. Tags matter least.",
         "In YouTube Studio, compare click-through rate and average view duration before and after you change a title."
+      ]
+    }
+  },
+  "productivity-tools": {
+    description: "Create a PDF invoice, build a resume, make a QR code or generate a strong password. Free tools for everyday work, with no account.",
+    intro: "Finished documents and small helpers for work. Invoices and resumes are made in your browser, so names, addresses and prices stay on your device.",
+    tasks: [
+      { task: "A client is waiting for your bill", slug: "invoice-generator", anchor: "Create an invoice" },
+      { task: "A job application needs a PDF resume", slug: "resume-builder", anchor: "Build a resume" },
+      { task: "A poster should open a web page", slug: "qr-code-generator", anchor: "Make a QR code" },
+      { task: "A new account needs a password", slug: "password-generator", anchor: "Create a password" }
+    ],
+    advice: {
+      title: "Before you send a document",
+      paragraphs: [
+        "Open the PDF once and check names, amounts and dates. Use a file name the other person understands, such as invoice-014 or your own name.",
+        "The forms remember your entries in this browser. On a shared computer, clear the form when you are done."
       ]
     }
   }

@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { HttpError } from "./httpError.js";
 
 // One thread per image: requests already run side by side, so more threads only fight for CPU.
 sharp.concurrency(1);
@@ -16,7 +17,7 @@ const waiting: Array<() => void> = [];
 export async function runHeavyJob<T>(job: () => Promise<T>): Promise<T> {
   if (running >= MAX_RUNNING) {
     if (waiting.length >= MAX_WAITING) {
-      throw Object.assign(new Error("The server is busy right now. Please try again in a minute."), { status: 503 });
+      throw new HttpError(503, "The server is busy right now. Please try again in a minute.");
     }
     // The finishing job hands its slot over, so `running` stays the same.
     await new Promise<void>((resolve) => waiting.push(resolve));
